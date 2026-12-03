@@ -11,10 +11,18 @@ User = get_user_model()
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def login_view(request):
-    """Login endpoint - returns JWT tokens."""
-    username = request.data.get("username")
+    """Login endpoint - returns JWT tokens (supports username or email)."""
+    identifier = request.data.get("username") or request.data.get("email")
     password = request.data.get("password")
-    user = authenticate(username=username, password=password)
+    if not identifier or not password:
+        return Response({"error": "Identifiant et mot de passe requis"}, status=400)
+
+    user = authenticate(username=identifier, password=password)
+    if not user and "@" in str(identifier):
+        matched_user = User.objects.filter(email__iexact=identifier).first()
+        if matched_user:
+            user = authenticate(username=matched_user.username, password=password)
+
     if not user:
         return Response({"error": "Identifiants invalides"}, status=401)
     refresh = RefreshToken.for_user(user)
