@@ -25,6 +25,7 @@ mlruns/
 # Secrets et configuration locale
 .env
 *.env.local
+*.sqlite3
 
 # IDEs and editors
 .idea/
