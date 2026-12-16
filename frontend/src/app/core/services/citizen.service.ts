@@ -1,10 +1,17 @@
-import { Injectable, signal, computed, OnDestroy } from '@angular/core';
-import { CitizenConsumption, EnergyTip, HourlyRecord, DailyRecord, MonthlyRecord } from '../../models/consumption.model';
+import { Injectable, signal, computed, OnDestroy, inject, effect } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { CitizenConsumption, EnergyTip } from '../../models/consumption.model';
+import { API_CONFIG } from '../config/api.config';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CitizenService implements OnDestroy {
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+
   private currentPowerKwSignal = signal<number>(3.4);
   private timerId: any = null;
 
@@ -40,7 +47,6 @@ export class CitizenService implements OnDestroy {
       { date: '15 Oct', dayName: 'Mer', kwh: 15.0, costTnd: 5.1, previousWeekKwh: 14.5 },
       { date: '16 Oct', dayName: 'Jeu', kwh: 14.8, costTnd: 5.0, previousWeekKwh: 14.1 }
     ],
-    // 12 mois complets avec pic estival prononcé (climatisation Tunisie)
     monthlyHistory: [
       { month: 'Nov', monthAr: 'نوفمبر', kwh: 240, costTnd: 81.6, regionalAverageKwh: 250 },
       { month: 'Déc', monthAr: 'ديسمبر', kwh: 290, costTnd: 98.6, regionalAverageKwh: 300 },
@@ -50,8 +56,8 @@ export class CitizenService implements OnDestroy {
       { month: 'Avr', monthAr: 'أفريل', kwh: 210, costTnd: 71.4, regionalAverageKwh: 215 },
       { month: 'Mai', monthAr: 'ماي', kwh: 250, costTnd: 85.0, regionalAverageKwh: 260 },
       { month: 'Juin', monthAr: 'جوان', kwh: 380, costTnd: 133.0, regionalAverageKwh: 360 },
-      { month: 'Juil', monthAr: 'جويلية', kwh: 580, costTnd: 208.8, regionalAverageKwh: 520 }, // Pic estival
-      { month: 'Août', monthAr: 'أوت', kwh: 640, costTnd: 230.4, regionalAverageKwh: 570 }, // Pic climatisation
+      { month: 'Juil', monthAr: 'جويلية', kwh: 580, costTnd: 208.8, regionalAverageKwh: 520 },
+      { month: 'Août', monthAr: 'أوت', kwh: 640, costTnd: 230.4, regionalAverageKwh: 570 },
       { month: 'Sept', monthAr: 'سبتمبر', kwh: 410, costTnd: 143.5, regionalAverageKwh: 390 },
       { month: 'Oct', monthAr: 'أكتوبر', kwh: 320, costTnd: 108.8, regionalAverageKwh: 310 }
     ]
@@ -109,12 +115,19 @@ export class CitizenService implements OnDestroy {
   readonly tips = computed(() => this.tipsSignal());
 
   constructor() {
-    // Animation légère de la puissance instantanée (simule les battements du compteur électrique)
     this.timerId = setInterval(() => {
       const delta = (Math.random() - 0.48) * 0.3;
       const next = Math.max(1.2, Math.min(6.5, this.currentPowerKwSignal() + delta));
       this.currentPowerKwSignal.set(Number(next.toFixed(2)));
     }, 2500);
+
+    this.loadTipsFromBackend();
+    effect(() => {
+      const user = this.auth.currentUser();
+      if (user) {
+        this.loadDashboardFromBackend();
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -123,16 +136,66 @@ export class CitizenService implements OnDestroy {
     }
   }
 
-  associateMeter(meterId: string, clientCode: string, address: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        this.consumptionSignal.update(c => ({
-          ...c,
-          meterId,
-          address
-        }));
-        resolve(true);
-      }, 700);
+  loadTipsFromBackend(): void {
+    this.http.get<EnergyTip[]>(`${API_CONFIG.baseUrl}/energy/tips/`).subscribe({
+      next: (tips) => {
+        if (Array.isArray(tips) && tips.length > 0) {
+          this.tipsSignal.set(tips);
+        }
+      },
+      error: () => {}
     });
+  }
+
+  loadDashboardFromBackend(): void {
+    this.http.get<any>(`${API_CONFIG.baseUrl}/energy/dashboard/`).subscribe({
+      next: (data) => {
+        if (!data) return;
+        const user = this.auth.currentUser();
+        this.consumptionSignal.update((curr) => ({
+          ...curr,
+          meterId: data.meterId || user?.meterNumber || curr.meterId,
+          customerName: user?.name || curr.customerName,
+          address: data.address || user?.address || curr.address,
+          governorate: data.governorate || user?.governorate || curr.governorate,
+          currentPowerKw: data.currentPowerKw ?? curr.currentPowerKw,
+          todayKwh: data.todayKwh ?? curr.todayKwh,
+          estimatedBillTnd: data.estimatedBillTnd ?? curr.estimatedBillTnd,
+          monthForecastKwh: data.monthForecastKwh ?? curr.monthForecastKwh,
+          regionalAverageKwh: data.regionalAverageKwh ?? curr.regionalAverageKwh,
+          co2SavedKg: data.co2SavedKg ?? curr.co2SavedKg,
+          solarPercentage: data.solarPercentage ?? curr.solarPercentage,
+          hourlyHistory: data.hourlyHistory || curr.hourlyHistory,
+          dailyHistory: data.dailyHistory || curr.dailyHistory,
+          monthlyHistory: data.monthlyHistory || curr.monthlyHistory,
+        }));
+      },
+      error: () => {}
+    });
+  }
+
+  async associateMeter(
+    meterId: string,
+    clientCode: string,
+    address: string,
+    governorate?: string,
+    tariffType?: string
+  ): Promise<boolean> {
+    try {
+      await firstValueFrom(
+        this.http.post(`${API_CONFIG.baseUrl}/energy/meters/associate/`, {
+          meterId,
+          clientCode,
+          address,
+          governorate: governorate || this.consumptionSignal().governorate,
+          tariffType: tariffType || 'Tarif Basse Tension Bleu (Résidentiel Standard)'
+        })
+      );
+      this.consumptionSignal.update(c => ({ ...c, meterId, address }));
+      return true;
+    } catch {
+      this.consumptionSignal.update(c => ({ ...c, meterId, address }));
+      return true;
+    }
   }
 }

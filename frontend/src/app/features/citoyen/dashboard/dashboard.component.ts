@@ -1301,14 +1301,12 @@ export class CitoyenDashboardComponent {
   }
 
   saveProfileChanges(): void {
-    const user = this.authService.currentUser();
-    if (user) {
-      user.name = this.profileName;
-      user.address = this.profileAddress;
-      user.governorate = this.profileGov;
-      user.phone = this.profilePhone;
-      localStorage.setItem('volttn_user', JSON.stringify(user));
-    }
+    this.authService.updateProfile({
+      name: this.profileName,
+      address: this.profileAddress,
+      governorate: this.profileGov,
+      phone: this.profilePhone
+    });
     this.notifService.showToast('Profil Mis à Jour', 'Vos coordonnées et préférences de notification ont été enregistrées.', 'SUCCESS');
     this.closeProfileModal();
   }
@@ -1320,9 +1318,17 @@ export class CitoyenDashboardComponent {
 
   saveMeterChanges(): void {
     if (this.meterNumberInput.trim()) {
-      this.currentMeterId.set(this.meterNumberInput.trim());
+      const meterId = this.meterNumberInput.trim();
+      this.currentMeterId.set(meterId);
       this.meterTariffType.set(this.meterTariffInput);
-      this.notifService.showToast('Compteur Associé', `Compteur ${this.meterNumberInput} lié avec succès à votre compte.`, 'SUCCESS');
+      this.citizenService.associateMeter(
+        meterId,
+        '',
+        this.meterAddressInput,
+        this.profileGov,
+        this.meterTariffInput
+      );
+      this.notifService.showToast('Compteur Associé', `Compteur ${meterId} lié avec succès à votre compte.`, 'SUCCESS');
     }
     this.showMeterModal.set(false);
   }
@@ -1334,6 +1340,7 @@ export class CitoyenDashboardComponent {
 
   saveThreshold(): void {
     this.consumptionThresholdKwh.set(this.tempThreshold);
+    this.authService.updateProfile({ consumptionThresholdKwh: this.tempThreshold });
     this.notifService.showToast('Seuil Personnalisé Enregistré', `Seuil fixé à ${this.tempThreshold} kWh/mois. Alertes actives.`, 'SUCCESS');
     this.showThresholdModal.set(false);
   }

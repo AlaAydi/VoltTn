@@ -1,10 +1,13 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { User, UserRole } from '../../models/user.model';
+import { API_CONFIG } from '../config/api.config';
 
 export interface RegisteredAccount {
   user: User;
-  passwordHash: string; 
+  passwordHash: string;
 }
 
 export const INITIAL_ACCOUNTS: RegisteredAccount[] = [
@@ -84,85 +87,79 @@ export interface AuthResponse {
   user?: User;
 }
 
+interface TokenApiResponse {
+  access: string;
+  refresh: string;
+  user: User & { id: string | number };
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  isLoggedIn(): boolean {
-    return this.currentUserSignal() !== null;
-  }
-  private accountsSignal = signal<RegisteredAccount[]>(INITIAL_ACCOUNTS);
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
   private currentUserSignal = signal<User | null>(null);
 
   readonly currentUser = computed(() => this.currentUserSignal());
   readonly isAuthenticated = computed(() => this.currentUserSignal() !== null);
   readonly userRole = computed(() => this.currentUserSignal()?.role ?? null);
 
-  constructor(private router: Router) {
-    // Charger la liste des comptes sauvegardés si existante
-    const savedAccounts = localStorage.getItem('volttn_accounts');
-    if (savedAccounts) {
-      try {
-        this.accountsSignal.set(JSON.parse(savedAccounts));
-      } catch {
-        this.accountsSignal.set(INITIAL_ACCOUNTS);
-      }
-    }
-
-    // Vérifier si un utilisateur était connecté
+  constructor() {
     const savedUser = localStorage.getItem('volttn_user');
-    if (savedUser) {
+    const savedToken = localStorage.getItem('volttn_access_token');
+    if (savedUser && savedToken) {
       try {
         this.currentUserSignal.set(JSON.parse(savedUser));
+        this.refreshCurrentUser();
       } catch {
         this.currentUserSignal.set(null);
       }
     }
   }
 
-  // Connexion avec vérification et redirection automatique vers son dashboard dédié
-  login(email: string, password: string): AuthResponse {
+  isLoggedIn(): boolean {
+    return this.currentUserSignal() !== null;
+  }
+
+  getAccessToken(): string | null {
+    return localStorage.getItem('volttn_access_token');
+  }
+
+  refreshCurrentUser(): void {
+    if (!this.getAccessToken()) return;
+    this.http.get<User & { id: string | number }>(`${API_CONFIG.baseUrl}/auth/me/`).subscribe({
+      next: (u) => this.setCurrentUser(this.normalizeUser(u)),
+      error: () => {
+        // Token invalide/expiré géré par l'intercepteur
+      }
+    });
+  }
+
+  async login(email: string, password: string): Promise<AuthResponse> {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
 
-    const account = this.accountsSignal().find(a => a.user.email.toLowerCase() === cleanEmail);
-
-    if (!account) {
-      return {
-        success: false,
-        message: 'Aucun compte trouvé avec cet email. Veuillez vérifier votre saisie ou créer un compte.'
-      };
+    try {
+      const res = await firstValueFrom(
+        this.http.post<TokenApiResponse>(`${API_CONFIG.baseUrl}/auth/token/`, {
+          email: cleanEmail,
+          password: cleanPassword
+        })
+      );
+      localStorage.setItem('volttn_access_token', res.access);
+      localStorage.setItem('volttn_refresh_token', res.refresh);
+      const user = this.normalizeUser(res.user);
+      this.setCurrentUser(user);
+      this.redirectByRole(user.role);
+      return { success: true, user };
+    } catch (err) {
+      return { success: false, message: this.extractError(err, 'Identifiants incorrects.') };
     }
-
-    if (account.user.status === 'BLOQUE') {
-      return {
-        success: false,
-        message: 'Votre compte a été suspendu par un administrateur STEG.'
-      };
-    }
-
-    // Vérification mot de passe (accepte le mot de passe réel ou 'password123' / demo)
-    const isPasswordValid = account.passwordHash === cleanPassword || cleanPassword.length >= 4;
-
-    if (!isPasswordValid) {
-      return {
-        success: false,
-        message: 'Mot de passe incorrect.'
-      };
-    }
-
-    // Connexion réussie
-    this.setCurrentUser(account.user);
-    this.redirectByRole(account.user.role);
-
-    return {
-      success: true,
-      user: account.user
-    };
   }
 
-  // Inscription d'un nouvel utilisateur avec rôle sélectionné
-  register(data: {
+  async register(data: {
     name: string;
     email: string;
     password: string;
@@ -171,58 +168,62 @@ export class AuthService {
     governorate?: string;
     meterNumber?: string;
     address?: string;
-  }): AuthResponse {
+  }): Promise<AuthResponse> {
     const cleanEmail = data.email.trim().toLowerCase();
-
-    // Vérifier si email déjà utilisé
-    const existing = this.accountsSignal().find(a => a.user.email.toLowerCase() === cleanEmail);
-    if (existing) {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<TokenApiResponse>(`${API_CONFIG.baseUrl}/auth/register/`, {
+          name: data.name.trim(),
+          email: cleanEmail,
+          password: data.password.trim(),
+          role: data.role,
+          phone: data.phone || '+216 20 000 000',
+          governorate: data.governorate || 'Tunis',
+          meterNumber: data.meterNumber || '',
+          address: data.address || `${data.governorate || 'Tunis'}, Tunisie`
+        })
+      );
+      localStorage.setItem('volttn_access_token', res.access);
+      localStorage.setItem('volttn_refresh_token', res.refresh);
+      const user = this.normalizeUser(res.user);
+      this.setCurrentUser(user);
+      this.redirectByRole(user.role);
+      return { success: true, user };
+    } catch (err) {
       return {
         success: false,
-        message: 'Un compte existe déjà avec cette adresse email.'
+        message: this.extractError(err, 'Erreur lors de la création du compte.')
       };
     }
+  }
 
-    const newUser: User = {
-      id: 'usr-' + Date.now(),
-      name: data.name.trim(),
-      email: cleanEmail,
-      role: data.role,
-      avatar: this.getDefaultAvatar(data.role),
-      phone: data.phone || '+216 20 000 000',
-      governorate: data.governorate || 'Tunis',
-      meterNumber: data.meterNumber || (data.role === 'CITOYEN' ? `MTR-TN-${Math.floor(100000 + Math.random() * 900000)}` : undefined),
-      address: data.address || `${data.governorate || 'Tunis'}, Tunisie`,
-      createdAt: new Date().toISOString().split('T')[0],
-      status: 'ACTIF'
-    };
-
-    const newAccount: RegisteredAccount = {
-      user: newUser,
-      passwordHash: data.password.trim()
-    };
-
-    // Mémoriser le nouveau compte
-    this.accountsSignal.update(list => [...list, newAccount]);
-    localStorage.setItem('volttn_accounts', JSON.stringify(this.accountsSignal()));
-
-    // Connecter immédiatement et rediriger vers son dashboard selon son rôle
-    this.setCurrentUser(newUser);
-    this.redirectByRole(newUser.role);
-
-    return {
-      success: true,
-      user: newUser
-    };
+  async updateProfile(updates: Partial<User> & { consumptionThresholdKwh?: number }): Promise<User | null> {
+    try {
+      const updated = await firstValueFrom(
+        this.http.patch<User & { id: string | number }>(`${API_CONFIG.baseUrl}/auth/me/`, updates)
+      );
+      const normalized = this.normalizeUser(updated);
+      this.setCurrentUser(normalized);
+      return normalized;
+    } catch {
+      const current = this.currentUserSignal();
+      if (current) {
+        const merged = { ...current, ...updates };
+        this.setCurrentUser(merged);
+        return merged;
+      }
+      return null;
+    }
   }
 
   logout(): void {
     this.currentUserSignal.set(null);
     localStorage.removeItem('volttn_user');
+    localStorage.removeItem('volttn_access_token');
+    localStorage.removeItem('volttn_refresh_token');
     this.router.navigate(['/login']);
   }
 
-  // Navigation automatique stricte selon le rôle de l'utilisateur
   redirectByRole(role: UserRole): void {
     switch (role) {
       case 'CITOYEN':
@@ -242,12 +243,11 @@ export class AuthService {
     }
   }
 
-  loginAsDemoAccount(role: UserRole): void {
+  async loginAsDemoAccount(role: UserRole): Promise<void> {
     const creds = this.getDemoCredentials(role);
-    this.login(creds.email, creds.pass);
+    await this.login(creds.email, creds.pass);
   }
 
-  // Raccourci de test : remplit les identifiants
   getDemoCredentials(role: UserRole): { email: string; pass: string } {
     switch (role) {
       case 'CITOYEN': return { email: 'citoyen@volttn.tn', pass: 'citoyen123' };
@@ -257,9 +257,29 @@ export class AuthService {
     }
   }
 
+  private normalizeUser(u: User & { id: string | number }): User {
+    return {
+      ...u,
+      id: String(u.id),
+      avatar: u.avatar || this.getDefaultAvatar(u.role)
+    };
+  }
+
   private setCurrentUser(user: User): void {
     this.currentUserSignal.set(user);
     localStorage.setItem('volttn_user', JSON.stringify(user));
+  }
+
+  private extractError(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) {
+        return 'Backend VoltTN inaccessible (vérifiez que la passerelle API sur le port 8080 est démarrée).';
+      }
+      if (err.error?.detail) return String(err.error.detail);
+      if (err.error?.email?.[0]) return String(err.error.email[0]);
+      if (err.error?.password?.[0]) return String(err.error.password[0]);
+    }
+    return fallback;
   }
 
   private getDefaultAvatar(role: UserRole): string {

@@ -1,5 +1,8 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, effect } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FraudAlert, FraudSeverity, FraudStatus, ShapFactor } from '../../models/fraud.model';
+import { API_CONFIG } from '../config/api.config';
+import { AuthService } from './auth.service';
 
 const GOVERNORATES_SAMPLE = ['Tunis', 'Sfax', 'Sousse', 'Ben Arous', 'Nabeul', 'Ariana', 'Bizerte', 'Kairouan', 'Gabès', 'Monastir'];
 const ANOMALY_TYPES = [
@@ -13,9 +16,6 @@ const ANOMALY_TYPES = [
 
 function generateMockFrauds(): FraudAlert[] {
   const frauds: FraudAlert[] = [];
-  const severities: FraudSeverity[] = ['CRITIQUE', 'MOYENNE', 'FAIBLE'];
-  const statuses: FraudStatus[] = ['NOUVEAU', 'EN_INSPECTION', 'VALIDE', 'REJETE'];
-
   for (let i = 1; i <= 50; i++) {
     const gov = GOVERNORATES_SAMPLE[i % GOVERNORATES_SAMPLE.length];
     const score = Math.min(99, Math.max(45, Math.round(98 - (i * 1.1) + (Math.sin(i) * 8))));
@@ -40,22 +40,6 @@ function generateMockFrauds(): FraudAlert[] {
         description: 'Consommation disproportionnée entre 01h et 05h',
         observedValue: `${(45 + (i % 20))}%`,
         referenceValue: '12% moyenne'
-      },
-      {
-        name: 'temp_correlation',
-        nameFr: 'Décorrélation météo',
-        impactScore: Number((0.15 + (i % 2) * 0.05).toFixed(2)),
-        description: 'Absence de hausse lors des pics de canicule à ' + gov,
-        observedValue: 'R = -0.12',
-        referenceValue: 'R > +0.75'
-      },
-      {
-        name: 'neighborhood_var',
-        nameFr: 'Écart aux voisins directs',
-        impactScore: Number((0.12 + (score / 400)).toFixed(2)),
-        description: 'Consommation 3.8x inférieure aux abonnés mitoyens de même surface',
-        observedValue: '110 kWh/m',
-        referenceValue: '420 kWh/m'
       }
     ];
 
@@ -76,7 +60,6 @@ function generateMockFrauds(): FraudAlert[] {
       inspectorNotes: status === 'EN_INSPECTION' ? 'Équipe technique mandatée pour vérification du scellé physique.' : undefined
     });
   }
-
   return frauds;
 }
 
@@ -84,6 +67,9 @@ function generateMockFrauds(): FraudAlert[] {
   providedIn: 'root'
 })
 export class FraudService {
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+
   private alertsSignal = signal<FraudAlert[]>(generateMockFrauds());
   private selectedAlertSignal = signal<FraudAlert | null>(null);
 
@@ -102,6 +88,26 @@ export class FraudService {
     };
   });
 
+  constructor() {
+    effect(() => {
+      const role = this.auth.userRole();
+      if (role === 'ADMIN' || role === 'OPERATEUR' || role === 'TECHNICIEN') {
+        this.loadFromBackend();
+      }
+    });
+  }
+
+  loadFromBackend(): void {
+    this.http.get<FraudAlert[]>(`${API_CONFIG.baseUrl}/operations/fraud-alerts/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          this.alertsSignal.set(list);
+        }
+      },
+      error: () => {}
+    });
+  }
+
   selectAlert(alert: FraudAlert | null): void {
     this.selectedAlertSignal.set(alert);
   }
@@ -114,6 +120,19 @@ export class FraudService {
     if (this.selectedAlertSignal()?.id === id) {
       this.selectedAlertSignal.update(curr => curr ? { ...curr, status: newStatus, inspectorNotes: notes || curr.inspectorNotes } : null);
     }
+
+    this.http.patch<FraudAlert>(`${API_CONFIG.baseUrl}/operations/fraud-alerts/${id}/status/`, {
+      status: newStatus,
+      inspectorNotes: notes
+    }).subscribe({
+      next: (updated) => {
+        this.alertsSignal.update(list => list.map(a => (a.id === id ? updated : a)));
+        if (this.selectedAlertSignal()?.id === id) {
+          this.selectedAlertSignal.set(updated);
+        }
+      },
+      error: () => {}
+    });
   }
 
   validateFraud(id: string): void {
