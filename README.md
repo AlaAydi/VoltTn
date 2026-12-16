@@ -1,218 +1,154 @@
-# VoltTN — Plateforme Intelligente de Gestion de l'Électricité en Tunisie 🇹🇳⚡
+# VoltTN — Plateforme Full-Stack Intelligente de Gestion Électrique en Tunisie 🇹🇳⚡
 
-> **Plateforme Full-Stack** composée d'un **Frontend Angular 19** lumineux et optimiste (Standalone Components, Signals réactifs, `@if`/`@for`, Three.js 3D, Leaflet, Chart.js / ECharts, SCSS Glassmorphism, bilingue **Français / Arabe RTL**) et d'un **Backend Django REST + JWT** (`identity`, `energy`, `operations`) configurable sur **PostgreSQL** ou **SQLite**.
-
----
-
-## 1. Identité Visuelle : "Aube & Transition Énergétique" 🌅
-- **Ambiance** : Lever de soleil sur la Tunisie, énergie propre, avenir optimiste (zéro thème sombre, zéro noir pur `#000000`).
-- **Fond principal** : Crème chaud doux `#FFFBF2` avec dégradés aube (pêche → ciel méditerranéen).
-- **Palette d'énergie** :
-  - **Soleil & Énergie** : Jaune doré `#FFB703` et ambre `#FB8500`
-  - **Ciel & Confiance** : Bleu ciel `#4CC9F0` et bleu océan `#2A9DF4`
-  - **Nature & Espoir** : Vert frais `#52B788` et menthe `#B7E4C7`
-  - **Alerte bienveillante** : Corail doux `#FF6B6B` (jamais de rouge agressif)
-  - **Typographie accessible** : Bleu nuit doux `#1D3557` (contrastes WCAG AA)
-- **Glassmorphism clair** : Cartes translucides `rgba(255, 255, 255, 0.85)` avec flou d'arrière-plan (`backdrop-filter: blur(16px)`), ombres douces colorées, coins arrondis généreux (`20px - 28px`) et inclinaison 3D au survol (`perspective` CSS).
+> **Application Full-Stack** combinant un **Frontend Angular 19** lumineux et optimiste (Standalone Components, Signals réactifs, `@if`/`@for`, Three.js 3D, Leaflet, Chart.js / ECharts, SCSS Glassmorphism, bilingue **Français / Arabe RTL**) et un **Backend Microservices Django REST + JWT** (`identity-service`, `energy-service`, `operations-service`) orchestré via **Docker Compose + PostgreSQL/PostGIS + Nginx API Gateway**.
 
 ---
 
-## 2. Éléments 3D Développés avec Three.js 🎨
+## 1. Architecture Full-Stack 🏛️
 
-1. **Hero 3D de la Page d'Accueil** (`app-hero-3d`) :
-   - Soleil doré lumineux en arrière-plan avec halo doux
-   - 3 éoliennes tunisiennes avec pales en rotation continue
-   - Champs de panneaux photovoltaïques inclinés à 30°
-   - Petite ville stylisée *low-poly* aux teintes pastel et fenêtres lumineuses
-   - Légère parallaxe interactive selon les mouvements de la souris
+```mermaid
+flowchart LR
+    FE["Frontend Angular 19<br/>http://localhost:4200"] -->|"HTTP REST + Bearer JWT"| GW["Nginx API Gateway<br/>http://localhost:8080"]
+    GW -->|"/api/auth/*"| ID["identity-service (:8001)<br/>Auth JWT, Rôles, Audit"]
+    GW -->|"/api/energy/*"| EN["energy-service (:8002)<br/>Réseau 24 Gouv., Prévision, Solaire, ML"]
+    GW -->|"/api/operations/*"| OP["operations-service (:8003)<br/>Coupures, Fraude SHAP, Météo, Tâches"]
+    ID --> PG[("PostgreSQL 16 + PostGIS<br/>volttn_identity / volttn_energy / volttn_operations")]
+    EN --> PG
+    OP --> PG
+```
 
-2. **Carte 3D Interactive de la Tunisie (Espace Opérateur)** (`app-tunisia-map-3d`) :
-   - Extrusion 3D géoréférencée des **24 gouvernorats tunisiens**
-   - Hauteur et couleur de chaque colonne selon la charge électrique en MW :
-     - 🟢 **Vert (#52B788)** : Charge nominale (< 75%)
-     - 🟡 **Jaune (#FFB703)** : Charge élevée (75% - 90%)
-     - 🔴 **Corail (#FF6B6B)** : Risque de surcharge (> 90%)
-   - Détection de survol par **Raycasting Three.js** avec infobulle interactive (charge, capacité, température, libellés en français et arabe)
-   - Rotation automatique douce commutable, contrôles caméra orbite à la souris et zoom molette
-
-3. **Compteur Intelligent 3D (Espace Citoyen)** (`app-meter-3d`) :
-   - Compteur électrique connecté STEG en 3D
-   - Anneau néon dynamique et aiguille animée réagissant en direct aux fluctuations de puissance instantanée en kW
-   - Particules d'énergie flottantes et reflet verre
-   - Fallback automatique 2D sécurisé si WebGL est désactivé
-
----
-
-## 3. Comptes de Test & Authentification par Rôle 🔐
-
-L'accès aux espaces se fait par **authentification stricte avec guards de routage (`authGuard` et `roleGuard`)**. Dès la connexion ou l'inscription, l'utilisateur est automatiquement redirigé vers le tableau de bord correspondant à son rôle :
-
-| Rôle | Username (Backend) | Nom & Profil | Email | Mot de Passe | Dashboard Dédié |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **CITOYEN** | `citoyen` | Yassine Ben Salem *(Menzah 6, Tunis)* | `citoyen@volttn.tn` | `citoyen123` | `/citoyen/dashboard` |
-| **OPERATEUR** | `operateur` | Ing. Leila Mansour *(Dispatching STEG)* | `operateur@volttn.tn` | `operateur123` | `/operateur/dashboard` |
-| **TECHNICIEN** | `technicien` | Karim Trabelsi *(District Ben Arous)* | `technicien@volttn.tn` | `technicien123` | `/technicien/interventions` |
-| **ADMIN** | `admin` | Dr. Amine Bouazizi *(Direction SI)* | `admin@volttn.tn` | `admin123` | `/admin/users` |
-
-> 💡 **Astuce Démo** : Sur la page `/login`, des boutons de pré-remplissage en 1 clic permettent de renseigner instantanément les identifiants de test pour chaque rôle. Côté backend, l'endpoint `POST /api/v1/auth/login/` accepte aussi bien `email` que `username`.
-
----
-
-## 4. Structure de l'Architecture du Projet 📂
+### Arborescence du Dépôt
 
 ```text
 VoltTn/
-├── frontend/                              # Application Angular 19
+├── frontend/                              # Application Angular 19 (port 4200)
 │   ├── package.json
 │   └── src/app/
-│       ├── core/                          # Cœur technique (services, guards, i18n)
-│       │   ├── guards/auth.guard.ts       # authGuard & roleGuard fonctionnels
-│       │   └── services/
-│       │       ├── auth.service.ts        # Gestion session, rôles, inscription
-│       │       ├── electricity.service.ts # 24 gouvernorats, métriques, prévision IA
-│       │       ├── citizen.service.ts     # Compteur 3D, historique, facture estimée
-│       │       ├── fraud.service.ts       # Alertes de fraude et facteurs SHAP
-│       │       ├── outage.service.ts      # Pannes géolocalisées, signalements
-│       │       ├── solar.service.ts       # Simulateur solaire tunisien ANME Prosol
-│       │       ├── admin.service.ts       # Gestion utilisateurs, modèles ML, seuils
-│       │       ├── weather.service.ts     # Météo par gouvernorat
-│       │       ├── system-scheduler.service.ts # Tâches planifiées système
-│       │       ├── command-palette.service.ts  # Palette de commandes rapide
-│       │       ├── smooth-scroll.service.ts    # Défilement fluide (Lenis)
-│       │       ├── notification.service.ts     # Notifications & toasts
-│       │       └── i18n.service.ts        # Support bilingue FR/AR (RTL natif)
+│       ├── core/
+│       │   ├── config/api.config.ts       # URL passerelle API (http://localhost:8080/api)
+│       │   ├── interceptors/auth.interceptor.ts # Injection JWT + refresh automatique sur 401
+│       │   ├── guards/auth.guard.ts       # authGuard & roleGuard par rôle
+│       │   └── services/                  # Services connectés aux APIs REST (auth, electricity, citizen, outage, fraud, solar, admin, weather, scheduler)
 │       ├── models/                        # Interfaces TypeScript
-│       ├── shared/                        # Composants 3D/Leaflet, directives, pipes
+│       ├── shared/                        # Composants 3D Three.js, carte Leaflet, Sankey, i18n FR/AR
 │       └── features/                      # Pages (public, citoyen, operateur, technicien, admin)
 │
-├── backend/                               # Backend Django + DRF + SimpleJWT (port 8000)
-│   ├── manage.py
-│   ├── requirements.txt
-│   ├── .env.example                       # Modèle de variables d'environnement (DB, Secret Key)
-│   ├── config/                            # Configuration Django (settings, urls, wsgi)
-│   ├── identity/                          # Microservice Auth JWT, rôles & commande seed_users
-│   ├── energy/                            # Microservice Réseau, 24 gouvernorats, prévision, solaire
-│   ├── operations/                        # Microservice Pannes, fraude, météo, scheduler
-│   └── backend/                           # Variante Docker Compose (PostgreSQL/PostGIS + Nginx :8080)
+├── backend/                               # Architecture Microservices Django (port 8080 via Nginx)
+│   ├── docker-compose.yml                 # PostgreSQL/PostGIS + 3 services Django + Nginx Gateway
+│   ├── .env.example                       # Modèle des variables d'environnement
+│   ├── README.md                          # Documentation détaillée des endpoints backend
+│   ├── database/init/01-databases.sql     # Création des 3 bases logiques PostgreSQL
+│   ├── gateway/nginx.conf                 # Routage /api/auth/, /api/energy/, /api/operations/, /health/
+│   ├── identity-service/                  # Auth JWT HS256, utilisateurs, rôles, journal d'audit + seed_identity
+│   ├── energy-service/                    # 24 gouvernorats, prévisions J+1/J+7, solaire, compteurs, modèles ML + seed_energy
+│   └── operations-service/                # Coupures, interventions, alertes fraude SHAP, météo, scheduler + seed_operations
 │
-├── FRONTEND_BACKEND_MAPPING.md            # Mapping des 21 pages frontend vers les APIs backend
-├── COMPLETION_REPORT.md                   # Rapport d'implémentation backend
-└── STATUS.md                              # État du backend
+├── README.md                              # Documentation principale Full-Stack
+├── FRONTEND_BACKEND_MAPPING.md            # Correspondance des 21 pages frontend ↔ endpoints API
+├── PROJECT_REPORT.md                      # Rapport technique du projet
+└── STATUS.md                              # Suivi de l'avancement
 ```
 
 ---
 
-## 5. Démarrage Rapide 🚀
+## 2. Démarrage Rapide Full-Stack 🚀
 
 ### Prérequis
-- **Node.js** v18+ ou v20+ (recommandé v22) & **npm** v10+
-- **Python** 3.12+ (testé avec Python 3.14)
-- **PostgreSQL 16** (ou SQLite par défaut si `DB_ENGINE` n'est pas défini)
+- **Docker Desktop** (pour PostgreSQL/PostGIS, les 3 microservices Django et Nginx)
+- **Node.js** v18+ ou v22+ & **npm** v10+ (pour le frontend Angular)
+- **Python** 3.12+ (optionnel, pour exécuter les tests unitaires Django en local sans Docker)
 
-### 1) Lancer le Backend Django (`http://127.0.0.1:8000`)
+### Étape 1 — Lancer le Backend (`http://localhost:8080`)
 
 ```powershell
-# 1. Aller dans le dossier backend
 cd backend
-
-# 2. Activer l'environnement virtuel (ou en créer un avec: python -m venv venv)
-.\venv\Scripts\Activate.ps1
-
-# 3. Installer les dépendances
-pip install -r requirements.txt
-
-# 4. Configurer les variables d'environnement locales (non versionné par Git)
 Copy-Item .env.example .env
-# Éditer .env avec votre DB_NAME, DB_USER, DB_PASSWORD (ou laisser vide pour SQLite)
-
-# 5. Appliquer les migrations et créer les 4 comptes de test
-python manage.py migrate
-python manage.py seed_users
-
-# 6. Démarrer le serveur API
-python manage.py runserver
+docker compose up --build -d
+docker compose ps
 ```
 
-### 2) Lancer le Frontend Angular (`http://localhost:4200`)
+Au démarrage de chaque conteneur, Django exécute automatiquement `makemigrations`, `migrate` et les seeders idempotents (`seed_identity`, `seed_energy`, `seed_operations`) puis démarre `gunicorn`.
+
+- **Passerelle API** : `http://localhost:8080/api/`
+- **Health Check Gateway** : `http://localhost:8080/health/`
+- **Swagger / OpenAPI** :
+  - Identity : `http://localhost:8001/api/docs/`
+  - Energy : `http://localhost:8002/api/docs/`
+  - Operations : `http://localhost:8003/api/docs/`
+
+### Étape 2 — Lancer le Frontend Angular (`http://localhost:4200`)
 
 Dans un **second terminal** :
 
 ```powershell
-# 1. Aller dans le dossier frontend
 cd frontend
-
-# 2. Installer les dépendances
 npm install
-
-# 3. Démarrer le serveur de développement Angular
 npm start
 ```
 
-L'application est disponible sur **`http://localhost:4200`** et l'API Django sur **`http://127.0.0.1:8000`**.
+Ouvrez **`http://localhost:4200`** dans votre navigateur : l'application Angular communique directement avec `http://localhost:8080/api`.
 
-### Vérification du Build Production Frontend
+---
+
+## 3. Comptes de Démonstration (Pré-créés en Base) 🔐
+
+Les 4 profils métiers sont créés automatiquement par `seed_identity` au lancement du backend. Des boutons de pré-remplissage en 1 clic sont également disponibles sur `/login`.
+
+| Rôle | Nom & Profil | Email | Mot de Passe | Dashboard Dédié |
+| :--- | :--- | :--- | :--- | :--- |
+| **CITOYEN** | Yassine Ben Salem *(Menzah 6, Tunis)* | `citoyen@volttn.tn` | `citoyen123` | `/citoyen/dashboard` |
+| **OPERATEUR** | Ing. Leila Mansour *(Dispatching STEG)* | `operateur@volttn.tn` | `operateur123` | `/operateur/dashboard` |
+| **TECHNICIEN** | Karim Trabelsi *(District Ben Arous)* | `technicien@volttn.tn` | `technicien123` | `/technicien/interventions` |
+| **ADMIN** | Dr. Amine Bouazizi *(Direction SI)* | `admin@volttn.tn` | `admin123` | `/admin/users` |
+
+---
+
+## 4. Connexion API & Endpoints Principaux 🔌
+
+Le frontend utilise [api.config.ts](frontend/src/app/core/config/api.config.ts) (`baseUrl: 'http://localhost:8080/api'`) et [auth.interceptor.ts](frontend/src/app/core/interceptors/auth.interceptor.ts) pour injecter le header `Authorization: Bearer <access>` et rafraîchir automatiquement le token via `/api/auth/token/refresh/` en cas d'expiration (`401`).
+
+| Microservice | Endpoints principaux (via `:8080`) | Rôle fonctionnel |
+| :--- | :--- | :--- |
+| **Identity** (`/api/auth/`) | `POST token/`, `POST login/`, `POST register/`, `POST token/refresh/`, `GET/PATCH me/`, `GET/POST users/`, `DELETE users/<id>/`, `PATCH users/<id>/role/`, `PATCH users/<id>/status/`, `GET/POST audit-logs/` | Authentification JWT HS256, profils, administration des comptes et journal d'audit |
+| **Energy** (`/api/energy/`) | `GET/PATCH governorates/`, `GET grid-status/`, `GET forecast/`, `POST solar/simulate/`, `GET/POST scenario/`, `POST demo/<heatwave\|storm\|reset>/`, `GET ml-models/`, `POST ml-models/<id>/activate\|retrain/`, `GET dashboard/`, `POST meters/associate/`, `GET tips/`, CRUD `meters/`, `readings/`, `invoices/` | Supervision des 24 gouvernorats, prévisions de charge, simulation solaire ANME Prosol, compteurs et factures |
+| **Operations** (`/api/operations/`) | CRUD `outages/`, `PATCH outages/<id>/status/`, `POST outages/<id>/assign/`, CRUD `interventions/`, `GET/POST fraud-alerts/`, `PATCH fraud-alerts/<id>/status/`, `GET tasks/`, `POST tasks/<id>/run/`, `GET weather/`, `POST weather/refresh/` | Cartographie et gestion des coupures, interventions terrain, 50 alertes fraude avec facteurs SHAP, météo et scheduler |
+
+---
+
+## 5. Identité Visuelle & Visualisations 3D 🎨
+
+- **Identité "Aube & Transition Énergétique"** : fond crème `#FFFBF2`, palette solaire (`#FFB703` / `#FB8500`), ciel méditerranéen (`#4CC9F0` / `#2A9DF4`), vert nature (`#52B788`), corail bienveillant (`#FF6B6B`), bleu nuit accessible (`#1D3557`), glassmorphism clair et support **bilingue Français / Arabe (RTL intégral)**.
+- **Scènes Three.js 3D** :
+  1. **Hero 3D** (`app-hero-3d`) : soleil, éoliennes animées, panneaux photovoltaïques et ville *low-poly* interactive.
+  2. **Carte 3D de la Tunisie** (`app-tunisia-map-3d`) : extrusion géoréférencée des 24 gouvernorats avec code couleur temps réel et raycasting au survol.
+  3. **Compteur Intelligent 3D** (`app-meter-3d`) : aiguille et anneau néon réagissant à la puissance instantanée (kW) avec fallback 2D si WebGL est indisponible.
+
+---
+
+## 6. Fonctionnalités Clés par Espace 🌟
+
+- **Espace Public** : carte nationale des coupures (Leaflet), simulateur solaire ANME Prosol (ROI & subventions), connexion & inscription multi-rôles.
+- **Espace Citoyen** : compteur 3D connecté, suivi horaire/journalier/12 mois (pic estival), facture intelligente STEG, signalement de panne géolocalisé, Éco-Coach et astuces.
+- **Espace Opérateur STEG** : carte 3D des 24 gouvernorats, prévisions IA J+1/J+7 avec bande de confiance à 95%, simulateur de scénarios, diagramme Sankey, détection de fraude avec facteurs SHAP, planificateur système et exports CSV/JSON/PDF.
+- **Espace Technicien** : ordres de mission, workflow de résolution des pannes (`SIGNALE` → `EN_COURS` → `RESOLU`), inspections fraude et maintenance préventive.
+- **Espace Administrateur** : CRUD utilisateurs/rôles/statuts, seuils d'alerte par gouvernorat, registre et réentraînement des modèles ML, journal d'audit et simulateur démo 1-clic.
+
+---
+
+## 7. Vérification & Tests 🧪
+
+### Tests Unitaires Backend (SQLite local, sans Docker requis)
+
+```powershell
+$env:USE_SQLITE = "1"
+Push-Location backend/identity-service; python manage.py test; Pop-Location
+Push-Location backend/energy-service; python manage.py test; Pop-Location
+Push-Location backend/operations-service; python manage.py test; Pop-Location
+```
+
+### Build Production Frontend
+
 ```powershell
 cd frontend
 npm run build
 ```
-
----
-
-## 6. API Backend Django & Intégration Frontend 🐍
-
-Le backend expose les APIs REST sous `/api/v1/` (avec CORS configuré pour `http://localhost:4200` et JWT HS256).
-
-### Endpoints Principaux (`/api/v1/`)
-
-| Service | Méthode & Route | Rôle |
-| :--- | :--- | :--- |
-| **Identity** | `POST /api/v1/auth/login/` | Connexion JWT (`email` ou `username` + `password`) |
-| **Identity** | `POST /api/v1/auth/register/` | Inscription avec rôle et retour de tokens JWT |
-| **Identity** | `GET /api/v1/auth/users/me/` | Profil de l'utilisateur authentifié (`Bearer <token>`) |
-| **Identity** | `GET /api/v1/auth/users/` | Liste des utilisateurs |
-| **Energy** | `GET /api/v1/grid/governorates/` | Données SCADA des 24 gouvernorats tunisiens |
-| **Energy** | `GET /api/v1/grid/get-governorate/<id>/` | Détail d'un gouvernorat |
-| **Energy** | `GET /api/v1/grid/forecast/?horizon=J+1` | Prévision de charge J+1 / J+7 (MAE, RMSE, MAPE) |
-| **Energy** | `GET /api/v1/grid/status/` | Statut global du réseau (capacité, charge, solaire) |
-| **Energy** | `POST /api/v1/grid/solar/simulate/` | Calculateur irradiation & prime ANME Prosol |
-| **Operations** | `GET /api/v1/operations/outages/` | Liste des pannes en cours |
-| **Operations** | `POST /api/v1/operations/outage/report/` | Signalement d'une nouvelle panne |
-| **Operations** | `PUT /api/v1/operations/outage/<id>/status/` | Mise à jour du statut d'une panne |
-| **Operations** | `POST /api/v1/operations/outage/<id>/technician/` | Assignation d'un technicien |
-| **Operations** | `GET /api/v1/operations/fraud/alerts/` | Alertes de fraude détectées |
-| **Operations** | `PUT /api/v1/operations/fraud/alert/<id>/status/` | Mise à jour d'une alerte de fraude |
-| **Operations** | `GET /api/v1/operations/weather/<gov_name>/` | Météo par gouvernorat |
-| **Operations** | `POST /api/v1/operations/weather/refresh/` | Rafraîchissement météo global |
-| **Operations** | `GET /api/v1/operations/tasks/` | Tâches du scheduler système |
-
-> ℹ️ **Note d'intégration** : Consultez [FRONTEND_BACKEND_MAPPING.md](FRONTEND_BACKEND_MAPPING.md) pour la correspondance des 21 pages Angular avec ces endpoints. Actuellement, les services Angular fonctionnent encore avec des données simulées locales et peuvent être connectés progressivement via `HttpClient` vers `http://127.0.0.1:8000/api/v1`.
-> Une configuration Docker Compose multi-conteneurs (PostgreSQL/PostGIS + Nginx sur le port `8080`) est également disponible dans [backend/backend/](backend/backend/).
-
----
-
-## 7. Fonctionnalités Clés par Espace 🌟
-
-### 👤 Espace Citoyen
-- **Compteur 3D vivant** : Aiguille et anneau néon réactifs selon la puissance consommée en direct.
-- **Suivi énergétique** : Graphiques 12 mois mettant en évidence le **pic estival tunisien (juillet-août)** causé par la climatisation.
-- **Simulateur Solaire ANME Prosol** : Sliders de toiture en m², orientation et calcul automatique du retour sur investissement (ROI en ~4 ans).
-- **Signalement de panne** : Formulaire avec gouvernorat, adresse précise, nature de la panne et photo optionnelle.
-- **Astuces Éco-gestes** : Recommandations adaptées aux habitudes tunisiennes (climatiseur à 26°C, heures creuses après 22h).
-
-### 🖥️ Espace Opérateur STEG
-- **Carte 3D de la Tunisie** : Extrusion polygonale des 24 gouvernorats avec code couleur temps réel (Vert/Jaune/Corail) et infobulle au survol.
-- **Courbe de prévision IA** : Prévisions réel vs prédit avec bande de confiance à 95% (métriques MAE, RMSE, MAPE).
-- **Simulateur de Scénarios en Direct** : Sliders de canicule (+5°C), jour férié et activité industrielle modifiant instantanément la charge nationale.
-- **Détection de Fraude SHAP** : Cas filtrables avec décomposition des valeurs SHAP et boutons Valider / Rejeter / Inspecter.
-- **Export de Données** : Téléchargement CSV/Excel, JSON et aperçu d'impression PDF.
-
-### 🛠️ Espace Technicien
-- **Missions de terrain assignées** : Tri par urgence et statut.
-- **Workflow de clôture** : Passage de `Signalé` à `En cours` puis `Résolu` avec saisie du rapport technique de rétablissement du courant.
-
-### ⚙️ Espace Administrateur
-- **Gestion des utilisateurs** : Recherche en temps réel, modification de rôle et blocage/déblocage.
-- **Seuils d'alerte configurables** : Curseurs par gouvernorat pour définir les limites de surcharge.
-- **Registre des Modèles ML** : Comparaison des versions et simulation de réentraînement.
-- **Journal d'Audit** : Traçabilité horodatée de chaque action opérateur.
-- **Générateur Démo 1-Clic** : Simulation de canicule, alerte tempête ou réinitialisation de l'état nominal.
