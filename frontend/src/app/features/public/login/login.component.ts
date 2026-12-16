@@ -490,7 +490,7 @@ export class LoginComponent {
     );
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.errorMessage = '';
 
     if (!this.email.trim() || !this.password.trim()) {
@@ -498,7 +498,7 @@ export class LoginComponent {
       return;
     }
 
-    const res = this.authService.login(this.email, this.password);
+    const res = await this.authService.login(this.email, this.password);
 
     if (res.success && res.user) {
       this.notifService.showToast(

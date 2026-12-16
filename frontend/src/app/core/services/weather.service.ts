@@ -1,11 +1,13 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { API_CONFIG } from '../config/api.config';
 
 export interface WeatherData {
   governorate: string;
   temperatureC: number;
   humidityPct: number;
   windSpeedKmh: number;
-  directNormalIrradianceWm2: number; // Rayonnement solaire direct
+  directNormalIrradianceWm2: number;
   weatherCode: number;
   weatherDescription: string;
   weatherIcon: string;
@@ -43,6 +45,7 @@ const GOVERNORATE_COORDS: Record<string, { lat: number; lng: number }> = {
   providedIn: 'root'
 })
 export class WeatherService {
+  private http = inject(HttpClient);
   private weatherCache = signal<Record<string, WeatherData>>({
     'Tunis': {
       governorate: 'Tunis',
@@ -54,53 +57,34 @@ export class WeatherService {
       weatherDescription: 'Ensoleillé / Chaleur estivale',
       weatherIcon: 'wb_sunny',
       updatedAt: 'Temps réel'
-    },
-    'Sousse': {
-      governorate: 'Sousse',
-      temperatureC: 31,
-      humidityPct: 55,
-      windSpeedKmh: 22,
-      directNormalIrradianceWm2: 850,
-      weatherCode: 0,
-      weatherDescription: 'Ensoleillé / Brise marine',
-      weatherIcon: 'wb_sunny',
-      updatedAt: 'Temps réel'
-    },
-    'Sfax': {
-      governorate: 'Sfax',
-      temperatureC: 33,
-      humidityPct: 48,
-      windSpeedKmh: 16,
-      directNormalIrradianceWm2: 870,
-      weatherCode: 0,
-      weatherDescription: 'Très ensoleillé',
-      weatherIcon: 'wb_sunny',
-      updatedAt: 'Temps réel'
-    },
-    'Tozeur': {
-      governorate: 'Tozeur',
-      temperatureC: 41,
-      humidityPct: 18,
-      windSpeedKmh: 24,
-      directNormalIrradianceWm2: 980,
-      weatherCode: 0,
-      weatherDescription: 'Canicule désertique & Solaire maximal',
-      weatherIcon: 'local_fire_department',
-      updatedAt: 'Temps réel'
     }
   });
 
   readonly liveWeather = computed(() => this.weatherCache());
 
   constructor() {
-    this.refreshAllTunisiaWeather();
+    this.loadFromBackend();
+  }
+
+  loadFromBackend(): void {
+    this.http.get<WeatherData[]>(`${API_CONFIG.baseUrl}/operations/weather/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          const map: Record<string, WeatherData> = {};
+          for (const item of list) {
+            map[item.governorate] = item;
+          }
+          this.weatherCache.update(curr => ({ ...curr, ...map }));
+        }
+      },
+      error: () => {}
+    });
   }
 
   getWeatherForGov(govName: string): WeatherData {
     const cached = this.weatherCache()[govName];
     if (cached) return cached;
 
-    // Fallback standard tunisien réaliste
     return {
       governorate: govName,
       temperatureC: 32,
@@ -114,7 +98,6 @@ export class WeatherService {
     };
   }
 
-  // Appel de l'API Open-Meteo pour un gouvernorat donné
   async fetchLiveWeather(govName: string): Promise<WeatherData> {
     const coords = GOVERNORATE_COORDS[govName] || GOVERNORATE_COORDS['Tunis'];
     try {
@@ -141,7 +124,7 @@ export class WeatherService {
         return weatherItem;
       }
     } catch {
-      // Ignorer l'erreur réseau et garder les données en cache
+      // Fallback conservé
     }
     return this.getWeatherForGov(govName);
   }
@@ -156,9 +139,15 @@ export class WeatherService {
   }
 
   async refreshAllTunisiaWeather(): Promise<void> {
-    const mainGovs = ['Tunis', 'Sousse', 'Sfax', 'Bizerte', 'Tozeur', 'Gabès', 'Kairouan', 'Nabeul'];
-    for (const gov of mainGovs) {
-      this.fetchLiveWeather(gov);
-    }
+    this.http.post<WeatherData[]>(`${API_CONFIG.baseUrl}/operations/weather/refresh/`, {}).subscribe({
+      next: (list) => {
+        if (Array.isArray(list)) {
+          const map: Record<string, WeatherData> = {};
+          for (const item of list) map[item.governorate] = item;
+          this.weatherCache.update(c => ({ ...c, ...map }));
+        }
+      },
+      error: () => {}
+    });
   }
 }

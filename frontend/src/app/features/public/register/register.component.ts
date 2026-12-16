@@ -588,7 +588,7 @@ export class RegisterComponent {
     );
   }
 
-  validateOtpAndRegister(): void {
+  async validateOtpAndRegister(): Promise<void> {
     this.errorMessage = '';
 
     if (this.otpInput.trim() !== this.generatedOtp && this.otpInput.trim() !== '123456') {
@@ -597,7 +597,7 @@ export class RegisterComponent {
     }
 
     // Code valide : création finale du compte
-    const res = this.authService.register({
+    const res = await this.authService.register({
       name: this.name,
       email: this.email,
       password: this.password,
