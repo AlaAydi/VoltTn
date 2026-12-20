@@ -31,30 +31,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           </div>
         }
 
-        <div class="test-accounts-helper">
-          <div class="helper-header">
-            <span class="material-symbols-rounded">key</span>
-            <span>Comptes de Test (1 clic pour pré-remplir) :</span>
-          </div>
-          <div class="helper-buttons-grid">
-            <button type="button" class="btn-account-pill citizen" (click)="fillCredentials('CITOYEN')">
-              <span class="material-symbols-rounded">person</span>
-              <span>Citoyen</span>
-            </button>
-            <button type="button" class="btn-account-pill operator" (click)="fillCredentials('OPERATEUR')">
-              <span class="material-symbols-rounded">monitoring</span>
-              <span>Opérateur STEG</span>
-            </button>
-            <button type="button" class="btn-account-pill tech" (click)="fillCredentials('TECHNICIEN')">
-              <span class="material-symbols-rounded">build</span>
-              <span>Technicien</span>
-            </button>
-            <button type="button" class="btn-account-pill admin" (click)="fillCredentials('ADMIN')">
-              <span class="material-symbols-rounded">admin_panel_settings</span>
-              <span>Admin</span>
-            </button>
-          </div>
-        </div>
+
 
         <form (ngSubmit)="onSubmit()" class="login-form">
           <div class="form-group">
