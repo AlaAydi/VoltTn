@@ -1382,14 +1382,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  tunisianHolidays = [
-    { date: '20 Mar', name: 'Fête de l\'Indépendance', impactMw: -350 },
-    { date: '09 Avr', name: 'Journée des Martyrs', impactMw: -280 },
-    { date: '01 Mai', name: 'Fête du Travail', impactMw: -410 },
-    { date: '25 Juil', name: 'Fête de la République', impactMw: -380 },
-    { date: '15 Oct', name: 'Fête de l\'Évacuation', impactMw: -320 },
-    { date: '12 Nov', name: 'Aïd el-Fitr (Estimation)', impactMw: -450 }
-  ];
+  get tunisianHolidays() {
+    return this.adminService.holidays();
+  }
 
   microservices = this.adminService.microservices;
 

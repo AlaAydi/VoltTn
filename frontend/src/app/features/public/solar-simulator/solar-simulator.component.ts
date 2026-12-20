@@ -6,6 +6,7 @@ import { ElectricityService } from '../../../core/services/electricity.service';
 import { SolarOrientation } from '../../../models/solar.model';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.component';
 
 @Component({
@@ -21,14 +22,19 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">wb_sunny</span>
-              Transition Énergétique Tunisie 2030
+              {{ i18n.pick('Transition Énergétique Tunisie 2030', 'الانتقال الطاقي تونس 2030') }}
             </span>
-            <span class="glass-badge badge-nature">Subvention ANME Prosol Éligible</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Subvention ANME Prosol Éligible', 'مؤهل لمنحة بروسول ANME') }}</span>
           </div>
-          <h1 class="header-title">Simulateur Solaire Photovoltaïque Tunisie</h1>
-          <p class="header-desc">
-            Estimez en quelques secondes votre production électrique, vos économies en Dinars et votre période d'amortissement selon l'ensoleillement de votre gouvernorat.
-          </p>
+          <h1 class="header-title">{{ i18n.pick('Simulateur Solaire Photovoltaïque Tunisie', 'محاكي الطاقة الشمسية الفوتوضوئية في تونس') }}</h1>
+       
+<p class="header-desc">
+  {{ i18n.pick(
+    "Estimez en quelques secondes votre production électrique, vos économies en Dinars et votre période d'amortissement selon l'ensoleillement de votre gouvernorat.",
+    "قدّر إنتاجك الكهربائي وتوفيرك بالدينار التونسي ومدة استرجاع الكلفة حسب إشعاع ولايتك."
+  ) }}
+</p>
+
         </div>
       </div>
 
@@ -581,6 +587,7 @@ export class SolarSimulatorComponent {
   solarService = inject(SolarService);
   eleService = inject(ElectricityService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
 
   Math = Math;
   selectedGovId = 'gov-tunis';

@@ -6,6 +6,7 @@ import { ElectricityService } from '../../../core/services/electricity.service';
 import { OutageReport } from '../../../models/outage.model';
 import { TunisiaLeafletMapComponent, RegionalOutageCluster } from '../../../shared/components/tunisia-leaflet-map/tunisia-leaflet-map.component';
 import { WeatherService } from '../../../core/services/weather.service';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-outage-map',
@@ -20,20 +21,20 @@ import { WeatherService } from '../../../core/services/weather.service';
           <div class="badge-row">
             <span class="glass-badge badge-coral">
               <span class="material-symbols-rounded">power_off</span>
-              Observatoire Cartographique des Pannes
+              {{ i18n.pick('Observatoire Cartographique des Pannes', 'مرصد خريطة الأعطاب والانقطاعات') }}
             </span>
-            <span class="glass-badge badge-sky">SIG Temps Réel Tunisie</span>
-            <span class="glass-badge badge-nature">Fréquence Réseau : 50.02 Hz</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('SIG Temps Réel Tunisie', 'نظم المعلومات الجغرافية تونس') }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Fréquence Réseau : 50.02 Hz', 'تردد الشبكة : 50.02 هرتز') }}</span>
           </div>
-          <h1 class="header-title">Carte des Coupures & Interventions Réseau en Tunisie</h1>
+          <h1 class="header-title">{{ i18n.pick('Carte des Coupures & Interventions Réseau en Tunisie', 'خريطة الانقطاعات والتدخلات الميدانية في تونس') }}</h1>
           <p class="header-desc">
-            Visualisation interactive style Google Maps des incidents moyenne et basse tension, temps moyen de rétablissement (MTTR) calculé par IA et mobilisation des équipes STEG.
+            {{ i18n.pick('Visualisation interactive des incidents moyenne et basse tension, temps moyen de rétablissement (MTTR) calculé par IA et mobilisation des équipes STEG.', 'متابعة تفاعلية للأعطاب الكهربائية ووقت الإصلاح المقدر وتوزيع الفرق الميدانية.') }}
           </p>
         </div>
         <div class="header-actions">
           <a routerLink="/citoyen/report-outage" class="btn-primary">
             <span class="material-symbols-rounded">add_alert</span>
-            <span>Signaler une Panne dans mon Quartier</span>
+            <span>{{ i18n.pick('Signaler une Panne dans mon Quartier', 'الإبلاغ عن عطب في حيّي') }}</span>
           </a>
         </div>
       </div>
@@ -496,6 +497,7 @@ export class OutageMapComponent {
   outageService = inject(OutageService);
   eleService = inject(ElectricityService);
   weatherService = inject(WeatherService);
+  i18n = inject(I18nService);
 
   selectedItem = signal<OutageReport | null>(null);
   selectedCluster = signal<RegionalOutageCluster | null>(null);

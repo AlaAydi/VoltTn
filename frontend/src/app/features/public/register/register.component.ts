@@ -5,6 +5,7 @@ import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ElectricityService } from '../../../core/services/electricity.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { UserRole } from '../../../models/user.model';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
@@ -23,9 +24,9 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="brand-badge">
               <span class="material-symbols-rounded">person_add</span>
             </div>
-            <h1 class="register-title">Créer mon Compte VoltTN</h1>
+            <h1 class="register-title">{{ i18n.pick('Créer mon Compte VoltTN', 'إنشاء حساب فولت-تونس') }}</h1>
             <p class="register-sub">
-              Rejoignez la plateforme intelligente de l'électricité en Tunisie selon votre profil.
+              {{ i18n.pick('Rejoignez la plateforme intelligente de l\'électricité en Tunisie selon votre profil.', 'انضم إلى المنصة الذكية للكهرباء في تونس حسب دورك.') }}
             </p>
           </div>
 
@@ -39,7 +40,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <form (ngSubmit)="goToValidationStep()" class="register-form">
             
             <div class="form-group">
-              <label class="form-label">Sélectionnez votre Rôle / Profil :</label>
+              <label class="form-label">{{ i18n.pick('Sélectionnez votre Rôle / Profil :', 'اختر الدور / الصفة :') }}</label>
               <div class="roles-selection-grid">
                 
                 <div 
@@ -48,8 +49,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   (click)="selectedRole = 'CITOYEN'"
                 >
                   <span class="material-symbols-rounded r-icon sun">person</span>
-                  <span class="r-title">Citoyen</span>
-                  <small class="r-desc">Compteur 3D & Solaire</small>
+                  <span class="r-title">{{ i18n.translate('role.citoyen') }}</span>
+                  <small class="r-desc">{{ i18n.pick('Compteur 3D & Solaire', 'عداد ذكي وطاقة شمسية') }}</small>
                 </div>
 
                 <div 
@@ -58,8 +59,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   (click)="selectedRole = 'OPERATEUR'"
                 >
                   <span class="material-symbols-rounded r-icon sky">monitoring</span>
-                  <span class="r-title">Opérateur STEG</span>
-                  <small class="r-desc">Carte 3D & Prévision IA</small>
+                  <span class="r-title">{{ i18n.translate('role.operateur') }}</span>
+                  <small class="r-desc">{{ i18n.pick('Carte 3D & Prévision IA', 'خريطة 3D وتوقع الأحمال') }}</small>
                 </div>
 
                 <div 
@@ -68,8 +69,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   (click)="selectedRole = 'TECHNICIEN'"
                 >
                   <span class="material-symbols-rounded r-icon nature">build</span>
-                  <span class="r-title">Technicien</span>
-                  <small class="r-desc">Interventions Terrain</small>
+                  <span class="r-title">{{ i18n.translate('role.technicien') }}</span>
+                  <small class="r-desc">{{ i18n.pick('Interventions Terrain', 'التدخلات الميدانية') }}</small>
                 </div>
 
                 <div 
@@ -78,8 +79,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   (click)="selectedRole = 'ADMIN'"
                 >
                   <span class="material-symbols-rounded r-icon admin">admin_panel_settings</span>
-                  <span class="r-title">Administrateur</span>
-                  <small class="r-desc">Gestion Système</small>
+                  <span class="r-title">{{ i18n.translate('role.admin') }}</span>
+                  <small class="r-desc">{{ i18n.pick('Gestion Système', 'إدارة المنظومة') }}</small>
                 </div>
 
               </div>
@@ -87,7 +88,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="form-row">
               <div class="form-group flex-1">
-                <label class="form-label">Nom et Prénom :</label>
+                <label class="form-label">{{ i18n.pick('Nom et Prénom :', 'الاسم واللقب :') }}</label>
                 <input 
                   type="text" 
                   class="form-input" 
@@ -98,7 +99,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 />
               </div>
               <div class="form-group flex-1">
-                <label class="form-label">Adresse Email :</label>
+                <label class="form-label">{{ i18n.pick('Adresse Email :', 'البريد الإلكتروني :') }}</label>
                 <input 
                   type="email" 
                   class="form-input" 
@@ -112,18 +113,18 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="form-row">
               <div class="form-group flex-1">
-                <label class="form-label">Mot de Passe :</label>
+                <label class="form-label">{{ i18n.pick('Mot de Passe :', 'كلمة المرور :') }}</label>
                 <input 
                   type="password" 
                   class="form-input" 
                   [(ngModel)]="password" 
                   name="password" 
-                  placeholder="Au moins 4 caractères" 
+                  placeholder="••••••••" 
                   required 
                 />
               </div>
               <div class="form-group flex-1">
-                <label class="form-label">Confirmer le Mot de Passe :</label>
+                <label class="form-label">{{ i18n.pick('Confirmer le Mot de Passe :', 'تأكيد كلمة المرور :') }}</label>
                 <input 
                   type="password" 
                   class="form-input" 
@@ -137,7 +138,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="form-row">
               <div class="form-group flex-1">
-                <label class="form-label">Gouvernorat :</label>
+                <label class="form-label">{{ i18n.pick('Gouvernorat :', 'الولاية :') }}</label>
                 <select class="form-select" [(ngModel)]="governorate" name="governorate" required>
                   @for (gov of eleService.governorates(); track gov.id) {
                     <option [value]="gov.name">{{ gov.name }} ({{ gov.nameAr }})</option>
@@ -145,7 +146,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 </select>
               </div>
               <div class="form-group flex-1">
-                <label class="form-label">Téléphone :</label>
+                <label class="form-label">{{ i18n.pick('Téléphone :', 'الهاتف :') }}</label>
                 <input 
                   type="tel" 
                   class="form-input" 
@@ -158,7 +159,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             @if (selectedRole === 'CITOYEN') {
               <div class="form-group animate-float">
-                <label class="form-label">Numéro de Compteur STEG (sur votre facture) :</label>
+                <label class="form-label">{{ i18n.pick('Numéro de Compteur STEG (sur votre facture) :', 'رقم العداد الكهربائي :') }}</label>
                 <div class="input-with-icon">
                   <span class="material-symbols-rounded input-icon">speed</span>
                   <input 
@@ -169,13 +170,13 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                     placeholder="MTR-TN-882419" 
                   />
                 </div>
-                <small class="input-hint">Un identifiant automatique vous sera attribué si vous laissez vide.</small>
+                <small class="input-hint">{{ i18n.pick('Un identifiant automatique vous sera attribué si vous laissez vide.', 'سيتم إسناد رقم تلقائي إذا تركت الخانة فارغة.') }}</small>
               </div>
             }
 
             <button type="submit" class="btn-primary btn-submit">
               <span class="material-symbols-rounded">mark_email_read</span>
-              <span>Continuer & Valider mon Email</span>
+              <span>{{ i18n.pick('Continuer & Valider mon Email', 'المتابعة وتأكيد البريد الإلكتروني') }}</span>
             </button>
           </form>
         }
@@ -545,6 +546,7 @@ export class RegisterComponent {
   authService = inject(AuthService);
   eleService = inject(ElectricityService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
   router = inject(Router);
 
   currentStep = signal<number>(1);

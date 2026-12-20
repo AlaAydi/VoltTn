@@ -1631,6 +1631,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.syncTabFromUrl();
+    this.eleService.fetchForecastFromBackend(undefined, this.selectedHorizon).then(fc => this.forecastData.set(fc));
     this.navSub = this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
     ).subscribe(() => {
@@ -1690,20 +1691,12 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   selectedIncident = signal<OutageReport | null>(this.outageService.outages()[0] || null);
 
   get availableTechnicians() {
-    const backendTechs = this.adminService.technicians();
-    if (backendTechs.length > 0) {
-      return backendTechs.map((t, idx) => ({
-        name: t.name,
-        district: t.governorate || 'Tunisie',
-        distanceKm: Number((4.2 + idx * 3.5).toFixed(1)),
-        avatar: t.avatar
-      }));
-    }
-    return [
-      { name: 'Karim Trabelsi', district: 'Ben Arous / Tunis-Sud', distanceKm: 4.2, avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80' },
-      { name: 'Slim Ben Amor', district: 'Sousse / Sahel', distanceKm: 11.5, avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80' },
-      { name: 'Mounir Chaari', district: 'Sfax / Centre', distanceKm: 8.0, avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80' }
-    ];
+    return this.adminService.technicians().map((t, idx) => ({
+      name: t.name,
+      district: t.governorate || 'Tunisie',
+      distanceKm: Number((4.2 + idx * 3.5).toFixed(1)),
+      avatar: t.avatar
+    }));
   }
 
   // Maintenance & Equipments synchronisés avec le backend

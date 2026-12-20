@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { UserRole } from '../../../models/user.model';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
@@ -20,8 +21,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="brand-badge">
             <span class="material-symbols-rounded">lock_open</span>
           </div>
-          <h1 class="login-title">Connexion VoltTN</h1>
-          <p class="login-sub">Accédez à votre tableau de bord selon vos autorisations</p>
+          <h1 class="login-title">{{ i18n.pick('Connexion VoltTN', 'تسجيل الدخول - فولت تونس') }}</h1>
+          <p class="login-sub">{{ i18n.pick('Accédez à votre tableau de bord selon vos autorisations', 'ادخل إلى لوحة التحكم الخاصة بدورك') }}</p>
         </div>
 
         @if (errorMessage) {
@@ -31,11 +32,9 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           </div>
         }
 
-
-
         <form (ngSubmit)="onSubmit()" class="login-form">
           <div class="form-group">
-            <label class="form-label">Adresse Email :</label>
+            <label class="form-label">{{ i18n.pick('Adresse Email :', 'البريد الإلكتروني :') }}</label>
             <div class="input-with-icon">
               <span class="material-symbols-rounded input-icon">mail</span>
               <input 
@@ -51,8 +50,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
           <div class="form-group">
             <div class="label-row">
-              <label class="form-label">Mot de Passe :</label>
-              <a href="javascript:void(0)" class="forgot-link" (click)="openForgotModal()">Mot de passe oublié ?</a>
+              <label class="form-label">{{ i18n.pick('Mot de Passe :', 'كلمة المرور :') }}</label>
+              <a href="javascript:void(0)" class="forgot-link" (click)="openForgotModal()">{{ i18n.pick('Mot de passe oublié ?', 'نسيت كلمة المرور؟') }}</a>
             </div>
             <div class="input-with-icon">
               <span class="material-symbols-rounded input-icon">lock</span>
@@ -69,13 +68,13 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
           <button type="submit" class="btn-primary btn-submit">
             <span class="material-symbols-rounded">login</span>
-            <span>Se Connecter & Accéder au Tableau de Bord</span>
+            <span>{{ i18n.pick('Se Connecter & Accéder au Tableau de Bord', 'تسجيل الدخول والانتقال للوحة التحكم') }}</span>
           </button>
         </form>
 
         <div class="card-footer">
-          <span>Vous n'avez pas de compte ?</span>
-          <a routerLink="/register" class="link-bold">S'inscrire maintenant</a>
+          <span>{{ i18n.pick('Vous n\'avez pas de compte ?', 'ليس لديك حساب؟') }}</span>
+          <a routerLink="/register" class="link-bold">{{ i18n.pick('S\'inscrire maintenant', 'أنشئ حساباً الآن') }}</a>
         </div>
 
       </div>
@@ -426,6 +425,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 export class LoginComponent {
   authService = inject(AuthService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
   router = inject(Router);
 
   email = 'citoyen@volttn.tn';

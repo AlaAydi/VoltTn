@@ -5,6 +5,7 @@ import { Hero3dComponent } from '../../../shared/components/hero-3d/hero-3d.comp
 import { AuthService } from '../../../core/services/auth.service';
 import { ElectricityService } from '../../../core/services/electricity.service';
 import { OutageService } from '../../../core/services/outage.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { gsap } from 'gsap';
@@ -42,15 +43,15 @@ import { gsap } from 'gsap';
           <div class="hero-cta-group">
             <button class="btn-primary btn-hero" (click)="authService.loginAsDemoAccount('CITOYEN')">
               <span class="material-symbols-rounded">speed</span>
-              <span>Tester Espace Citoyen (Compteur 3D)</span>
+              <span>{{ 'hero.cta_citizen' | trans }}</span>
             </button>
             <button class="btn-secondary btn-hero" (click)="authService.loginAsDemoAccount('OPERATEUR')">
               <span class="material-symbols-rounded">map</span>
-              <span>Console Opérateur (Carte 3D)</span>
+              <span>{{ 'hero.cta_operator' | trans }}</span>
             </button>
             <a routerLink="/solar" class="btn-nature btn-hero">
               <span class="material-symbols-rounded">solar_power</span>
-              <span>Simulateur Solaire Gratuit</span>
+              <span>{{ 'hero.cta_solar' | trans }}</span>
             </a>
           </div>
         </div>
@@ -101,40 +102,56 @@ import { gsap } from 'gsap';
 
       <section class="pillars-section">
         <div class="section-title-center">
-          <span class="glass-badge badge-sun">Notre Mission</span>
-          <h2 class="section-heading">Une Plateforme, Trois Piliers d'Avenir</h2>
-          <p class="section-sub">Conçue pour les citoyens, les opérateurs et la transition énergétique tunisienne</p>
+          <span class="glass-badge badge-sun">{{ i18n.pick('Notre Mission', 'مهمتنا', 'مهمتنا') }}</span>
+          <h2 class="section-heading">{{ i18n.pick('Une Plateforme, Trois Piliers d\'Avenir', 'منصة واحدة، ثلاث ركائز للمستقبل') }}</h2>
+          <p class="section-sub">{{ i18n.pick('Conçue pour les citoyens, les opérateurs et la transition énergétique tunisienne', 'مصممة للمواطنين والمشغلين وللانتقال الطاقي في تونس') }}</p>
         </div>
 
         <div class="pillars-grid">
-          
-          <div class="pillar-card glass-card" appTilt3d [maxTilt]="8">
-            <div class="pillar-icon-box sun">
-              <span class="material-symbols-rounded">query_stats</span>
-            </div>
-            <h3 class="pillar-title">1. Prévoir</h3>
-            <p class="pillar-desc">
-              Algorithmes de Machine Learning (LightGBM & LSTM) entraînés sur les cycles météo tunisiens pour anticiper les pics de canicule et prévenir les coupures de courant.
-            </p>
-            <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> Horizon J+1 et J+7</li>
-              <li><span class="material-symbols-rounded">check</span> Simulation météo en temps réel</li>
-              <li><span class="material-symbols-rounded">check</span> Marge de réserve garantie</li>
-            </ul>
-          </div>
+       <div class="pillar-card glass-card" appTilt3d [maxTilt]="8">
+  <div class="pillar-icon-box sun">
+    <span class="material-symbols-rounded">query_stats</span>
+  </div>
+
+  <h3 class="pillar-title">
+    {{ i18n.pick('1. Prévoir', '1. التوقع الاستباقي') }}
+  </h3>
+
+  <p class="pillar-desc">
+    {{ i18n.pick(
+      'Algorithmes de Machine Learning (LightGBM & LSTM) entraînés sur les cycles météo tunisiens pour anticiper les pics de canicule et prévenir les coupures de courant.',
+      'خوارزميات تعلم آلي مدربة على مناخ تونس لاستباق ذروة الحرارة ومنع انقطاع الكهرباء.'
+    ) }}
+  </p>
+
+  <ul class="pillar-features">
+    <li>
+      <span class="material-symbols-rounded">check</span>
+      {{ i18n.pick('Horizon J+1 et J+7', 'توقعات ليوم و 7 أيام') }}
+    </li>
+    <li>
+      <span class="material-symbols-rounded">check</span>
+      {{ i18n.pick('Simulation météo en temps réel', 'محاكاة الطقس في الوقت الحقيقي') }}
+    </li>
+    <li>
+      <span class="material-symbols-rounded">check</span>
+      {{ i18n.pick('Marge de réserve garantie', 'هامش احتياطي مضمون') }}
+    </li>
+  </ul>
+</div>
 
           <div class="pillar-card glass-card" appTilt3d [maxTilt]="8">
             <div class="pillar-icon-box coral">
               <span class="material-symbols-rounded">security</span>
             </div>
-            <h3 class="pillar-title">2. Détecter</h3>
+            <h3 class="pillar-title">{{ i18n.pick('2. Détecter', '2. الكشف الذكي') }}</h3>
             <p class="pillar-desc">
-              Détection automatisée des anomalies et des fraudes de comptage avec explication SHAP factorielle, pour un réseau plus juste et sécurisé.
+              {{ i18n.pick('Détection automatisée des anomalies et des fraudes de comptage avec explication SHAP factorielle, pour un réseau plus juste et sécurisé.', 'كشف آلي للتجاوزات والأعطال مع تفسير SHAP لضمان شبكة عادلة وآمنة.') }}
             </p>
             <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> Score d'anomalie 0-100%</li>
-              <li><span class="material-symbols-rounded">check</span> Facteurs explicatifs transparents</li>
-              <li><span class="material-symbols-rounded">check</span> Dispatching direct aux techniciens</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Score d\'anomalie 0-100%', 'نسبة الاشتباه 0-100%') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Facteurs explicatifs transparents', 'عوامل تفسير واضحة') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Dispatching direct aux techniciens', 'توجيه مباشر للتقنيين') }}</li>
             </ul>
           </div>
 
@@ -142,14 +159,14 @@ import { gsap } from 'gsap';
             <div class="pillar-icon-box nature">
               <span class="material-symbols-rounded">solar_power</span>
             </div>
-            <h3 class="pillar-title">3. Économiser</h3>
+            <h3 class="pillar-title">{{ i18n.pick('3. Économiser', '3. التوفير والطاقة الشمسية') }}</h3>
             <p class="pillar-desc">
-              Accompagnement du citoyen dans sa facture d'électricité, conseils éco-gestes adaptés à la Tunisie et simulateur solaire clé en main avec aides ANME Prosol.
+              {{ i18n.pick('Accompagnement du citoyen dans sa facture d\'électricité, conseils éco-gestes adaptés à la Tunisie et simulateur solaire clé en main avec aides ANME Prosol.', 'مرافقة المواطن في فاتورته، نصائح لتوفير الطاقة ومحاكي طاقة شمسية بدعم بروسول.') }}
             </p>
             <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> Compteur 3D en direct</li>
-              <li><span class="material-symbols-rounded">check</span> Calcul du retour sur investissement</li>
-              <li><span class="material-symbols-rounded">check</span> Réduction d'empreinte carbone</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Compteur 3D en direct', 'عداد ثلاثي الأبعاد مباشر') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Calcul du retour sur investissement', 'حساب مدة استرجاع الكلفة') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Réduction d\'empreinte carbone', 'تقليص الانبعاثات الكربونية') }}</li>
             </ul>
           </div>
 
@@ -158,9 +175,9 @@ import { gsap } from 'gsap';
 
       <section class="demo-actors-section glass-card">
         <div class="section-title-center">
-          <span class="glass-badge badge-sky">Démonstration Complète</span>
-          <h2 class="section-heading">Explorez les 4 Tableaux de Bord Dédiés</h2>
-          <p class="section-sub">Choisissez un profil pour découvrir l'expérience utilisateur et les fonctionnalités 3D</p>
+          <span class="glass-badge badge-sky">{{ i18n.pick('Démonstration Complète', 'عرض تجريبي متكامل') }}</span>
+          <h2 class="section-heading">{{ i18n.pick('Explorez les 4 Tableaux de Bord Dédiés', 'استكشف الفضاءات الأربعة المخصصة') }}</h2>
+          <p class="section-sub">{{ i18n.pick('Choisissez un profil pour découvrir l\'expérience utilisateur et les fonctionnalités 3D', 'اختر دوراً لتجربة المنصة والميزات ثلاثية الأبعاد') }}</p>
         </div>
 
         <div class="actors-cards-grid">
@@ -169,36 +186,36 @@ import { gsap } from 'gsap';
             <div class="actor-avatar-box">
               <span class="material-symbols-rounded">person</span>
             </div>
-            <div class="actor-name">Espace Citoyen</div>
-            <p class="actor-role-desc">Compteur 3D interactif, facture estimée, conseils climatisation et simulateur solaire.</p>
-            <button class="btn-primary btn-sm">Accéder en tant que Citoyen →</button>
+            <div class="actor-name">{{ 'hero.cta_citizen' | trans }}</div>
+            <p class="actor-role-desc">{{ i18n.pick('Compteur 3D interactif, facture estimée, conseils climatisation et simulateur solaire.', 'عداد تفاعلي، فاتورة تقديرية، نصائح ومحاكي الطاقة الشمسية.') }}</p>
+            <button class="btn-primary btn-sm">{{ i18n.pick('Accéder en tant que Citoyen →', 'الدخول كمواطن ←') }}</button>
           </div>
 
           <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('OPERATEUR')">
             <div class="actor-avatar-box operator">
               <span class="material-symbols-rounded">monitoring</span>
             </div>
-            <div class="actor-name">Console Opérateur</div>
-            <p class="actor-role-desc">Carte 3D de la Tunisie, prévision de charge IA, simulateur canicule et détection de fraude SHAP.</p>
-            <button class="btn-sky btn-sm">Accéder en tant qu'Opérateur →</button>
+            <div class="actor-name">{{ 'hero.cta_operator' | trans }}</div>
+            <p class="actor-role-desc">{{ i18n.pick('Carte 3D de la Tunisie, prévision de charge IA, simulateur canicule et détection de fraude SHAP.', 'خريطة تونس ثلاثية الأبعاد، توقع الأحمال وكشف التجاوزات.') }}</p>
+            <button class="btn-sky btn-sm">{{ i18n.pick('Accéder en tant qu\'Opérateur →', 'الدخول كمشغل ←') }}</button>
           </div>
 
           <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('TECHNICIEN')">
             <div class="actor-avatar-box tech">
               <span class="material-symbols-rounded">build</span>
             </div>
-            <div class="actor-name">Espace Technicien</div>
-            <p class="actor-role-desc">Ordres de mission prioritaires, localisation des pannes et workflow de clôture sur site.</p>
-            <button class="btn-nature btn-sm">Accéder en tant que Technicien →</button>
+            <div class="actor-name">{{ 'role.technicien' | trans }}</div>
+            <p class="actor-role-desc">{{ i18n.pick('Ordres de mission prioritaires, localisation des pannes et workflow de clôture sur site.', 'مهام التدخل الميداني، تحديد الأعطاب وإغلاق التدخلات.') }}</p>
+            <button class="btn-nature btn-sm">{{ i18n.pick('Accéder en tant que Technicien →', 'الدخول كتقني ←') }}</button>
           </div>
 
           <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('ADMIN')">
             <div class="actor-avatar-box admin">
               <span class="material-symbols-rounded">admin_panel_settings</span>
             </div>
-            <div class="actor-name">Console Administrateur</div>
-            <p class="actor-role-desc">Gestion des 20 utilisateurs, modèles ML en production, seuils régionaux et générateur démo.</p>
-            <button class="btn-secondary btn-sm">Accéder en tant qu'Admin →</button>
+            <div class="actor-name">{{ 'role.admin' | trans }}</div>
+            <p class="actor-role-desc">{{ i18n.pick('Gestion des utilisateurs, modèles ML en production, seuils régionaux et générateur démo.', 'إدارة المستخدمين، نماذج الذكاء الاصطناعي والعتبات الجهوية.') }}</p>
+            <button class="btn-secondary btn-sm">{{ i18n.pick('Accéder en tant qu\'Admin →', 'الدخول كمدير ←') }}</button>
           </div>
 
         </div>
@@ -207,13 +224,13 @@ import { gsap } from 'gsap';
       <section class="live-outages-preview glass-card">
         <div class="preview-header">
           <div>
-            <span class="glass-badge badge-coral">Transparence Publique</span>
-            <h2 class="card-title">Carte Publique des Coupures & Interventions</h2>
-            <p class="card-sub">Accédez à l'état du réseau sans compte nécessaire pour votre quartier</p>
+            <span class="glass-badge badge-coral">{{ i18n.pick('Transparence Publique', 'الشفافية العامة') }}</span>
+            <h2 class="card-title">{{ i18n.pick('Carte Publique des Coupures & Interventions', 'الخريطة العامة للانقطاعات والتدخلات') }}</h2>
+            <p class="card-sub">{{ i18n.pick('Accédez à l\'état du réseau sans compte nécessaire pour votre quartier', 'تابع حالة الشبكة الكهربائية في حيك دون الحاجة إلى حساب') }}</p>
           </div>
           <a routerLink="/outages" class="btn-primary">
             <span class="material-symbols-rounded">map</span>
-            <span>Voir la Carte Complète</span>
+            <span>{{ i18n.pick('Voir la Carte Complète', 'عرض الخريطة الكاملة') }}</span>
           </a>
         </div>
 
@@ -226,8 +243,8 @@ import { gsap } from 'gsap';
                 <span class="o-addr">{{ outage.address }}</span>
               </div>
               <div class="o-timing">
-                <span class="o-est">Rétablissement : {{ outage.estimatedResolution }}</span>
-                <span class="glass-badge badge-coral">{{ outage.affectedCustomers }} abonnés</span>
+                <span class="o-est">{{ i18n.pick('Rétablissement :', 'عودة التيار :') }} {{ outage.estimatedResolution }}</span>
+                <span class="glass-badge badge-coral">{{ outage.affectedCustomers }} {{ i18n.pick('abonnés', 'مشترك') }}</span>
               </div>
             </div>
           }
@@ -609,6 +626,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   authService = inject(AuthService);
   eleService = inject(ElectricityService);
   outageService = inject(OutageService);
+  i18n = inject(I18nService);
 
   @ViewChild(Hero3dComponent) hero3d?: Hero3dComponent;
   private onScrollBound = this.handleScroll.bind(this);
