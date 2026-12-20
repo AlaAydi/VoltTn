@@ -18,10 +18,12 @@ from .views import (
     MLModelViewSet,
     MeterViewSet,
     ReadingViewSet,
+    SankeyFlowView,
     ScenarioResetView,
     ScenarioView,
     SolarQuoteView,
     SolarSimulateView,
+    TunisianHolidayListView,
 )
 
 router = DefaultRouter()
@@ -46,6 +48,8 @@ urlpatterns = [
     path("eco-coach/", EcoCoachView.as_view(), name="eco-coach"),
     path("eco-coach/challenges/<str:pk>/progress/", EcoChallengeProgressView.as_view(), name="eco-challenge-progress"),
     path("tips/", EnergyTipsView.as_view(), name="energy-tips"),
+    path("holidays/", TunisianHolidayListView.as_view(), name="tunisian-holidays"),
+    path("sankey/", SankeyFlowView.as_view(), name="sankey-flow"),
     path("health/", HealthView.as_view(), name="energy-health"),
     path("", include(router.urls)),
 ]

@@ -70,3 +70,11 @@ class EnergyServiceTests(TestCase):
         )
         self.assertEqual(quote.status_code, 201)
         self.assertIn("PROSOL-", quote.data["reference"])
+
+        holidays = self.client.get("/api/energy/holidays/")
+        self.assertEqual(holidays.status_code, 200)
+        self.assertEqual(len(holidays.data), 6)
+
+        sankey = self.client.get("/api/energy/sankey/")
+        self.assertEqual(sankey.status_code, 200)
+        self.assertGreater(sankey.data["totalLoadMw"], 0)

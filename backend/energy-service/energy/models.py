@@ -140,3 +140,31 @@ class SolarQuote(models.Model):
     net_cost_tnd = models.FloatField()
     created_at = models.DateTimeField(auto_now_add=True)
 
+
+class TunisianHoliday(models.Model):
+    date_label = models.CharField(max_length=30)
+    name = models.CharField(max_length=120)
+    name_ar = models.CharField(max_length=120, blank=True)
+    impact_mw = models.IntegerField(default=-350)
+
+
+class ConsumptionSeriesPoint(models.Model):
+    class PeriodType(models.TextChoices):
+        HOURLY = "HOURLY", "Horaire"
+        DAILY = "DAILY", "Journalier"
+        MONTHLY = "MONTHLY", "Mensuel"
+
+    meter_number = models.CharField(max_length=50, db_index=True, default="MTR-TN-882419")
+    period_type = models.CharField(max_length=16, choices=PeriodType.choices)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=30)
+    label_ar = models.CharField(max_length=30, blank=True)
+    sub_label = models.CharField(max_length=30, blank=True)
+    kwh = models.FloatField()
+    cost_tnd = models.FloatField()
+    reference_kwh = models.FloatField(default=0)
+    is_peak = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["period_type", "sort_order"]
+

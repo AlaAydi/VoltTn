@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from energy.models import (
+    ConsumptionSeriesPoint,
     EcoChallenge,
     EnergyTip,
     Governorate,
@@ -10,6 +11,7 @@ from energy.models import (
     MLModelVersion,
     Meter,
     Reading,
+    TunisianHoliday,
 )
 
 GOVERNORATES = [
@@ -59,6 +61,37 @@ ECO_CHALLENGES = [
     ("ch-03", "Lessives en Heures Creuses", "Lancez vos machines après 22h00 pour profiter du tarif réduit.", "local_laundry_service", 5, 100),
 ]
 
+TUNISIAN_HOLIDAYS = [
+    ("20 Mar", "Fête de l'Indépendance", "عيد الاستقلال", -350),
+    ("09 Avr", "Journée des Martyrs", "عيد الشهداء", -280),
+    ("01 Mai", "Fête du Travail", "عيد الشغل", -410),
+    ("25 Juil", "Fête de la République", "عيد الجمهورية", -380),
+    ("15 Oct", "Fête de l'Évacuation", "عيد الجلاء", -320),
+    ("12 Nov", "Aïd el-Fitr (Estimation)", "عيد الفطر", -450),
+]
+
+HOURLY_POINTS = [
+    ("06h", 0.4, 0.12, False), ("08h", 1.1, 0.35, False), ("10h", 0.8, 0.25, False),
+    ("12h", 2.2, 0.75, True), ("14h", 3.1, 1.05, True), ("16h", 2.6, 0.88, True),
+    ("18h", 1.8, 0.60, False), ("20h", 2.4, 0.82, True), ("22h", 1.2, 0.40, False),
+]
+
+DAILY_POINTS = [
+    ("10 Oct", "Ven", 16.2, 5.5, 14.8), ("11 Oct", "Sam", 18.4, 6.2, 17.1),
+    ("12 Oct", "Dim", 19.1, 6.5, 18.0), ("13 Oct", "Lun", 13.9, 4.7, 14.2),
+    ("14 Oct", "Mar", 14.2, 4.8, 13.9), ("15 Oct", "Mer", 15.0, 5.1, 14.5),
+    ("16 Oct", "Jeu", 14.8, 5.0, 14.1),
+]
+
+MONTHLY_POINTS = [
+    ("Nov", "نوفمبر", 240, 81.6, 250), ("Déc", "ديسمبر", 290, 98.6, 300),
+    ("Jan", "جانفي", 310, 105.4, 315), ("Fév", "فيفري", 270, 91.8, 280),
+    ("Mar", "مارس", 220, 74.8, 230), ("Avr", "أفريل", 210, 71.4, 215),
+    ("Mai", "ماي", 250, 85.0, 260), ("Juin", "جوان", 380, 133.0, 360),
+    ("Juil", "جويلية", 580, 208.8, 520), ("Août", "أوت", 640, 230.4, 570),
+    ("Sept", "سبتمبر", 410, 143.5, 390), ("Oct", "أكتوبر", 320, 108.8, 310),
+]
+
 
 class Command(BaseCommand):
     help = "Seed Tunisian governorates, ML models, tips, eco-challenges, scenario, and demo meters."
@@ -75,6 +108,46 @@ class Command(BaseCommand):
                     "points_reward": ch[5],
                 },
             )
+
+        if not TunisianHoliday.objects.exists():
+            for dt, name, name_ar, impact in TUNISIAN_HOLIDAYS:
+                TunisianHoliday.objects.create(
+                    date_label=dt, name=name, name_ar=name_ar, impact_mw=impact
+                )
+
+        if not ConsumptionSeriesPoint.objects.filter(meter_number="MTR-TN-882419").exists():
+            for idx, (lbl, kwh, cost, peak) in enumerate(HOURLY_POINTS):
+                ConsumptionSeriesPoint.objects.create(
+                    meter_number="MTR-TN-882419",
+                    period_type=ConsumptionSeriesPoint.PeriodType.HOURLY,
+                    sort_order=idx,
+                    label=lbl,
+                    kwh=kwh,
+                    cost_tnd=cost,
+                    is_peak=peak,
+                )
+            for idx, (lbl, sub, kwh, cost, ref) in enumerate(DAILY_POINTS):
+                ConsumptionSeriesPoint.objects.create(
+                    meter_number="MTR-TN-882419",
+                    period_type=ConsumptionSeriesPoint.PeriodType.DAILY,
+                    sort_order=idx,
+                    label=lbl,
+                    sub_label=sub,
+                    kwh=kwh,
+                    cost_tnd=cost,
+                    reference_kwh=ref,
+                )
+            for idx, (lbl, lbl_ar, kwh, cost, ref) in enumerate(MONTHLY_POINTS):
+                ConsumptionSeriesPoint.objects.create(
+                    meter_number="MTR-TN-882419",
+                    period_type=ConsumptionSeriesPoint.PeriodType.MONTHLY,
+                    sort_order=idx,
+                    label=lbl,
+                    label_ar=lbl_ar,
+                    kwh=kwh,
+                    cost_tnd=cost,
+                    reference_kwh=ref,
+                )
         for g in GOVERNORATES:
             Governorate.objects.get_or_create(
                 id=g[0],

@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import (
+    ConsumptionSeriesPoint,
     EcoChallenge,
     EnergyTip,
     Governorate,
@@ -17,6 +18,7 @@ from .models import (
     Meter,
     Reading,
     SolarQuote,
+    TunisianHoliday,
     UserEcoProgress,
 )
 from .serializers import (
@@ -229,13 +231,39 @@ class DashboardView(APIView):
         uid = str(request.user.id)
         meters = Meter.objects.filter(owner_id=uid)
         primary_meter = meters.first()
+        meter_number = primary_meter.meter_number if primary_meter else "MTR-TN-882419"
+
         readings = Reading.objects.filter(meter__in=meters).order_by("-recorded_at")
+        if not readings.exists():
+            readings = Reading.objects.filter(meter__meter_number="MTR-TN-882419").order_by("-recorded_at")
         latest_reading = readings.first()
         invoices = Invoice.objects.filter(owner_id=uid)
 
-        today_kwh = float(latest_reading.consumption_kwh) if latest_reading and latest_reading.consumption_kwh else 14.8
+        series_qs = ConsumptionSeriesPoint.objects.filter(meter_number=meter_number)
+        if not series_qs.exists():
+            series_qs = ConsumptionSeriesPoint.objects.filter(meter_number="MTR-TN-882419")
+
+        hourly_history = [
+            {"hour": p.label, "kwh": p.kwh, "costTnd": p.cost_tnd, "isPeak": p.is_peak}
+            for p in series_qs.filter(period_type=ConsumptionSeriesPoint.PeriodType.HOURLY)
+        ]
+        daily_history = [
+            {"date": p.label, "dayName": p.sub_label, "kwh": p.kwh, "costTnd": p.cost_tnd, "previousWeekKwh": p.reference_kwh}
+            for p in series_qs.filter(period_type=ConsumptionSeriesPoint.PeriodType.DAILY)
+        ]
+        monthly_history = [
+            {"month": p.label, "monthAr": p.label_ar, "kwh": p.kwh, "costTnd": p.cost_tnd, "regionalAverageKwh": p.reference_kwh}
+            for p in series_qs.filter(period_type=ConsumptionSeriesPoint.PeriodType.MONTHLY)
+        ]
+
+        today_kwh = float(latest_reading.consumption_kwh) if latest_reading and latest_reading.consumption_kwh else (
+            daily_history[-1]["kwh"] if daily_history else 0
+        )
         total_unpaid = float(invoices.filter(status="IMPAYEE").aggregate(total=Sum("amount_tnd"))["total"] or 0)
-        estimated_bill = total_unpaid if total_unpaid > 0 else 84.75
+        estimated_bill = total_unpaid if total_unpaid > 0 else (
+            monthly_history[-1]["costTnd"] if monthly_history else 0
+        )
+        month_forecast = monthly_history[-1]["kwh"] if monthly_history else 430
 
         return Response(
             {
@@ -243,20 +271,20 @@ class DashboardView(APIView):
                 "latest_readings": ReadingSerializer(readings[:12], many=True).data,
                 "unpaid_invoices": InvoiceSerializer(invoices.filter(status="IMPAYEE"), many=True).data,
                 "total_unpaid_tnd": total_unpaid,
-                "meterId": primary_meter.meter_number if primary_meter else "MTR-TN-882419",
+                "meterId": meter_number,
                 "address": primary_meter.address if primary_meter else "14 Rue de la Liberté, Menzah 6, Tunis",
                 "governorate": primary_meter.governorate if primary_meter else "Tunis",
                 "tariffType": primary_meter.tariff_type if primary_meter else "Tarif Basse Tension Bleu (Résidentiel Standard)",
                 "currentPowerKw": float(latest_reading.power_kw) if latest_reading and latest_reading.power_kw else 3.4,
                 "todayKwh": today_kwh,
                 "estimatedBillTnd": estimated_bill,
-                "monthForecastKwh": 430,
-                "regionalAverageKwh": 385,
-                "co2SavedKg": 42.6,
+                "monthForecastKwh": month_forecast,
+                "regionalAverageKwh": monthly_history[-1]["reference_kwh"] if monthly_history and "reference_kwh" in monthly_history[-1] else 385,
+                "co2SavedKg": round(month_forecast * 0.1, 1),
                 "solarPercentage": 24,
-                "hourlyHistory": DEFAULT_HOURLY_HISTORY,
-                "dailyHistory": DEFAULT_DAILY_HISTORY,
-                "monthlyHistory": DEFAULT_MONTHLY_HISTORY,
+                "hourlyHistory": hourly_history,
+                "dailyHistory": daily_history,
+                "monthlyHistory": monthly_history,
             }
         )
 
@@ -544,14 +572,23 @@ def _build_eco_coach_payload(uid: str) -> dict:
         )
 
     eco_score = min(100, 81 + completed_count * 3)
-    ranking = [
-        {"rank": 1, "name": "Nabeul", "avgScore": 88, "gainPts": 4.2},
-        {"rank": 2, "name": "Tozeur", "avgScore": 86, "gainPts": 3.8},
-        {"rank": 3, "name": "Tunis", "avgScore": eco_score, "gainPts": 2.5},
-        {"rank": 4, "name": "Sousse", "avgScore": 81, "gainPts": 1.9},
-        {"rank": 5, "name": "Bizerte", "avgScore": 79, "gainPts": 3.1},
-        {"rank": 6, "name": "Sfax", "avgScore": 78, "gainPts": 1.2},
-    ]
+    govs = list(Governorate.objects.all()[:6])
+    ranking = []
+    for idx, g in enumerate(govs, start=1):
+        load_ratio = (g.current_load_mw / g.capacity_mw) if g.capacity_mw else 0.75
+        score = max(65, min(95, round(98 - load_ratio * 22)))
+        ranking.append(
+            {
+                "rank": idx,
+                "name": g.name,
+                "nameAr": g.name_ar,
+                "avgScore": eco_score if g.name == "Tunis" else score,
+                "gainPts": round(4.5 - idx * 0.4, 1),
+            }
+        )
+    ranking.sort(key=lambda x: x["avgScore"], reverse=True)
+    for idx, item in enumerate(ranking, start=1):
+        item["rank"] = idx
     return {
         "ecoScore": eco_score,
         "totalPoints": total_points,
@@ -658,6 +695,47 @@ class MLModelViewSet(viewsets.ReadOnlyModelViewSet):
         target.trained_at = timezone.now().strftime("%Y-%m-%d")
         target.save(update_fields=["mae_mw", "mape_percent", "trained_at"])
         return Response(MLModelVersionSerializer(target).data)
+
+
+class TunisianHolidayListView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response(
+            [
+                {
+                    "date": h.date_label,
+                    "name": h.name,
+                    "nameAr": h.name_ar,
+                    "impactMw": h.impact_mw,
+                }
+                for h in TunisianHoliday.objects.all().order_by("pk")
+            ]
+        )
+
+
+class SankeyFlowView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        govs = list(Governorate.objects.all())
+        scenario = _get_or_create_scenario()
+        base_load = sum(g.current_load_mw for g in govs) or 7800
+        solar_mw = round(640 + (scenario.solar_surplus_pct / 100.0) * 640)
+        wind_mw = 290
+        interconnect_mw = 120
+        thermal_mw = max(1200, base_load - solar_mw - wind_mw - interconnect_mw)
+        losses_mw = round(base_load * 0.065)
+        return Response(
+            {
+                "thermalGazMw": thermal_mw,
+                "solarMw": solar_mw,
+                "windMw": wind_mw,
+                "interconnectionMw": interconnect_mw,
+                "lossesMw": losses_mw,
+                "totalLoadMw": base_load,
+            }
+        )
 
 
 class HealthView(APIView):

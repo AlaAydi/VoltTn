@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import (
+    ConsumptionSeriesPoint,
     EcoChallenge,
     EnergyTip,
     Governorate,
@@ -9,6 +10,7 @@ from .models import (
     Meter,
     Reading,
     SolarQuote,
+    TunisianHoliday,
     UserEcoProgress,
 )
 
@@ -22,3 +24,5 @@ admin.site.register(EnergyTip)
 admin.site.register(EcoChallenge)
 admin.site.register(UserEcoProgress)
 admin.site.register(SolarQuote)
+admin.site.register(TunisianHoliday)
+admin.site.register(ConsumptionSeriesPoint)
