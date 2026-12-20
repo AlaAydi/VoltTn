@@ -9,19 +9,21 @@ import { CommandPaletteComponent } from './shared/components/command-palette/com
 import { AuthService } from './core/services/auth.service';
 import { I18nService } from './core/services/i18n.service';
 import { SmoothScrollService } from './core/services/smooth-scroll.service';
+import { TranslatePipe } from './shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterOutlet, 
-    NavbarComponent, 
-    SidebarComponent, 
-    ToastComponent, 
+    CommonModule,
+    RouterOutlet,
+    NavbarComponent,
+    SidebarComponent,
+    ToastComponent,
     AiAssistantComponent,
-    CommandPaletteComponent
-  ],
+    CommandPaletteComponent,
+    TranslatePipe
+],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
