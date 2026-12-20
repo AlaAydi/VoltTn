@@ -46,19 +46,7 @@ const GOVERNORATE_COORDS: Record<string, { lat: number; lng: number }> = {
 })
 export class WeatherService {
   private http = inject(HttpClient);
-  private weatherCache = signal<Record<string, WeatherData>>({
-    'Tunis': {
-      governorate: 'Tunis',
-      temperatureC: 32,
-      humidityPct: 45,
-      windSpeedKmh: 18,
-      directNormalIrradianceWm2: 820,
-      weatherCode: 0,
-      weatherDescription: 'Ensoleillé / Chaleur estivale',
-      weatherIcon: 'wb_sunny',
-      updatedAt: 'Temps réel'
-    }
-  });
+  private weatherCache = signal<Record<string, WeatherData>>({});
 
   readonly liveWeather = computed(() => this.weatherCache());
 
@@ -69,12 +57,12 @@ export class WeatherService {
   loadFromBackend(): void {
     this.http.get<WeatherData[]>(`${API_CONFIG.baseUrl}/operations/weather/`).subscribe({
       next: (list) => {
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           const map: Record<string, WeatherData> = {};
           for (const item of list) {
             map[item.governorate] = item;
           }
-          this.weatherCache.update(curr => ({ ...curr, ...map }));
+          this.weatherCache.set(map);
         }
       },
       error: () => {}
@@ -87,14 +75,14 @@ export class WeatherService {
 
     return {
       governorate: govName,
-      temperatureC: 32,
-      humidityPct: 50,
-      windSpeedKmh: 20,
-      directNormalIrradianceWm2: 840,
+      temperatureC: 0,
+      humidityPct: 0,
+      windSpeedKmh: 0,
+      directNormalIrradianceWm2: 0,
       weatherCode: 0,
-      weatherDescription: 'Ensoleillé & Ciel dégagé',
+      weatherDescription: 'Chargement...',
       weatherIcon: 'wb_sunny',
-      updatedAt: 'Estimé'
+      updatedAt: '-'
     };
   }
 

@@ -29,24 +29,8 @@ export class SystemSchedulerService {
   private electricityService = inject(ElectricityService);
   private notifService = inject(NotificationService);
 
-  private tasksSignal = signal<ScheduledTask[]>([
-    {
-      id: 'task-weather-sync',
-      name: 'Synchronisation Météo Open-Meteo',
-      nameAr: 'مزامنة الطقس اليومي',
-      description: 'Récupère la température, l\'humidité et l\'irradiance DNI pour les 24 gouvernorats.',
-      frequency: 'Toutes les heures & à 05:00',
-      nextRun: 'Dans 14 min',
-      lastRun: 'Il y a 46 min',
-      status: 'SUCCESS',
-      executionCount: 1428,
-      icon: 'routine'
-    }
-  ]);
-
-  private logsSignal = signal<string[]>([
-    '[09:20:14] SYSTEM_DAEMON: Initialisation de la boucle planifiée VoltTN Daemon v2.4'
-  ]);
+  private tasksSignal = signal<ScheduledTask[]>([]);
+  private logsSignal = signal<string[]>([]);
 
   readonly tasks = computed(() => this.tasksSignal());
   readonly logs = computed(() => this.logsSignal());
@@ -63,8 +47,8 @@ export class SystemSchedulerService {
   loadFromBackend(): void {
     this.http.get<{ tasks: ScheduledTask[]; logs: string[] }>(`${API_CONFIG.baseUrl}/operations/tasks/`).subscribe({
       next: (res) => {
-        if (res?.tasks?.length) this.tasksSignal.set(res.tasks);
-        if (res?.logs?.length) this.logsSignal.set(res.logs);
+        if (Array.isArray(res?.tasks)) this.tasksSignal.set(res.tasks);
+        if (Array.isArray(res?.logs)) this.logsSignal.set(res.logs);
       },
       error: () => {}
     });

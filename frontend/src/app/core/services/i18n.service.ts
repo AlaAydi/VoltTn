@@ -18,6 +18,15 @@ const DICTIONARY: Translations = {
   'nav.login': { fr: 'Connexion', ar: 'تسجيل الدخول', darija: 'دخول' },
   'nav.register': { fr: 'Inscription', ar: 'إنشاء حساب', darija: 'تسجيل جديد' },
   'nav.logout': { fr: 'Déconnexion', ar: 'تسجيل الخروج', darija: 'خروج' },
+  'nav.my_space': { fr: 'Mon Espace', ar: 'فضائي', darija: 'فضائي' },
+  'nav.space': { fr: 'Espace', ar: 'الفضاء', darija: 'الفضاء' },
+  'nav.notifications': { fr: 'Notifications', ar: 'الإشعارات', darija: 'الإشعارات' },
+  'nav.mark_all_read': { fr: 'Tout marquer lu', ar: 'تحديد الكل كمقروء', darija: 'الكل مقروء' },
+  'nav.no_notifications': { fr: 'Aucune notification', ar: 'لا توجد إشعارات', darija: 'ما فماش إشعارات' },
+  'nav.brand_sub': { fr: 'Énergie Intelligente • تونس', ar: 'طاقة ذكية • تونس', darija: 'ضو ذكي • تونس' },
+  'nav.tunisia_grid': { fr: 'Réseau Tunisie', ar: 'الشبكة التونسية', darija: 'شبكة تونس' },
+  'nav.frequency': { fr: 'Fréquence', ar: 'التردد', darija: 'التردد' },
+  'nav.solar_short': { fr: 'Solaire', ar: 'شمسي', darija: 'شمسي' },
   'nav.dashboard': { fr: 'Tableau de bord', ar: 'لوحة التحكم', darija: 'فضاء المتابعة' },
   'nav.consumption': { fr: 'Ma Consommation', ar: 'استهلاكي', darija: 'استهلاكي' },
   'nav.report_outage': { fr: 'Signaler une Panne', ar: 'الإبلاغ عن عطب', darija: 'بلّغ على عطب' },
@@ -40,18 +49,35 @@ const DICTIONARY: Translations = {
   'nav.audit': { fr: 'Supervision & Audit', ar: 'المراقبة والتدقيق', darija: 'المراقبة والتدقيق' },
   'nav.demo_generator': { fr: 'Générateur Démo', ar: 'مولد بيانات تجريبية', darija: 'تجربة ديمو' },
 
+  // Footer
+  'footer.subtitle': {
+    fr: 'Plateforme Intelligente de Gestion de l\'Électricité',
+    ar: 'المنصة الذكية لإدارة الكهرباء في تونس',
+    darija: 'المنصة الذكية لإدارة الضو في تونس'
+  },
+  'footer.rights': {
+    fr: '© 2026 VoltTN • Tous droits réservés',
+    ar: '© 2026 فولت-تونس • جميع الحقوق محفوظة',
+    darija: '© 2026 فولت-تونس • الحقوق محفوظة'
+  },
+  'footer.status': {
+    fr: 'Système Connecté & Opérationnel',
+    ar: 'النظام متصل ويعمل بكفاءة',
+    darija: 'النظام مكونيكتي ويخدم'
+  },
+
   // Hero & Public
   'hero.badge': { fr: 'L\'Énergie Intelligente en Tunisie', ar: 'طاقة ذكية لمستقبل تونس', darija: 'ضو تونس الذكي' },
   'hero.title_1': { fr: 'L\'électricité de demain,', ar: 'كهرباء الغد،', darija: 'كهرباء غدوة،' },
   'hero.title_2': { fr: 'éclairée par l\'intelligence artificielle', ar: 'مستنيرة بالذكاء الاصطناعي', darija: 'منوّرة بالذكاء الاصطناعي' },
-  'hero.subtitle': { 
+  'hero.subtitle': {
     fr: 'VoltTN modernise le réseau électrique tunisien. Anticipez la demande, détectez les anomalies, réduisez votre facture et accélérez votre transition solaire.',
     ar: 'فولت-تونس تعصرن الشبكة الكهربائية التونسية. استبق الطلب، واكتشف الأعطال، وقلص فاتورتك مع التحول السلس نحو الطاقة الشمسية.',
-    darija: 'فولت-تونس تبدّل طريقتنا مع الضو. تبع استهلاكك، اعرف فاتورتك قبل ما تجيك، قلّل مصاريفك ونوّر دارك بالطاقة الشمسية.' 
+    darija: 'فولت-تونس تبدّل طريقتنا مع الضو. تبع استهلاكك، اعرف فاتورتك قبل ما تجيك، قلّل مصاريفك ونوّر دارك بالطاقة الشمسية.'
   },
-  'hero.cta_citizen': { fr: 'Espace Citoyen', ar: 'فضاء المواطن', darija: 'فضاء المواطن' },
-  'hero.cta_operator': { fr: 'Console Opérateur', ar: 'بوابة المشغل', darija: 'بوابة الستاغ' },
-  'hero.cta_solar': { fr: 'Simuler mon Solaire', ar: 'حساب طاقتي الشمسية', darija: 'احسب شمس دارك' },
+  'hero.cta_citizen': { fr: 'Tester Espace Citoyen (Compteur 3D)', ar: 'تجربة فضاء المواطن (عداد ثلاثي الأبعاد)', darija: 'جرّب فضاء المواطن' },
+  'hero.cta_operator': { fr: 'Console Opérateur (Carte 3D)', ar: 'بوابة المشغل (خريطة ثلاثية الأبعاد)', darija: 'بوابة المشغل' },
+  'hero.cta_solar': { fr: 'Simulateur Solaire Gratuit', ar: 'محاكي الطاقة الشمسية المجاني', darija: 'احسب شمس دارك بلاش' },
 
   // Stats clés
   'stats.national_load': { fr: 'Charge Nationale', ar: 'الحمل الوطني', darija: 'الحمل الوطني' },
@@ -126,5 +152,13 @@ export class I18nService {
     const entry = DICTIONARY[key];
     if (!entry) return key;
     return entry[this.currentLang()] || entry.fr || key;
+  }
+
+  /** Reactive inline localization helper for FR / AR / Darija across all components. */
+  pick(fr: string, ar: string, darija?: string): string {
+    const lang = this.currentLang();
+    if (lang === 'ar') return ar;
+    if (lang === 'darija') return darija || ar;
+    return fr;
   }
 }

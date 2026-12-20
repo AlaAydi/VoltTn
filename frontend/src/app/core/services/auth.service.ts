@@ -5,82 +5,6 @@ import { firstValueFrom } from 'rxjs';
 import { User, UserRole } from '../../models/user.model';
 import { API_CONFIG } from '../config/api.config';
 
-export interface RegisteredAccount {
-  user: User;
-  passwordHash: string;
-}
-
-export const INITIAL_ACCOUNTS: RegisteredAccount[] = [
-  {
-    passwordHash: 'citoyen123',
-    user: {
-      id: 'usr-citoyen-01',
-      name: 'Yassine Ben Salem',
-      email: 'citoyen@volttn.tn',
-      role: 'CITOYEN',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-      phone: '+216 22 456 789',
-      governorate: 'Tunis',
-      address: '14 Rue de la Liberté, Menzah 6, Tunis',
-      meterNumber: 'MTR-TN-882419',
-      createdAt: '2025-01-15',
-      status: 'ACTIF'
-    }
-  },
-  {
-    passwordHash: 'operateur123',
-    user: {
-      id: 'usr-operateur-01',
-      name: 'Ing. Leila Mansour',
-      email: 'operateur@volttn.tn',
-      role: 'OPERATEUR',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
-      phone: '+216 71 890 123',
-      governorate: 'Tunis',
-      address: 'STEG Dispatching National, Belvédère, Tunis',
-      createdAt: '2024-03-10',
-      status: 'ACTIF'
-    }
-  },
-  {
-    passwordHash: 'technicien123',
-    user: {
-      id: 'usr-technicien-01',
-      name: 'Karim Trabelsi',
-      email: 'technicien@volttn.tn',
-      role: 'TECHNICIEN',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-      phone: '+216 98 654 321',
-      governorate: 'Ben Arous',
-      address: 'District STEG Ben Arous, Équipe d\'Intervention Rapide',
-      createdAt: '2024-07-22',
-      status: 'ACTIF'
-    }
-  },
-  {
-    passwordHash: 'admin123',
-    user: {
-      id: 'usr-admin-01',
-      name: 'Dr. Amine Bouazizi',
-      email: 'admin@volttn.tn',
-      role: 'ADMIN',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
-      phone: '+216 71 345 678',
-      governorate: 'Tunis',
-      address: 'Direction des Systèmes d\'Information, Tunis',
-      createdAt: '2023-11-01',
-      status: 'ACTIF'
-    }
-  }
-];
-
-export const DEMO_USERS: Record<UserRole, User> = {
-  CITOYEN: INITIAL_ACCOUNTS[0].user,
-  OPERATEUR: INITIAL_ACCOUNTS[1].user,
-  TECHNICIEN: INITIAL_ACCOUNTS[2].user,
-  ADMIN: INITIAL_ACCOUNTS[3].user
-};
-
 export interface AuthResponse {
   success: boolean;
   message?: string;
@@ -131,9 +55,7 @@ export class AuthService {
     if (!this.getAccessToken()) return;
     this.http.get<User & { id: string | number }>(`${API_CONFIG.baseUrl}/auth/me/`).subscribe({
       next: (u) => this.setCurrentUser(this.normalizeUser(u)),
-      error: () => {
-        // Token invalide/expiré géré par l'intercepteur
-      }
+      error: () => {}
     });
   }
 
@@ -206,12 +128,6 @@ export class AuthService {
       this.setCurrentUser(normalized);
       return normalized;
     } catch {
-      const current = this.currentUserSignal();
-      if (current) {
-        const merged = { ...current, ...updates };
-        this.setCurrentUser(merged);
-        return merged;
-      }
       return null;
     }
   }

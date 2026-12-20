@@ -11,21 +11,7 @@ export class NotificationService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
 
-  private notificationsSignal = signal<AppNotification[]>([
-    {
-      id: 'notif-1',
-      title: 'Alerte Pic de Consommation',
-      titleAr: 'تنبيه ذروة الاستهلاك',
-      message: 'Pic estival prévu entre 13h et 16h sur le Grand Tunis. Modérez la climatisation.',
-      messageAr: 'ذروة صيفية مرتقبة بين الساعة 13 و16 بتونس الكبرى. يرجى تعديل المكيفات.',
-      type: 'WARNING',
-      timestamp: 'Il y a 10 min',
-      read: false,
-      link: '/citoyen/tips',
-      targetRole: 'ALL'
-    }
-  ]);
-
+  private notificationsSignal = signal<AppNotification[]>([]);
   private toastsSignal = signal<ToastMessage[]>([]);
 
   readonly notifications = computed(() => this.notificationsSignal());
@@ -43,7 +29,7 @@ export class NotificationService {
   loadFromBackend(): void {
     this.http.get<AppNotification[]>(`${API_CONFIG.baseUrl}/operations/notifications/`).subscribe({
       next: (list) => {
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           this.notificationsSignal.set(list);
         }
       },

@@ -37,27 +37,6 @@ export interface NlpOutageResult {
   reason: string;
 }
 
-const MOCK_OUTAGES: OutageReport[] = [
-  {
-    id: 'out-01',
-    reference: 'INC-2025-0811',
-    governorate: 'Tunis',
-    district: 'Belvédère / Mutuelleville',
-    address: 'Avenue de la Liberté, Tunis',
-    lat: 36.8189,
-    lng: 10.1798,
-    type: 'PANNE_TRANSFORMATEUR',
-    status: 'EN_COURS',
-    severity: 'MAJEURE',
-    reportedAt: 'Aujourd\'hui à 11:20',
-    estimatedResolution: '16:30',
-    affectedCustomers: 1420,
-    reportedBy: 'Télémesure SCADA Poste Central',
-    assignedTechnician: 'Karim Trabelsi',
-    notes: 'Remplacement d\'un disjoncteur moyenne tension 30kV en cours d\'acheminement.'
-  }
-];
-
 @Injectable({
   providedIn: 'root'
 })
@@ -65,15 +44,10 @@ export class OutageService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
 
-  private outagesSignal = signal<OutageReport[]>(MOCK_OUTAGES);
-  private selectedOutageSignal = signal<OutageReport | null>(MOCK_OUTAGES[0]);
+  private outagesSignal = signal<OutageReport[]>([]);
+  private selectedOutageSignal = signal<OutageReport | null>(null);
   private interventionsSignal = signal<MaintenanceInterventionItem[]>([]);
-  private equipmentRisksSignal = signal<EquipmentRiskItem[]>([
-    { id: 'eq-01', name: 'Poste HT 225kV Radès', type: 'Sous-Station Électrique', governorate: 'Ben Arous', healthIndexPct: 58, failureRisk: 'CRITIQUE', plannedMaintenance: '22 Oct 2025', recommendation: 'Remplacement disjoncteur SF6 sous 48h' },
-    { id: 'eq-02', name: 'Transformateur MT 630kVA Belvédère', type: 'Poste Transformateur', governorate: 'Tunis', healthIndexPct: 72, failureRisk: 'MOYEN', plannedMaintenance: 'Aujourd\'hui 14h', recommendation: 'Filtration de l\'huile diélectrique' },
-    { id: 'eq-03', name: 'Départ Aérien 30kV Métline', type: 'Ligne Moyenne Tension', governorate: 'Bizerte', healthIndexPct: 84, failureRisk: 'FAIBLE', plannedMaintenance: '30 Oct 2025', recommendation: 'Inspection par drone des isolateurs' },
-    { id: 'eq-04', name: 'Centrale Ghannouch Turbine 1', type: 'Groupe Turbo-Gaz', governorate: 'Gabès', healthIndexPct: 76, failureRisk: 'MOYEN', plannedMaintenance: '05 Nov 2025', recommendation: 'Révision standard des injecteurs' }
-  ]);
+  private equipmentRisksSignal = signal<EquipmentRiskItem[]>([]);
 
   readonly outages = computed(() => this.outagesSignal());
   readonly selectedOutage = computed(() => this.selectedOutageSignal());
@@ -106,9 +80,9 @@ export class OutageService {
   loadFromBackend(): void {
     this.http.get<OutageReport[]>(`${API_CONFIG.baseUrl}/operations/outages/`).subscribe({
       next: (list) => {
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           this.outagesSignal.set(list);
-          if (!this.selectedOutageSignal() || this.selectedOutageSignal()?.id === 'out-01') {
+          if (!this.selectedOutageSignal() && list.length > 0) {
             this.selectedOutageSignal.set(list[0]);
           }
         }
@@ -143,7 +117,7 @@ export class OutageService {
   loadEquipmentRisks(): void {
     this.http.get<EquipmentRiskItem[]>(`${API_CONFIG.baseUrl}/operations/equipment-risks/`).subscribe({
       next: (list) => {
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           this.equipmentRisksSignal.set(list);
         }
       },

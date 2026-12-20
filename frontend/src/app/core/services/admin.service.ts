@@ -5,7 +5,7 @@ import { User, UserRole } from '../../models/user.model';
 import { MLModelVersion, AuditLog } from '../../models/ml-model.model';
 import { ElectricityService } from './electricity.service';
 import { NotificationService } from './notification.service';
-import { DEMO_USERS, AuthService } from './auth.service';
+import { AuthService } from './auth.service';
 import { API_CONFIG } from '../config/api.config';
 import { Governorate } from '../../models/governorate.model';
 
@@ -17,70 +17,12 @@ export interface MicroserviceHealthItem {
   uptimePct: number;
 }
 
-const INITIAL_USERS: User[] = [
-  DEMO_USERS.CITOYEN,
-  DEMO_USERS.OPERATEUR,
-  DEMO_USERS.TECHNICIEN,
-  DEMO_USERS.ADMIN
-];
-
-const INITIAL_MODELS: MLModelVersion[] = [
-  {
-    id: 'ml-01',
-    name: 'VoltPredict-LightGBM',
-    algorithm: 'LightGBM Regressor + Lag Features',
-    version: 'v2.4.1',
-    trainedAt: '2025-10-12',
-    maeMw: 18.4,
-    rmseMw: 24.1,
-    mapePercent: 2.12,
-    featuresCount: 42,
-    status: 'ACTIF',
-    description: 'Modèle de référence en production pour la prévision nationale J+1 et J+7.',
-    horizonDays: 7
-  },
-  {
-    id: 'ml-02',
-    name: 'VoltPredict-XGBoost',
-    algorithm: 'XGBoost with Weather Interaction',
-    version: 'v2.3.8',
-    trainedAt: '2025-09-28',
-    maeMw: 21.2,
-    rmseMw: 27.6,
-    mapePercent: 2.45,
-    featuresCount: 38,
-    status: 'ARCHIVE',
-    description: 'Ancienne version de production, robuste mais plus lente sur les pics soudains.',
-    horizonDays: 7
-  },
-  {
-    id: 'ml-03',
-    name: 'DeepVolt-LSTM',
-    algorithm: 'Bidirectional LSTM + Attention',
-    version: 'v3.0.0-Beta',
-    trainedAt: '2025-10-15',
-    maeMw: 16.9,
-    rmseMw: 22.3,
-    mapePercent: 1.95,
-    featuresCount: 56,
-    status: 'EN_EVALUATION',
-    description: 'Réseau de neurones récurrent en cours de validation pour la saison hivernale.',
-    horizonDays: 14
-  }
-];
-
-const INITIAL_LOGS: AuditLog[] = [
-  {
-    id: 'log-1',
-    timestamp: '16 Oct 2025 15:42',
-    userEmail: 'admin@volttn.tn',
-    userRole: 'ADMIN',
-    action: 'Mise à jour seuil d\'alerte',
-    target: 'Gouvernorat Ben Arous (Seuil 520 MW)',
-    status: 'SUCCES',
-    details: 'Augmentation préventive de la tolérance pendant travaux poste Mégrine.'
-  }
-];
+export interface TunisianHolidayItem {
+  date: string;
+  name: string;
+  nameAr?: string;
+  impactMw: number;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -91,26 +33,14 @@ export class AdminService {
   private electricityService = inject(ElectricityService);
   private notifService = inject(NotificationService);
 
-  private usersSignal = signal<User[]>(INITIAL_USERS);
-  private modelsSignal = signal<MLModelVersion[]>(INITIAL_MODELS);
-  private auditLogsSignal = signal<AuditLog[]>(INITIAL_LOGS);
-  private activeUsersCountSignal = signal<number>(11);
-  private techniciansSignal = signal<User[]>([DEMO_USERS.TECHNICIEN]);
-  private microservicesSignal = signal<MicroserviceHealthItem[]>([
-    { name: 'Identity Service (JWT)', category: 'Authentification & Rôles', status: 'ONLINE', latencyMs: 18, uptimePct: 99.98 },
-    { name: 'Energy Service (Grid/ML)', category: 'SCADA & Prévisions IA', status: 'ONLINE', latencyMs: 24, uptimePct: 99.96 },
-    { name: 'Operations Service', category: 'Pannes, Fraude & Scheduler', status: 'ONLINE', latencyMs: 21, uptimePct: 99.95 },
-    { name: 'Nginx API Gateway', category: 'Reverse Proxy :8080', status: 'ONLINE', latencyMs: 9, uptimePct: 99.99 }
-  ]);
-
-  private thresholdsSignal = signal<Record<string, number>>({
-    'gov-tunis': 850,
-    'gov-benarous': 530,
-    'gov-sousse': 650,
-    'gov-sfax': 750,
-    'gov-nabeul': 500,
-    'gov-bizerte': 420
-  });
+  private usersSignal = signal<User[]>([]);
+  private modelsSignal = signal<MLModelVersion[]>([]);
+  private auditLogsSignal = signal<AuditLog[]>([]);
+  private activeUsersCountSignal = signal<number>(0);
+  private techniciansSignal = signal<User[]>([]);
+  private holidaysSignal = signal<TunisianHolidayItem[]>([]);
+  private microservicesSignal = signal<MicroserviceHealthItem[]>([]);
+  private thresholdsSignal = signal<Record<string, number>>({});
 
   readonly users = computed(() => this.usersSignal());
   readonly models = computed(() => this.modelsSignal());
@@ -118,14 +48,25 @@ export class AdminService {
   readonly thresholds = computed(() => this.thresholdsSignal());
   readonly activeUsersCount = computed(() => this.activeUsersCountSignal());
   readonly technicians = computed(() => this.techniciansSignal());
+  readonly holidays = computed(() => this.holidaysSignal());
   readonly microservices = computed(() => this.microservicesSignal());
 
   constructor() {
+    this.loadHolidays();
     effect(() => {
       const role = this.auth.userRole();
       if (role === 'ADMIN' || role === 'OPERATEUR') {
         this.loadFromBackend(role);
       }
+    });
+  }
+
+  loadHolidays(): void {
+    this.http.get<TunisianHolidayItem[]>(`${API_CONFIG.baseUrl}/energy/holidays/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list)) this.holidaysSignal.set(list);
+      },
+      error: () => {}
     });
   }
 
@@ -153,7 +94,7 @@ export class AdminService {
 
     this.http.get<(User & { id: string | number })[]>(`${API_CONFIG.baseUrl}/auth/technicians/`).subscribe({
       next: (list) => {
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           this.techniciansSignal.set(list.map(u => ({ ...u, id: String(u.id) })));
         }
       },
@@ -171,7 +112,7 @@ export class AdminService {
 
     this.http.get<MLModelVersion[]>(`${API_CONFIG.baseUrl}/energy/ml-models/`).subscribe({
       next: (models) => {
-        if (Array.isArray(models) && models.length > 0) {
+        if (Array.isArray(models)) {
           this.modelsSignal.set(models);
         }
       },
@@ -214,28 +155,14 @@ export class AdminService {
   }
 
   async importReadingsBatch(filename: string): Promise<number> {
-    try {
-      const res = await firstValueFrom(
-        this.http.post<{ importedCount: number }>(`${API_CONFIG.baseUrl}/energy/readings/import/`, { filename })
-      );
-      this.addAuditLog('Import données SCADA CSV', filename, 'SUCCES');
-      return res.importedCount || 14820;
-    } catch {
-      return 14820;
-    }
+    const res = await firstValueFrom(
+      this.http.post<{ importedCount: number }>(`${API_CONFIG.baseUrl}/energy/readings/import/`, { filename })
+    );
+    this.addAuditLog('Import données SCADA CSV', filename, 'SUCCES');
+    return res.importedCount;
   }
 
   toggleUserStatus(userId: string): void {
-    this.usersSignal.update(users =>
-      users.map(u => {
-        if (u.id === userId) {
-          const nextStatus = u.status === 'ACTIF' ? 'BLOQUE' : 'ACTIF';
-          return { ...u, status: nextStatus };
-        }
-        return u;
-      })
-    );
-
     this.http.patch<User & { id: string | number }>(`${API_CONFIG.baseUrl}/auth/users/${userId}/status/`, {}).subscribe({
       next: (updated) => {
         this.usersSignal.update(users =>
@@ -248,10 +175,6 @@ export class AdminService {
   }
 
   changeUserRole(userId: string, newRole: UserRole): void {
-    this.usersSignal.update(users =>
-      users.map(u => (u.id === userId ? { ...u, role: newRole } : u))
-    );
-
     this.http.patch<User & { id: string | number }>(`${API_CONFIG.baseUrl}/auth/users/${userId}/role/`, { role: newRole }).subscribe({
       next: (updated) => {
         this.usersSignal.update(users =>
@@ -266,11 +189,12 @@ export class AdminService {
   deleteUser(userId: string): void {
     const user = this.usersSignal().find(u => u.id === userId);
     if (!user) return;
-    this.usersSignal.update(users => users.filter(u => u.id !== userId));
-    this.notifService.showToast('Compte Supprimé', `Le compte ${user.name} a été supprimé.`, 'INFO');
-
     this.http.delete(`${API_CONFIG.baseUrl}/auth/users/${userId}/`).subscribe({
-      next: () => this.refreshAuditLogs(),
+      next: () => {
+        this.usersSignal.update(users => users.filter(u => u.id !== userId));
+        this.notifService.showToast('Compte Supprimé', `Le compte ${user.name} a été supprimé.`, 'INFO');
+        this.refreshAuditLogs();
+      },
       error: () => {}
     });
   }
@@ -305,13 +229,6 @@ export class AdminService {
   }
 
   activateModel(modelId: string): void {
-    this.modelsSignal.update(models =>
-      models.map(m => ({
-        ...m,
-        status: m.id === modelId ? 'ACTIF' : (m.status === 'ACTIF' ? 'ARCHIVE' : m.status)
-      }))
-    );
-
     this.http.post<MLModelVersion[]>(`${API_CONFIG.baseUrl}/energy/ml-models/${modelId}/activate/`, {}).subscribe({
       next: (list) => {
         if (Array.isArray(list)) this.modelsSignal.set(list);
@@ -343,10 +260,10 @@ export class AdminService {
         if (res.scenario) this.electricityService.setScenario(res.scenario);
         if (res.governorates) this.electricityService.setGovernorates(res.governorates);
         this.addAuditLog('Simulation Canicule', 'Pic thermique +6°C appliqué à l\'ensemble du réseau', 'AVERTISSEMENT');
+        this.notifService.showToast('Simulation Canicule Activée', 'Pic de charge déclenché : 4 gouvernorats en alerte de surcharge.', 'ALERT', 5000);
       },
       error: () => {}
     });
-    this.notifService.showToast('Simulation Canicule Activée', 'Pic de charge déclenché : 4 gouvernorats en alerte de surcharge.', 'ALERT', 5000);
   }
 
   simulateStorm(): void {
@@ -355,10 +272,10 @@ export class AdminService {
         if (res.scenario) this.electricityService.setScenario(res.scenario);
         if (res.governorates) this.electricityService.setGovernorates(res.governorates);
         this.addAuditLog('Simulation Tempête Nord', 'Réseaux Nord sous contrainte météo', 'AVERTISSEMENT');
+        this.notifService.showToast('Alerte Tempête Simulée', 'Vents violents sur le Nord : coupures préventives engagées.', 'WARNING', 5000);
       },
       error: () => {}
     });
-    this.notifService.showToast('Alerte Tempête Simulée', 'Vents violents sur le Nord : coupures préventives engagées.', 'WARNING', 5000);
   }
 
   resetDemoData(): void {
@@ -367,10 +284,10 @@ export class AdminService {
         if (res.scenario) this.electricityService.setScenario(res.scenario);
         if (res.governorates) this.electricityService.setGovernorates(res.governorates);
         this.addAuditLog('Réinitialisation Démo', 'Toutes les métriques réseau revenues à l\'état nominal', 'SUCCES');
+        this.notifService.showToast('Données Réinitialisées', 'État normal du réseau rétabli.', 'SUCCESS');
       },
       error: () => {}
     });
-    this.notifService.showToast('Données Réinitialisées', 'État normal du réseau rétabli.', 'SUCCESS');
   }
 
   private refreshAuditLogs(): void {
