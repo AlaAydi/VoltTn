@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { I18nService } from '../../../core/services/i18n.service';
+import { ElectricityService } from '../../../core/services/electricity.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 interface NavItem {
@@ -23,10 +24,10 @@ interface NavItem {
       <!-- En-tête Sidebar & Toggle -->
       <div class="sidebar-header">
         <div class="role-indicator" [class.hidden]="isCollapsed()">
-          <span class="role-caption">Espace</span>
+          <span class="role-caption">{{ 'nav.space' | trans }}</span>
           <span class="role-title">{{ getRoleTitle() }}</span>
         </div>
-        <button class="toggle-btn" (click)="toggleCollapse()" [title]="isCollapsed() ? 'Agrandir' : 'Réduire'">
+        <button class="toggle-btn" (click)="toggleCollapse()" [title]="isCollapsed() ? i18n.pick('Agrandir', 'توسيع') : i18n.pick('Réduire', 'تصغير')">
           <span class="material-symbols-rounded">
             {{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}
           </span>
@@ -57,16 +58,16 @@ interface NavItem {
         <div class="grid-status-card glass-card">
           <div class="status-header">
             <span class="pulse-indicator"></span>
-            <span class="status-title">Réseau Tunisie</span>
+            <span class="status-title">{{ 'nav.tunisia_grid' | trans }}</span>
           </div>
           <div class="status-metrics">
             <div class="metric">
               <span class="m-val">50.02 Hz</span>
-              <span class="m-label">Fréquence</span>
+              <span class="m-label">{{ 'nav.frequency' | trans }}</span>
             </div>
             <div class="metric">
-              <span class="m-val highlight">18.4%</span>
-              <span class="m-label">Solaire</span>
+              <span class="m-val highlight">{{ eleService.solarSharePct() }}%</span>
+              <span class="m-label">{{ 'nav.solar_short' | trans }}</span>
             </div>
           </div>
         </div>
@@ -303,16 +304,22 @@ interface NavItem {
       .sidebar-header, .sidebar-footer { display: none; }
       .sidebar-nav {
         flex-direction: row;
-        justify-content: space-around;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 4px;
         width: 100%;
       }
+      .sidebar-nav::-webkit-scrollbar { display: none; }
       .sidebar-link {
         flex-direction: column;
         gap: 3px;
         padding: 8px 6px;
         font-size: 10px;
         border-radius: var(--radius-md);
-        flex: 1;
+        flex: 0 0 auto;
+        min-width: 64px;
         justify-content: center;
         align-items: center;
         transform: none !important;
@@ -335,6 +342,7 @@ interface NavItem {
 export class SidebarComponent {
   authService = inject(AuthService);
   i18n = inject(I18nService);
+  eleService = inject(ElectricityService);
 
   isCollapsed = signal(false);
 
@@ -345,10 +353,10 @@ export class SidebarComponent {
   getRoleTitle(): string {
     const role = this.authService.userRole();
     switch (role) {
-      case 'CITOYEN': return 'Citoyen';
-      case 'OPERATEUR': return 'Opérateur STEG';
-      case 'TECHNICIEN': return 'Technicien';
-      case 'ADMIN': return 'Administrateur';
+      case 'CITOYEN': return this.i18n.translate('role.citoyen');
+      case 'OPERATEUR': return this.i18n.translate('role.operateur');
+      case 'TECHNICIEN': return this.i18n.translate('role.technicien');
+      case 'ADMIN': return this.i18n.translate('role.admin');
       default: return 'Public';
     }
   }

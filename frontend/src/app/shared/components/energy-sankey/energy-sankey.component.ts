@@ -68,28 +68,28 @@ import { I18nService } from '../../../core/services/i18n.service';
       <div class="sankey-stats-row">
         <div class="mini-stat-item">
           <span class="stat-dot orange"></span>
-          <span class="stat-lbl">Thermique Gaz STEG :</span>
-          <strong class="stat-val">{{ formatValue(3240) }}</strong>
+          <span class="stat-lbl">{{ i18n.pick('Thermique Gaz STEG :', 'التوليد الحراري بالغاز :') }}</span>
+          <strong class="stat-val">{{ formatValue(eleService.sankeyFlow().thermalGazMw || 3240) }}</strong>
         </div>
         <div class="mini-stat-item">
           <span class="stat-dot gold"></span>
-          <span class="stat-lbl">Énergie Solaire :</span>
-          <strong class="stat-val">{{ formatValue(480) }}</strong>
+          <span class="stat-lbl">{{ i18n.pick('Énergie Solaire :', 'الطاقة الشمسية :') }}</span>
+          <strong class="stat-val">{{ formatValue(eleService.sankeyFlow().solarMw || eleService.nationalSolarMw()) }}</strong>
         </div>
         <div class="mini-stat-item">
           <span class="stat-dot green"></span>
-          <span class="stat-lbl">Parcs Éoliens :</span>
-          <strong class="stat-val">{{ formatValue(290) }}</strong>
+          <span class="stat-lbl">{{ i18n.pick('Parcs Éoliens :', 'طاقة الرياح :') }}</span>
+          <strong class="stat-val">{{ formatValue(eleService.sankeyFlow().windMw || 290) }}</strong>
         </div>
         <div class="mini-stat-item">
           <span class="stat-dot blue"></span>
-          <span class="stat-lbl">Interconnexion :</span>
-          <strong class="stat-val">{{ formatValue(120) }}</strong>
+          <span class="stat-lbl">{{ i18n.pick('Interconnexion :', 'الربط الكهربائي :') }}</span>
+          <strong class="stat-val">{{ formatValue(eleService.sankeyFlow().interconnectionMw || 120) }}</strong>
         </div>
         <div class="mini-stat-item">
           <span class="stat-dot coral"></span>
-          <span class="stat-lbl">Pertes Techniques :</span>
-          <strong class="stat-val">{{ formatValue(270) }}</strong>
+          <span class="stat-lbl">{{ i18n.pick('Pertes Techniques :', 'الفواقد التقنية :') }}</span>
+          <strong class="stat-val">{{ formatValue(eleService.sankeyFlow().lossesMw || 270) }}</strong>
         </div>
       </div>
 
@@ -248,6 +248,16 @@ import { I18nService } from '../../../core/services/i18n.service';
       border-radius: var(--radius-lg);
       border: 1px solid rgba(29, 53, 87, 0.05);
       overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .sankey-card { padding: 16px; gap: 14px; }
+      .sankey-title { font-size: 18px; }
+      .sankey-stats-row { gap: 10px; padding: 10px 12px; }
+      .mini-stat-item { font-size: 12px; }
+      .sankey-chart-wrapper { height: 340px; }
+      .toggle-pill-group { width: 100%; display: flex; }
+      .pill-btn { flex: 1; padding: 7px 10px; font-size: 11px; }
     }
 
     .echarts-container {
