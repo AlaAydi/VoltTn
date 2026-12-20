@@ -5,6 +5,35 @@ import { CitizenConsumption, EnergyTip } from '../../models/consumption.model';
 import { API_CONFIG } from '../config/api.config';
 import { AuthService } from './auth.service';
 
+export interface MeterReadingItem {
+  id: string;
+  date: string;
+  indexKwh: number;
+  consumptionKwh: number;
+  costTnd: number;
+  source: 'OCR_PHOTO' | 'TELERELEVE' | 'CONTROLEUR' | 'MANUAL';
+  status: 'VALIDE' | 'REJETE' | 'EN_ATTENTE';
+  notes?: string;
+}
+
+export interface EcoChallengeItem {
+  id: string;
+  title: string;
+  desc: string;
+  icon: string;
+  targetDays: number;
+  currentDays: number;
+  pointsReward: number;
+  status: 'EN_COURS' | 'VALIDE';
+}
+
+export interface GovernorateEcoRank {
+  rank: number;
+  name: string;
+  avgScore: number;
+  gainPts: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,6 +92,28 @@ export class CitizenService implements OnDestroy {
     ]
   });
 
+  private readingsSignal = signal<MeterReadingItem[]>([
+    { id: 'rel-01', date: '15 Oct 2025', indexKwh: 48291, consumptionKwh: 191, costTnd: 84.750, source: 'OCR_PHOTO', status: 'VALIDE' },
+    { id: 'rel-02', date: '15 Sep 2025', indexKwh: 48100, consumptionKwh: 220, costTnd: 98.400, source: 'TELERELEVE', status: 'VALIDE' },
+    { id: 'rel-03', date: '15 Août 2025', indexKwh: 47880, consumptionKwh: 265, costTnd: 124.800, source: 'TELERELEVE', status: 'VALIDE' },
+    { id: 'rel-04', date: '15 Juil 2025', indexKwh: 47615, consumptionKwh: 240, costTnd: 110.200, source: 'CONTROLEUR', status: 'VALIDE' }
+  ]);
+
+  private ecoScoreSignal = signal<number>(84);
+  private challengesSignal = signal<EcoChallengeItem[]>([
+    { id: 'ch-01', title: 'Défi Climatisation 26°C', desc: 'Maintenez la température à 26°C minimum lors des journées chaudes.', icon: 'ac_unit', targetDays: 7, currentDays: 6, pointsReward: 120, status: 'EN_COURS' },
+    { id: 'ch-02', title: 'Veille Zéro Nocturne', desc: 'Coupez vos multiprises avant de vous coucher (TV, box, ordi).', icon: 'nightlight', targetDays: 30, currentDays: 22, pointsReward: 150, status: 'EN_COURS' },
+    { id: 'ch-03', title: 'Lessives en Heures Creuses', desc: 'Lancez vos machines après 22h00 pour profiter du tarif réduit.', icon: 'local_laundry_service', targetDays: 5, currentDays: 5, pointsReward: 100, status: 'VALIDE' }
+  ]);
+  private rankingSignal = signal<GovernorateEcoRank[]>([
+    { rank: 1, name: 'Nabeul', avgScore: 88, gainPts: 4.2 },
+    { rank: 2, name: 'Tozeur', avgScore: 86, gainPts: 3.8 },
+    { rank: 3, name: 'Tunis', avgScore: 84, gainPts: 2.5 },
+    { rank: 4, name: 'Sousse', avgScore: 81, gainPts: 1.9 },
+    { rank: 5, name: 'Bizerte', avgScore: 79, gainPts: 3.1 },
+    { rank: 6, name: 'Sfax', avgScore: 78, gainPts: 1.2 }
+  ]);
+
   private tipsSignal = signal<EnergyTip[]>([
     {
       id: 'tip-1',
@@ -74,45 +125,16 @@ export class CitizenService implements OnDestroy {
       category: 'CHAUFFAGE_CLIM',
       icon: 'ac_unit',
       difficulty: 'FACILE'
-    },
-    {
-      id: 'tip-2',
-      title: 'Heures Pleines STEG (19h - 22h)',
-      titleAr: 'تجنب ساعات الذروة (19 - 22)',
-      description: 'Décalez l\'usage du lave-linge et chauffe-eau après 22h pour profiter du tarif creux et soulager le réseau.',
-      descriptionAr: 'تأجيل تشغيل الغسالة بعد العاشرة ليلاً يخفف الحمل عن الشبكة ويقلص التعريفة.',
-      savingsTndPerMonth: 28,
-      category: 'ELECTROMENAGER',
-      icon: 'schedule',
-      difficulty: 'FACILE'
-    },
-    {
-      id: 'tip-3',
-      title: 'Passage aux LED Haute Efficacité',
-      titleAr: 'التحول لمصابيح LED',
-      description: 'Remplacer 8 ampoules traditionnelles par des LED à lumière chaude économise jusqu\'à 80% sur l\'éclairage.',
-      descriptionAr: 'استبدال 8 مصابيح قديمة بمصابيح LED موفرة يوفر حتى 80% في الإضاءة.',
-      savingsTndPerMonth: 18,
-      category: 'ECLAIRAGE',
-      icon: 'lightbulb',
-      difficulty: 'FACILE'
-    },
-    {
-      id: 'tip-4',
-      title: 'Installation Photovoltaïque Autoconsommation',
-      titleAr: 'تركيب طاقة شمسية ذاتية',
-      description: 'Un kit de 3 kWc amorti en 4 ans grâce à la subvention ANME Prosol couvre 75% de vos besoins annuels.',
-      descriptionAr: 'محطة منزلية بقدرة 3 كيلوواط تسترجع كلفتها خلال 4 سنوات بفضل دعم صندوق بروسول.',
-      savingsTndPerMonth: 120,
-      category: 'SOLAIRE',
-      icon: 'solar_power',
-      difficulty: 'AVANCE'
     }
   ]);
 
   readonly consumption = computed(() => this.consumptionSignal());
   readonly currentPowerKw = computed(() => this.currentPowerKwSignal());
   readonly tips = computed(() => this.tipsSignal());
+  readonly readings = computed(() => this.readingsSignal());
+  readonly ecoScore = computed(() => this.ecoScoreSignal());
+  readonly challenges = computed(() => this.challengesSignal());
+  readonly governoratesRanking = computed(() => this.rankingSignal());
 
   constructor() {
     this.timerId = setInterval(() => {
@@ -126,6 +148,7 @@ export class CitizenService implements OnDestroy {
       const user = this.auth.currentUser();
       if (user) {
         this.loadDashboardFromBackend();
+        this.loadEcoCoachFromBackend();
       }
     });
   }
@@ -169,9 +192,69 @@ export class CitizenService implements OnDestroy {
           dailyHistory: data.dailyHistory || curr.dailyHistory,
           monthlyHistory: data.monthlyHistory || curr.monthlyHistory,
         }));
+        if (Array.isArray(data.latest_readings) && data.latest_readings.length > 0) {
+          this.readingsSignal.set(
+            data.latest_readings.map((r: any) => ({
+              id: String(r.id),
+              date: r.date || 'Aujourd\'hui',
+              indexKwh: Number(r.indexKwh),
+              consumptionKwh: Number(r.consumptionKwh),
+              costTnd: Number(r.costTnd),
+              source: r.source || 'TELERELEVE',
+              status: r.status || 'VALIDE',
+            }))
+          );
+        }
       },
       error: () => {}
     });
+  }
+
+  loadEcoCoachFromBackend(): void {
+    this.http.get<any>(`${API_CONFIG.baseUrl}/energy/eco-coach/`).subscribe({
+      next: (data) => {
+        if (!data) return;
+        if (typeof data.ecoScore === 'number') this.ecoScoreSignal.set(data.ecoScore);
+        if (Array.isArray(data.challenges)) this.challengesSignal.set(data.challenges);
+        if (Array.isArray(data.governoratesRanking)) this.rankingSignal.set(data.governoratesRanking);
+      },
+      error: () => {}
+    });
+  }
+
+  async progressEcoChallenge(challengeId: string): Promise<boolean> {
+    try {
+      const data = await firstValueFrom(
+        this.http.post<any>(`${API_CONFIG.baseUrl}/energy/eco-coach/challenges/${challengeId}/progress/`, {})
+      );
+      if (typeof data?.ecoScore === 'number') this.ecoScoreSignal.set(data.ecoScore);
+      if (Array.isArray(data?.challenges)) this.challengesSignal.set(data.challenges);
+      if (Array.isArray(data?.governoratesRanking)) this.rankingSignal.set(data.governoratesRanking);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async submitReading(indexKwh: number, source: string = 'OCR_PHOTO'): Promise<{ ok: boolean; error?: string; reading?: MeterReadingItem }> {
+    try {
+      const created = await firstValueFrom(
+        this.http.post<any>(`${API_CONFIG.baseUrl}/energy/readings/`, { indexKwh, source })
+      );
+      const mapped: MeterReadingItem = {
+        id: String(created.id),
+        date: created.date || 'Aujourd\'hui',
+        indexKwh: Number(created.indexKwh),
+        consumptionKwh: Number(created.consumptionKwh),
+        costTnd: Number(created.costTnd),
+        source: created.source || 'OCR_PHOTO',
+        status: created.status || 'VALIDE',
+      };
+      this.readingsSignal.update(prev => [mapped, ...prev]);
+      return { ok: true, reading: mapped };
+    } catch (err: any) {
+      return { ok: false, error: err?.error?.detail || 'Erreur lors de l\'enregistrement du relevé.' };
+    }
   }
 
   async associateMeter(

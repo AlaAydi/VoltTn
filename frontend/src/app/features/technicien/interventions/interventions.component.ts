@@ -816,12 +816,8 @@ export class TechnicienInterventionsComponent {
   inspectionResult = 'FRAUDE_DERIVATION';
   inspectionNotes = 'Constatation sur place : câble de shuntage relié en amont du disjoncteur différentiel.';
 
-  // Maintenance préventive (bonus)
-  maintenanceTasks = signal<MaintenanceTask[]>([
-    { id: 'mnt-01', equipment: 'Poste MT/BT Belvédère', equipmentType: 'Transformateur 630 kVA', governorate: 'Tunis', district: 'Belvédère', plannedDate: 'Aujourd\'hui 14:00', priority: 'HAUTE', status: 'EN_COURS', description: 'Contrôle niveau d\'huile diélectrique et resserrage des bornes MT.' },
-    { id: 'mnt-02', equipment: 'Départ Aérien 30kV Ennasr', equipmentType: 'Ligne Moyenne Tension', governorate: 'Ariana', district: 'Ennasr 2', plannedDate: 'Demain 09:00', priority: 'MOYENNE', status: 'PLANIFIE', description: 'Élagage préventif des eucalyptus à proximité de la portée 12-14.' },
-    { id: 'mnt-03', equipment: 'Sous-Station Mégrine Riadh', equipmentType: 'Disjoncteur SF6', governorate: 'Ben Arous', district: 'Mégrine', plannedDate: '24 Oct 2025', priority: 'MOYENNE', status: 'PLANIFIE', description: 'Vérification de la pression de gaz SF6 et contacts auxiliaires.' }
-  ]);
+  // Maintenance préventive synchronisée avec le backend
+  maintenanceTasks = this.outageService.interventions;
 
   myInterventions(): OutageReport[] {
     return this.outageService.outages();
@@ -899,8 +895,8 @@ export class TechnicienInterventionsComponent {
     this.selectedForInspection.set(null);
   }
 
-  markMaintenanceDone(task: MaintenanceTask): void {
-    task.status = 'VALIDE';
+  markMaintenanceDone(task: { id: string; equipment: string }): void {
+    this.outageService.completeIntervention(task.id);
     this.notifService.showToast('Maintenance Terminée', `${task.equipment} vérifié et conforme aux normes STEG.`, 'SUCCESS');
   }
 

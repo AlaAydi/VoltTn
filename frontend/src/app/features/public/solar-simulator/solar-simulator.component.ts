@@ -610,22 +610,30 @@ export class SolarSimulatorComponent {
 
   recalculate(): void {
     this.simResult.set(this.calculate());
+    this.solarService.simulateFromBackend(this.buildParams()).then(res => {
+      this.simResult.set(res);
+    });
   }
 
-  private calculate() {
-    return this.solarService.simulate({
+  private buildParams() {
+    return {
       surfaceM2: this.surfaceM2(),
       orientation: this.orientation(),
       tiltAngleDeg: 30,
       governorateId: this.selectedGovId,
       monthlyBillTnd: this.monthlyBillTnd()
-    });
+    };
   }
 
-  requestQuote(): void {
+  private calculate() {
+    return this.solarService.simulate(this.buildParams());
+  }
+
+  async requestQuote(): Promise<void> {
+    const res = await this.solarService.requestQuote(this.buildParams());
     this.notifService.showToast(
       'Demande de Devis Enregistrée !',
-      'Votre simulation a été transmise aux installateurs certifiés ANME de votre gouvernorat.',
+      `Dossier ${res.reference} transmis aux installateurs certifiés ANME de votre gouvernorat.`,
       'SUCCESS',
       5000
     );

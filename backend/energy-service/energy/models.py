@@ -107,3 +107,36 @@ class EnergyTip(models.Model):
     category = models.CharField(max_length=40)
     icon = models.CharField(max_length=40, default="lightbulb")
     difficulty = models.CharField(max_length=20, default="FACILE")
+
+
+class EcoChallenge(models.Model):
+    id = models.CharField(max_length=40, primary_key=True)
+    title = models.CharField(max_length=160)
+    desc = models.TextField()
+    icon = models.CharField(max_length=40, default="eco")
+    target_days = models.PositiveIntegerField(default=7)
+    points_reward = models.PositiveIntegerField(default=100)
+
+
+class UserEcoProgress(models.Model):
+    user_id = models.CharField(max_length=64, db_index=True)
+    challenge = models.ForeignKey(EcoChallenge, on_delete=models.CASCADE, related_name="progress_entries")
+    current_days = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, default="EN_COURS")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user_id", "challenge")
+
+
+class SolarQuote(models.Model):
+    reference = models.CharField(max_length=50, unique=True)
+    user_id = models.CharField(max_length=64, blank=True)
+    governorate_id = models.CharField(max_length=40)
+    surface_m2 = models.FloatField()
+    orientation = models.CharField(max_length=20, default="SUD")
+    monthly_bill_tnd = models.FloatField(default=150)
+    installed_power_kwc = models.FloatField()
+    net_cost_tnd = models.FloatField()
+    created_at = models.DateTimeField(auto_now_add=True)
+

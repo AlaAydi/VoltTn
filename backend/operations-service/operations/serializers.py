@@ -1,5 +1,14 @@
 from rest_framework import serializers
-from .models import FraudAlert, Intervention, Outage, ScheduledTask, SchedulerLog, WeatherSnapshot
+from .models import (
+    EquipmentRisk,
+    FraudAlert,
+    Intervention,
+    Notification,
+    Outage,
+    ScheduledTask,
+    SchedulerLog,
+    WeatherSnapshot,
+)
 
 
 class OutageSerializer(serializers.ModelSerializer):
@@ -59,10 +68,36 @@ class OutageSerializer(serializers.ModelSerializer):
 
 
 class InterventionSerializer(serializers.ModelSerializer):
+    equipment = serializers.CharField(source="title", required=False)
+    equipmentType = serializers.CharField(source="equipment_type", required=False, allow_blank=True)
+    plannedDate = serializers.SerializerMethodField()
+
     class Meta:
         model = Intervention
-        fields = "__all__"
+        fields = (
+            "id",
+            "outage",
+            "technician_id",
+            "title",
+            "equipment",
+            "equipment_type",
+            "equipmentType",
+            "governorate",
+            "district",
+            "priority",
+            "description",
+            "scheduled_at",
+            "plannedDate",
+            "completed_at",
+            "status",
+            "created_at",
+        )
         read_only_fields = ("id", "created_at", "completed_at")
+
+    def get_plannedDate(self, obj: Intervention) -> str:
+        if obj.scheduled_at:
+            return obj.scheduled_at.strftime("%d %b %Y %H:%M")
+        return "Aujourd'hui 14:00"
 
 
 class FraudAlertSerializer(serializers.ModelSerializer):
@@ -166,3 +201,33 @@ class WeatherSnapshotSerializer(serializers.ModelSerializer):
             "weatherIcon",
             "updatedAt",
         )
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    id = serializers.SerializerMethodField()
+    titleAr = serializers.CharField(source="title_ar", required=False, allow_blank=True)
+    messageAr = serializers.CharField(source="message_ar", required=False, allow_blank=True)
+    type = serializers.CharField(source="notif_type", required=False)
+    targetRole = serializers.CharField(source="target_role", required=False)
+    timestamp = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Notification
+        fields = ("id", "title", "titleAr", "message", "messageAr", "type", "timestamp", "read", "link", "targetRole")
+
+    def get_id(self, obj: Notification) -> str:
+        return str(obj.pk)
+
+    def get_timestamp(self, obj: Notification) -> str:
+        return obj.created_at.strftime("%d/%m %H:%M") if obj.created_at else "À l'instant"
+
+
+class EquipmentRiskSerializer(serializers.ModelSerializer):
+    type = serializers.CharField(source="equipment_type")
+    healthIndexPct = serializers.IntegerField(source="health_index_pct")
+    failureRisk = serializers.CharField(source="failure_risk")
+    plannedMaintenance = serializers.CharField(source="planned_maintenance")
+
+    class Meta:
+        model = EquipmentRisk
+        fields = ("id", "name", "type", "governorate", "healthIndexPct", "failureRisk", "plannedMaintenance", "recommendation")

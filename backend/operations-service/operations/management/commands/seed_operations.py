@@ -1,6 +1,15 @@
 import math
 from django.core.management.base import BaseCommand
-from operations.models import FraudAlert, Intervention, Outage, ScheduledTask, SchedulerLog, WeatherSnapshot
+from operations.models import (
+    EquipmentRisk,
+    FraudAlert,
+    Intervention,
+    Notification,
+    Outage,
+    ScheduledTask,
+    SchedulerLog,
+    WeatherSnapshot,
+)
 
 INITIAL_OUTAGES = [
     ("INC-2025-0811", "Tunis", "Belvédère / Mutuelleville", "Avenue de la Liberté, Tunis", 36.8189, 10.1798, "PANNE_TRANSFORMATEUR", "EN_COURS", "MAJEURE", "16:30", 1420, "Télémesure SCADA Poste Central", "Karim Trabelsi", "Remplacement d'un disjoncteur moyenne tension 30kV en cours d'acheminement."),
@@ -57,10 +66,41 @@ INITIAL_WEATHER = [
 ]
 
 
+INITIAL_EQUIPMENT_RISKS = [
+    ("eq-01", "Poste HT 225kV Radès", "Sous-Station Électrique", "Ben Arous", 58, "CRITIQUE", "22 Oct 2025", "Remplacement disjoncteur SF6 sous 48h"),
+    ("eq-02", "Transformateur MT 630kVA Belvédère", "Poste Transformateur", "Tunis", 72, "MOYEN", "Aujourd'hui 14h", "Filtration de l'huile diélectrique"),
+    ("eq-03", "Départ Aérien 30kV Métline", "Ligne Moyenne Tension", "Bizerte", 84, "FAIBLE", "30 Oct 2025", "Inspection par drone des isolateurs"),
+    ("eq-04", "Centrale Ghannouch Turbine 1", "Groupe Turbo-Gaz", "Gabès", 76, "MOYEN", "05 Nov 2025", "Révision standard des injecteurs"),
+]
+
+INITIAL_NOTIFICATIONS = [
+    ("Alerte Pic de Consommation", "تنبيه ذروة الاستهلاك", "Pic estival prévu entre 13h et 16h sur le Grand Tunis. Modérez la climatisation.", "ذروة صيفية مرتقبة بين الساعة 13 و16 بتونس الكبرى. يرجى تعديل المكيفات.", "WARNING", "/citoyen/tips", "ALL", False),
+    ("Réseau Sousse Rétabli", "إعادة تشغيل شبكة سوسة", "L'incident au poste Sousse-Sud a été résolu avec succès par les équipes d'intervention.", "تم إصلاح العطب في محطة سوسة الجنوبية بنجاح من قبل الفرق الميدانية.", "SUCCESS", "/outages", "ALL", False),
+    ("Nouvelle Anomalie Détectée", "اكتشاف شبهة تجاوز جديدة", "Score SHAP 92% détecté sur le compteur MTR-SFX-3312 (Gouvernorat de Sfax).", "درجة اشتباه 92% على العداد MTR-SFX-3312 بولاية صفاقس.", "ALERT", "/operateur/fraud", "OPERATEUR", True),
+    ("Production Solaire Optimale", "إنتاج شمسي قياسي", "Ensoleillement exceptionnel aujourd'hui dans le Sud (Tozeur, Tataouine) : +18% de rendement.", "إشعاع شمسي استثنائي اليوم بالجنوب: +18% في المردودية.", "INFO", "/solar", "ALL", True),
+]
+
+
 class Command(BaseCommand):
-    help = "Seed outages, fraud alerts, interventions, scheduler tasks, and weather."
+    help = "Seed outages, fraud alerts, interventions, scheduler tasks, notifications, equipment risks, and weather."
 
     def handle(self, *args, **options):
+        for eq in INITIAL_EQUIPMENT_RISKS:
+            EquipmentRisk.objects.get_or_create(
+                id=eq[0],
+                defaults={
+                    "name": eq[1], "equipment_type": eq[2], "governorate": eq[3],
+                    "health_index_pct": eq[4], "failure_risk": eq[5],
+                    "planned_maintenance": eq[6], "recommendation": eq[7],
+                },
+            )
+
+        if Notification.objects.count() == 0:
+            for n in INITIAL_NOTIFICATIONS:
+                Notification.objects.create(
+                    title=n[0], title_ar=n[1], message=n[2], message_ar=n[3],
+                    notif_type=n[4], link=n[5], target_role=n[6], read=n[7],
+                )
         if Outage.objects.count() == 0:
             for item in INITIAL_OUTAGES:
                 Outage.objects.create(

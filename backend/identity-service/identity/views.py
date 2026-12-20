@@ -204,6 +204,27 @@ class AuditLogView(APIView):
         return Response(AuditLogSerializer(log).data, status=status.HTTP_201_CREATED)
 
 
+class TechniciansView(APIView):
+    def get(self, request):
+        if request.user.role not in {"ADMIN", "OPERATEUR", "TECHNICIEN"}:
+            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        techs = User.objects.filter(role=User.Role.TECHNICIEN, status=User.Status.ACTIF).order_by("first_name")
+        return Response(UserSerializer(techs, many=True).data)
+
+
+class IdentityStatsView(APIView):
+    def get(self, request):
+        if request.user.role not in {"ADMIN", "OPERATEUR"}:
+            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        return Response(
+            {
+                "totalUsers": User.objects.count(),
+                "activeUsers": User.objects.filter(status=User.Status.ACTIF).count(),
+                "blockedUsers": User.objects.filter(status=User.Status.BLOQUE).count(),
+            }
+        )
+
+
 class HealthView(APIView):
     permission_classes = [permissions.AllowAny]
 

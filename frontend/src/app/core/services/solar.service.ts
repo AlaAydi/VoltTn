@@ -80,4 +80,14 @@ export class SolarService {
       return this.simulate(params);
     }
   }
+
+  async requestQuote(params: SolarSimulationParams): Promise<{ reference: string; status: string }> {
+    try {
+      return await firstValueFrom(
+        this.http.post<{ reference: string; status: string }>(`${API_CONFIG.baseUrl}/energy/solar/quote/`, params)
+      );
+    } catch {
+      return { reference: 'PROSOL-' + Date.now(), status: 'LOCAL' };
+    }
+  }
 }

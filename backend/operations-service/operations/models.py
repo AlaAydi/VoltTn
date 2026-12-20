@@ -89,3 +89,29 @@ class WeatherSnapshot(models.Model):
     weather_icon = models.CharField(max_length=40, default="wb_sunny")
     updated_at_label = models.CharField(max_length=40, default="Temps réel")
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class Notification(models.Model):
+    title = models.CharField(max_length=160)
+    title_ar = models.CharField(max_length=160, blank=True)
+    message = models.TextField()
+    message_ar = models.TextField(blank=True)
+    notif_type = models.CharField(max_length=20, default="INFO")
+    link = models.CharField(max_length=120, blank=True)
+    target_role = models.CharField(max_length=20, default="ALL")
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class EquipmentRisk(models.Model):
+    id = models.CharField(max_length=40, primary_key=True)
+    name = models.CharField(max_length=160)
+    equipment_type = models.CharField(max_length=120)
+    governorate = models.CharField(max_length=80)
+    health_index_pct = models.PositiveSmallIntegerField(default=80)
+    failure_risk = models.CharField(max_length=20, default="FAIBLE")
+    planned_maintenance = models.CharField(max_length=80)
+    recommendation = models.CharField(max_length=255)

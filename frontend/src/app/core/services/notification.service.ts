@@ -1,10 +1,16 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, effect } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { AppNotification, ToastMessage, NotificationType } from '../../models/notification.model';
+import { API_CONFIG } from '../config/api.config';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+
   private notificationsSignal = signal<AppNotification[]>([
     {
       id: 'notif-1',
@@ -17,42 +23,6 @@ export class NotificationService {
       read: false,
       link: '/citoyen/tips',
       targetRole: 'ALL'
-    },
-    {
-      id: 'notif-2',
-      title: 'Réseau Sousse Rétabli',
-      titleAr: 'إعادة تشغيل شبكة سوسة',
-      message: 'L\'incident au poste Sousse-Sud a été résolu avec succès par les équipes d\'intervention.',
-      messageAr: 'تم إصلاح العطب في محطة سوسة الجنوبية بنجاح من قبل الفرق الميدانية.',
-      type: 'SUCCESS',
-      timestamp: 'Il y a 35 min',
-      read: false,
-      link: '/outages',
-      targetRole: 'ALL'
-    },
-    {
-      id: 'notif-3',
-      title: 'Nouvelle Anomalie Détectée',
-      titleAr: 'اكتشاف شبهة تجاوز جديدة',
-      message: 'Score SHAP 92% détecté sur le compteur MTR-SFX-3312 (Gouvernorat de Sfax).',
-      messageAr: 'درجة اشتباه 92% على العداد MTR-SFX-3312 بولاية صفاقس.',
-      type: 'ALERT',
-      timestamp: 'Il y a 1 h',
-      read: true,
-      link: '/operateur/fraud',
-      targetRole: 'OPERATEUR'
-    },
-    {
-      id: 'notif-4',
-      title: 'Production Solaire Optimale',
-      titleAr: 'إنتاج شمسي قياسي',
-      message: 'Ensoleillement exceptionnel aujourd\'hui dans le Sud (Tozeur, Tataouine) : +18% de rendement.',
-      messageAr: 'إشعاع شمسي استثنائي اليوم بالجنوب: +18% في المردودية.',
-      type: 'INFO',
-      timestamp: 'Il y a 2 h',
-      read: true,
-      link: '/solar',
-      targetRole: 'ALL'
     }
   ]);
 
@@ -61,6 +31,25 @@ export class NotificationService {
   readonly notifications = computed(() => this.notificationsSignal());
   readonly unreadCount = computed(() => this.notificationsSignal().filter(n => !n.read).length);
   readonly toasts = computed(() => this.toastsSignal());
+
+  constructor() {
+    this.loadFromBackend();
+    effect(() => {
+      this.auth.userRole();
+      this.loadFromBackend();
+    });
+  }
+
+  loadFromBackend(): void {
+    this.http.get<AppNotification[]>(`${API_CONFIG.baseUrl}/operations/notifications/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          this.notificationsSignal.set(list);
+        }
+      },
+      error: () => {}
+    });
+  }
 
   showToast(title: string, message: string, type: NotificationType = 'INFO', duration = 4000): void {
     const id = 'toast-' + Date.now() + Math.random().toString(36).substring(2, 5);
@@ -83,22 +72,36 @@ export class NotificationService {
     this.notificationsSignal.update(list =>
       list.map(n => (n.id === id ? { ...n, read: true } : n))
     );
+    this.http.patch(`${API_CONFIG.baseUrl}/operations/notifications/${id}/read/`, {}).subscribe({
+      error: () => {}
+    });
   }
 
   markAllAsRead(): void {
     this.notificationsSignal.update(list =>
       list.map(n => ({ ...n, read: true }))
     );
+    this.http.post(`${API_CONFIG.baseUrl}/operations/notifications/read-all/`, {}).subscribe({
+      error: () => {}
+    });
   }
 
   addNotification(notif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>): void {
+    const tempId = 'notif-' + Date.now();
     const newNotif: AppNotification = {
       ...notif,
-      id: 'notif-' + Date.now(),
+      id: tempId,
       timestamp: 'À l\'instant',
       read: false
     };
     this.notificationsSignal.update(list => [newNotif, ...list]);
     this.showToast(notif.title, notif.message, notif.type);
+
+    this.http.post<AppNotification>(`${API_CONFIG.baseUrl}/operations/notifications/`, notif).subscribe({
+      next: (saved) => {
+        this.notificationsSignal.update(list => list.map(n => (n.id === tempId ? saved : n)));
+      },
+      error: () => {}
+    });
   }
 }

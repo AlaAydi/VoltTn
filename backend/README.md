@@ -57,21 +57,24 @@ Au démarrage, chaque conteneur exécute automatiquement :
 
 ### Identity (`/api/auth/`)
 - `POST /api/auth/token/` (ou `/login/`), `POST /api/auth/register/`, `POST /api/auth/token/refresh/`
-- `GET/PATCH /api/auth/me/`
+- `GET/PATCH /api/auth/me/`, `GET /api/auth/technicians/`, `GET /api/auth/stats/`
 - `GET/POST /api/auth/users/`, `DELETE /api/auth/users/<id>/`, `PATCH /api/auth/users/<id>/role/`, `PATCH /api/auth/users/<id>/status/`
 - `GET/POST /api/auth/audit-logs/`
 
 ### Energy (`/api/energy/`)
 - `GET /api/energy/governorates/`, `PATCH /api/energy/governorates/<id>/`
-- `GET /api/energy/grid-status/`, `GET /api/energy/forecast/`, `POST /api/energy/solar/simulate/`
+- `GET /api/energy/grid-status/`, `GET /api/energy/forecast/`, `POST /api/energy/solar/simulate/`, `POST /api/energy/solar/quote/`
 - `GET/POST /api/energy/scenario/`, `POST /api/energy/scenario/reset/`, `POST /api/energy/demo/<heatwave|storm|reset>/`
 - `GET /api/energy/ml-models/`, `POST /api/energy/ml-models/<id>/activate|retrain/`
-- `GET /api/energy/dashboard/`, `POST /api/energy/meters/associate/`, `GET /api/energy/tips/`
+- `GET /api/energy/dashboard/`, `POST /api/energy/meters/associate/`, `POST /api/energy/readings/import/`, `GET /api/energy/tips/`
+- `GET /api/energy/eco-coach/`, `POST /api/energy/eco-coach/challenges/<id>/progress/`
 - CRUD `meters/`, `readings/`, lecture `invoices/`
 
 ### Operations (`/api/operations/`)
-- CRUD `outages/`, `PATCH /api/operations/outages/<id>/status/`, `POST /api/operations/outages/<id>/assign/`
+- CRUD `outages/`, `PATCH /api/operations/outages/<id>/status/`, `POST /api/operations/outages/<id>/assign/`, `POST /api/operations/outages/extract-nlp/`
 - CRUD `interventions/`, `PATCH /api/operations/interventions/<id>/complete/`
+- `GET /api/operations/equipment-risks/`, `POST /api/operations/equipment-risks/<id>/schedule/`
+- `GET/POST /api/operations/notifications/`, `PATCH /api/operations/notifications/<id>/read/`, `POST /api/operations/notifications/read-all/`
 - `GET/POST /api/operations/fraud-alerts/`, `PATCH /api/operations/fraud-alerts/<id>/status/`
 - `GET /api/operations/tasks/`, `POST /api/operations/tasks/<id>/run/`
 - `GET /api/operations/weather/`, `GET /api/operations/weather/<gov>/`, `POST /api/operations/weather/refresh/`

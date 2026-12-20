@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -1277,8 +1277,21 @@ export class CitoyenDashboardComponent {
   meterTariffInput = 'Tarif Basse Tension Bleu (Résidentiel Standard)';
 
   // Threshold data
-  consumptionThresholdKwh = signal<number>(400); // 400 kWh seuil personnel
-  tempThreshold = 400;
+  consumptionThresholdKwh = signal<number>(this.authService.currentUser()?.consumptionThresholdKwh || 400);
+  tempThreshold = this.authService.currentUser()?.consumptionThresholdKwh || 400;
+
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser();
+      const conso = this.citizenService.consumption();
+      if (user?.consumptionThresholdKwh) {
+        this.consumptionThresholdKwh.set(user.consumptionThresholdKwh);
+      }
+      if (conso.meterId) {
+        this.currentMeterId.set(conso.meterId);
+      }
+    });
+  }
 
   isOverThreshold(): boolean {
     return this.citizenService.consumption().monthForecastKwh > this.consumptionThresholdKwh();

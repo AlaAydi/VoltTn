@@ -3,8 +3,11 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     AssociateMeterView,
+    BatchImportView,
     DashboardView,
     DemoSimulationView,
+    EcoChallengeProgressView,
+    EcoCoachView,
     EnergyTipsView,
     ForecastView,
     GovernorateDetailView,
@@ -17,6 +20,7 @@ from .views import (
     ReadingViewSet,
     ScenarioResetView,
     ScenarioView,
+    SolarQuoteView,
     SolarSimulateView,
 )
 
@@ -28,6 +32,7 @@ router.register("ml-models", MLModelViewSet, basename="ml-model")
 
 urlpatterns = [
     path("meters/associate/", AssociateMeterView.as_view(), name="meter-associate"),
+    path("readings/import/", BatchImportView.as_view(), name="readings-import"),
     path("dashboard/", DashboardView.as_view(), name="energy-dashboard"),
     path("governorates/", GovernorateListView.as_view(), name="governorate-list"),
     path("governorates/<str:pk>/", GovernorateDetailView.as_view(), name="governorate-detail"),
@@ -37,6 +42,9 @@ urlpatterns = [
     path("demo/<str:mode>/", DemoSimulationView.as_view(), name="demo-simulation"),
     path("forecast/", ForecastView.as_view(), name="load-forecast"),
     path("solar/simulate/", SolarSimulateView.as_view(), name="solar-simulate"),
+    path("solar/quote/", SolarQuoteView.as_view(), name="solar-quote"),
+    path("eco-coach/", EcoCoachView.as_view(), name="eco-coach"),
+    path("eco-coach/challenges/<str:pk>/progress/", EcoChallengeProgressView.as_view(), name="eco-challenge-progress"),
     path("tips/", EnergyTipsView.as_view(), name="energy-tips"),
     path("health/", HealthView.as_view(), name="energy-health"),
     path("", include(router.urls)),

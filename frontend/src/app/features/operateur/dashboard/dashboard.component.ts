@@ -9,6 +9,7 @@ import { OutageService } from '../../../core/services/outage.service';
 import { FraudService } from '../../../core/services/fraud.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { SystemSchedulerService } from '../../../core/services/system-scheduler.service';
+import { AdminService } from '../../../core/services/admin.service';
 import { TunisiaMap3dComponent } from '../../../shared/components/tunisia-map-3d/tunisia-map-3d.component';
 import { TunisiaLeafletMapComponent } from '../../../shared/components/tunisia-leaflet-map/tunisia-leaflet-map.component';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
@@ -1619,6 +1620,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   fraudService = inject(FraudService);
   notifService = inject(NotificationService);
   schedulerService = inject(SystemSchedulerService);
+  adminService = inject(AdminService);
   router = inject(Router);
 
   activeTab = signal<'overview' | 'forecast' | 'dispatching' | 'maintenance' | 'scheduler' | 'sankey'>('overview');
@@ -1687,49 +1689,57 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   // Incident & Dispatching
   selectedIncident = signal<OutageReport | null>(this.outageService.outages()[0] || null);
 
-  availableTechnicians = [
-    { name: 'Karim Trabelsi', district: 'Ben Arous / Tunis-Sud', distanceKm: 4.2, avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80' },
-    { name: 'Slim Ben Amor', district: 'Sousse / Sahel', distanceKm: 11.5, avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80' },
-    { name: 'Mounir Chaari', district: 'Sfax / Centre', distanceKm: 8.0, avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80' }
-  ];
+  get availableTechnicians() {
+    const backendTechs = this.adminService.technicians();
+    if (backendTechs.length > 0) {
+      return backendTechs.map((t, idx) => ({
+        name: t.name,
+        district: t.governorate || 'Tunisie',
+        distanceKm: Number((4.2 + idx * 3.5).toFixed(1)),
+        avatar: t.avatar
+      }));
+    }
+    return [
+      { name: 'Karim Trabelsi', district: 'Ben Arous / Tunis-Sud', distanceKm: 4.2, avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80' },
+      { name: 'Slim Ben Amor', district: 'Sousse / Sahel', distanceKm: 11.5, avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80' },
+      { name: 'Mounir Chaari', district: 'Sfax / Centre', distanceKm: 8.0, avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80' }
+    ];
+  }
 
-  // Maintenance & Equipments (Bonus)
-  equipmentRisks = signal<EquipmentRisk[]>([
-    { id: 'eq-01', name: 'Poste HT 225kV Radès', type: 'Sous-Station Électrique', governorate: 'Ben Arous', healthIndexPct: 58, failureRisk: 'CRITIQUE', plannedMaintenance: '22 Oct 2025', recommendation: 'Remplacement disjoncteur SF6 sous 48h' },
-    { id: 'eq-02', name: 'Transformateur MT 630kVA Belvédère', type: 'Poste Transformateur', governorate: 'Tunis', healthIndexPct: 72, failureRisk: 'MOYEN', plannedMaintenance: 'Aujourd\'hui 14h', recommendation: 'Filtration de l\'huile diélectrique' },
-    { id: 'eq-03', name: 'Départ Aérien 30kV Métline', type: 'Ligne Moyenne Tension', governorate: 'Bizerte', healthIndexPct: 84, failureRisk: 'FAIBLE', plannedMaintenance: '30 Oct 2025', recommendation: 'Inspection par drone des isolateurs' },
-    { id: 'eq-04', name: 'Centrale Ghannouch Turbine 1', type: 'Groupe Turbo-Gaz', governorate: 'Gabès', healthIndexPct: 76, failureRisk: 'MOYEN', plannedMaintenance: '05 Nov 2025', recommendation: 'Révision standard des injecteurs' }
-  ]);
+  // Maintenance & Equipments synchronisés avec le backend
+  equipmentRisks = this.outageService.equipmentRisks;
 
   refreshMetrics(): void {
+    this.eleService.loadFromBackend();
+    this.outageService.loadFromBackend();
     const govId = this.selectedGovForForecast === 'NATIONAL' ? undefined : this.selectedGovForForecast;
-    this.forecastData.set(this.eleService.getForecast(govId, this.selectedHorizon));
-    this.notifService.showToast('SCADA Actualisé', 'Télémétries des 24 gouvernorats mises à jour.', 'INFO');
+    this.eleService.fetchForecastFromBackend(govId, this.selectedHorizon).then(fc => this.forecastData.set(fc));
+    this.notifService.showToast('SCADA Actualisé', 'Télémétries des 24 gouvernorats mises à jour depuis le serveur.', 'INFO');
   }
 
   onGovernorateSelected(gov: Governorate): void {
     this.selectedGovernorate.set(gov);
     this.selectedGovForForecast = gov.id;
-    this.forecastData.set(this.eleService.getForecast(gov.id, this.selectedHorizon));
+    this.eleService.fetchForecastFromBackend(gov.id, this.selectedHorizon).then(fc => this.forecastData.set(fc));
   }
 
   onForecastGovChange(govId: string): void {
     this.selectedGovForForecast = govId;
     const actualGovId = govId === 'NATIONAL' ? undefined : govId;
-    this.forecastData.set(this.eleService.getForecast(actualGovId, this.selectedHorizon));
+    this.eleService.fetchForecastFromBackend(actualGovId, this.selectedHorizon).then(fc => this.forecastData.set(fc));
   }
 
   setHorizon(horizon: 'J+1' | 'J+7'): void {
     this.selectedHorizon = horizon;
     const govId = this.selectedGovForForecast === 'NATIONAL' ? undefined : this.selectedGovForForecast;
-    this.forecastData.set(this.eleService.getForecast(govId, horizon));
+    this.eleService.fetchForecastFromBackend(govId, horizon).then(fc => this.forecastData.set(fc));
   }
 
   onTempDeltaChange(val: number): void {
     this.tempDelta.set(val);
     this.eleService.updateScenario({ tempDeltaC: val });
     const govId = this.selectedGovForForecast === 'NATIONAL' ? undefined : this.selectedGovForForecast;
-    this.forecastData.set(this.eleService.getForecast(govId, this.selectedHorizon));
+    this.eleService.fetchForecastFromBackend(govId, this.selectedHorizon).then(fc => this.forecastData.set(fc));
   }
 
   onIndustrialChange(val: number): void {
@@ -1785,6 +1795,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   }
 
   orderImmediateMaintenance(eq: EquipmentRisk): void {
+    this.outageService.scheduleEquipmentMaintenance(eq.id);
     this.notifService.showToast('Intervention Immédiate Planifiée', `Équipe spécialisée assignée à la révision de ${eq.name}.`, 'INFO');
   }
 
@@ -1900,12 +1911,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   }
 
   triggerRetrain(): void {
-    this.notifService.showToast(
-      'Réentraînement ML Déclenché',
-      'Le pipeline LightGBM v2.5 s\'exécute avec les nouvelles données SCADA des 7 derniers jours.',
-      'SUCCESS',
-      4500
-    );
+    this.adminService.retrainModel('ml-01');
   }
 
   loadSampleNlp(lang: 'AR' | 'FR'): void {
@@ -1917,26 +1923,10 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     this.runNlpExtraction();
   }
 
-  runNlpExtraction(): void {
-    const isAr = this.nlpOutageText.includes('تعلن') || this.nlpOutageText.includes('أريانة') || this.nlpOutageText.includes('الكهرباء');
-    if (isAr) {
-      this.extractedNlpZone.set({
-        governorate: 'Ariana (أريانة)',
-        district: 'Cité Ennasr 2 (حي النصر 2)',
-        date: 'Dimanche 20 Octobre 2025',
-        timeSlot: '08h00 - 13h00 (5 heures)',
-        affectedHomes: 1420,
-        reason: 'Maintenance préventive périodique réseau MT (أشغال صيانة دورية)'
-      });
-    } else {
-      this.extractedNlpZone.set({
-        governorate: 'Tunis',
-        district: 'El Menzah 9 & Cité Ennasr 1',
-        date: 'Mardi 22 Octobre 2025',
-        timeSlot: '07h30 - 12h00 (4h30)',
-        affectedHomes: 2150,
-        reason: 'Remplacement de sectionneur HTA et sécurisation poste sous-station'
-      });
+  async runNlpExtraction(): Promise<void> {
+    const res = await this.outageService.extractOutageNlp(this.nlpOutageText);
+    if (res) {
+      this.extractedNlpZone.set(res);
     }
     this.notifService.showToast('NLP Exécuté avec Succès', 'Entités géographiques et temporelles extraites par le modèle IA.', 'SUCCESS');
   }

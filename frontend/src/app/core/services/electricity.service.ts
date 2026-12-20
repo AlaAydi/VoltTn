@@ -1,5 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Governorate } from '../../models/governorate.model';
 import { API_CONFIG } from '../config/api.config';
 
@@ -192,5 +193,19 @@ export class ElectricityService {
         mape: Number((2.1 + scenario.tempDeltaC * 0.1).toFixed(2))
       }
     };
+  }
+
+  async fetchForecastFromBackend(governorateId?: string, horizon: 'J+1' | 'J+7' = 'J+1') {
+    const params: Record<string, string> = { horizon };
+    if (governorateId) params['governorateId'] = governorateId;
+    try {
+      return await firstValueFrom(
+        this.http.get<ReturnType<ElectricityService['getForecast']>>(`${API_CONFIG.baseUrl}/energy/forecast/`, {
+          params
+        })
+      );
+    } catch {
+      return this.getForecast(governorateId, horizon);
+    }
   }
 }

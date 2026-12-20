@@ -690,50 +690,14 @@ export class EcoCoachComponent {
   authService = inject(AuthService);
   notifService = inject(NotificationService);
 
-  ecoScore = signal<number>(84);
+  ecoScore = this.citizenService.ecoScore;
   selectedAppliance = signal<'washing' | 'water_heater' | 'ev'>('washing');
 
-  challenges = signal<MonthlyChallenge[]>([
-    {
-      id: 'ch-01',
-      title: 'Défi Climatisation 26°C',
-      desc: 'Maintenez la température à 26°C minimum lors des journées chaudes.',
-      icon: 'ac_unit',
-      targetDays: 7,
-      currentDays: 6,
-      pointsReward: 120,
-      status: 'EN_COURS'
-    },
-    {
-      id: 'ch-02',
-      title: 'Veille Zéro Nocturne',
-      desc: 'Coupez vos multiprises avant de vous coucher (TV, box, ordi).',
-      icon: 'nightlight',
-      targetDays: 30,
-      currentDays: 22,
-      pointsReward: 150,
-      status: 'EN_COURS'
-    },
-    {
-      id: 'ch-03',
-      title: 'Lessives en Heures Creuses',
-      desc: 'Lancez vos machines après 22h00 pour profiter du tarif réduit.',
-      icon: 'local_laundry_service',
-      targetDays: 5,
-      currentDays: 5,
-      pointsReward: 100,
-      status: 'VALIDE'
-    }
-  ]);
+  challenges = this.citizenService.challenges;
 
-  governoratesRanking = [
-    { rank: 1, name: 'Nabeul', avgScore: 88, gainPts: 4.2 },
-    { rank: 2, name: 'Tozeur', avgScore: 86, gainPts: 3.8 },
-    { rank: 3, name: 'Tunis', avgScore: 84, gainPts: 2.5 },
-    { rank: 4, name: 'Sousse', avgScore: 81, gainPts: 1.9 },
-    { rank: 5, name: 'Bizerte', avgScore: 79, gainPts: 3.1 },
-    { rank: 6, name: 'Sfax', avgScore: 78, gainPts: 1.2 }
-  ];
+  get governoratesRanking() {
+    return this.citizenService.governoratesRanking();
+  }
 
   getApplianceRecommendation() {
     switch (this.selectedAppliance()) {
@@ -758,15 +722,15 @@ export class EcoCoachComponent {
     }
   }
 
-  validateDayAction(ch: MonthlyChallenge): void {
+  async validateDayAction(ch: MonthlyChallenge): Promise<void> {
     if (ch.currentDays < ch.targetDays) {
-      ch.currentDays++;
-      if (ch.currentDays === ch.targetDays) {
-        ch.status = 'VALIDE';
-        this.ecoScore.update(s => Math.min(100, s + 3));
+      const prevStatus = ch.status;
+      await this.citizenService.progressEcoChallenge(ch.id);
+      const updated = this.challenges().find(item => item.id === ch.id);
+      if (updated && updated.status === 'VALIDE' && prevStatus !== 'VALIDE') {
         this.notifService.showToast('Défi Validé !', `Bravo ! Vous avez remporté +${ch.pointsReward} points STEG.`, 'SUCCESS');
       } else {
-        this.notifService.showToast('Action Enregistrée', `Progression : ${ch.currentDays}/${ch.targetDays} jours.`, 'INFO');
+        this.notifService.showToast('Action Enregistrée', `Progression : ${(updated?.currentDays ?? ch.currentDays + 1)}/${ch.targetDays} jours.`, 'INFO');
       }
     }
   }

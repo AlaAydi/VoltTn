@@ -48,3 +48,25 @@ class EnergyServiceTests(TestCase):
         heat = self.client.post("/api/energy/demo/heatwave/", {}, format="json")
         self.assertEqual(heat.status_code, 200)
         self.assertEqual(heat.data["scenario"]["tempDeltaC"], 6.0)
+
+    def test_eco_coach_reading_and_solar_quote(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {_make_token('1', 'CITOYEN')}")
+        eco = self.client.get("/api/energy/eco-coach/")
+        self.assertEqual(eco.status_code, 200)
+        self.assertEqual(len(eco.data["challenges"]), 3)
+
+        prog = self.client.post("/api/energy/eco-coach/challenges/ch-01/progress/", {}, format="json")
+        self.assertEqual(prog.status_code, 200)
+        self.assertEqual(prog.data["challenges"][0]["status"], "VALIDE")
+
+        reading = self.client.post("/api/energy/readings/", {"indexKwh": 48400}, format="json")
+        self.assertEqual(reading.status_code, 201)
+        self.assertEqual(reading.data["indexKwh"], 48400.0)
+
+        quote = self.client.post(
+            "/api/energy/solar/quote/",
+            {"surfaceM2": 36, "orientation": "SUD", "governorateId": "gov-tunis", "monthlyBillTnd": 160},
+            format="json",
+        )
+        self.assertEqual(quote.status_code, 201)
+        self.assertIn("PROSOL-", quote.data["reference"])

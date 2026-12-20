@@ -79,3 +79,11 @@ class IdentityServiceTests(TestCase):
         status_res = self.client.patch(f"/api/auth/users/{new_id}/status/", {}, format="json")
         self.assertEqual(status_res.status_code, 200)
         self.assertEqual(status_res.data["status"], "BLOQUE")
+
+        tech_res = self.client.get("/api/auth/technicians/")
+        self.assertEqual(tech_res.status_code, 200)
+        self.assertGreaterEqual(len(tech_res.data), 1)
+
+        stats_res = self.client.get("/api/auth/stats/")
+        self.assertEqual(stats_res.status_code, 200)
+        self.assertGreaterEqual(stats_res.data["totalUsers"], 11)

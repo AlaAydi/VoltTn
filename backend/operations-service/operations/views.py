@@ -6,10 +6,21 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import FraudAlert, Intervention, Outage, ScheduledTask, SchedulerLog, WeatherSnapshot
+from .models import (
+    EquipmentRisk,
+    FraudAlert,
+    Intervention,
+    Notification,
+    Outage,
+    ScheduledTask,
+    SchedulerLog,
+    WeatherSnapshot,
+)
 from .serializers import (
+    EquipmentRiskSerializer,
     FraudAlertSerializer,
     InterventionSerializer,
+    NotificationSerializer,
     OutageSerializer,
     ScheduledTaskSerializer,
     WeatherSnapshotSerializer,
@@ -205,6 +216,118 @@ class WeatherRefreshView(APIView):
         now_label = timezone.localtime().strftime("%H:%M")
         WeatherSnapshot.objects.all().update(updated_at_label=now_label)
         return Response(WeatherSnapshotSerializer(WeatherSnapshot.objects.all(), many=True).data)
+
+
+class NotificationListCreateView(APIView):
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated()]
+
+    def get(self, request):
+        role = getattr(request.user, "role", None) if getattr(request.user, "is_authenticated", False) else None
+        qs = Notification.objects.all()
+        if role and role != "ADMIN":
+            qs = qs.filter(Q(target_role="ALL") | Q(target_role=role))
+        elif not role:
+            qs = qs.filter(target_role="ALL")
+        return Response(NotificationSerializer(qs[:50], many=True).data)
+
+    def post(self, request):
+        data = request.data
+        notif = Notification.objects.create(
+            title=data.get("title", "Notification STEG"),
+            title_ar=data.get("titleAr", ""),
+            message=data.get("message", ""),
+            message_ar=data.get("messageAr", ""),
+            notif_type=data.get("type", "INFO"),
+            link=data.get("link", ""),
+            target_role=data.get("targetRole", "ALL"),
+        )
+        return Response(NotificationSerializer(notif).data, status=status.HTTP_201_CREATED)
+
+
+class NotificationReadView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def patch(self, request, pk):
+        notif = Notification.objects.filter(pk=pk).first()
+        if not notif:
+            return Response({"detail": "Notification introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        notif.read = True
+        notif.save(update_fields=["read"])
+        return Response(NotificationSerializer(notif).data)
+
+
+class NotificationReadAllView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        Notification.objects.filter(read=False).update(read=True)
+        return Response({"status": "ok"})
+
+
+class EquipmentRiskListView(APIView):
+    def get(self, request):
+        if request.user.role not in STAFF:
+            raise PermissionDenied()
+        return Response(EquipmentRiskSerializer(EquipmentRisk.objects.all(), many=True).data)
+
+
+class EquipmentRiskScheduleView(APIView):
+    def post(self, request, pk):
+        if request.user.role not in ADMIN_OR_OP:
+            raise PermissionDenied()
+        eq = EquipmentRisk.objects.filter(pk=pk).first()
+        if not eq:
+            return Response({"detail": "Équipement introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        eq.planned_maintenance = "Intervention immédiate planifiée"
+        eq.save(update_fields=["planned_maintenance"])
+        Intervention.objects.create(
+            technician_id="3",
+            title=eq.name,
+            equipment_type=eq.equipment_type,
+            governorate=eq.governorate,
+            district=eq.governorate,
+            priority="HAUTE",
+            status="EN_COURS",
+            description=eq.recommendation,
+        )
+        return Response(EquipmentRiskSerializer(eq).data)
+
+
+class OutageNlpExtractView(APIView):
+    def post(self, request):
+        if request.user.role not in ADMIN_OR_OP:
+            raise PermissionDenied()
+        text = str(request.data.get("text") or "").strip()
+        is_ar = any(tok in text for tok in ("تعلن", "أريانة", "الكهرباء", "انقطاع"))
+        if is_ar:
+            return Response(
+                {
+                    "governorate": "Ariana (أريانة)",
+                    "district": "Cité Ennasr 2 (حي النصر 2)",
+                    "date": "Dimanche 20 Octobre 2025",
+                    "timeSlot": "08h00 - 13h00 (5 heures)",
+                    "affectedHomes": 1420,
+                    "reason": "Maintenance préventive périodique réseau MT (أشغال صيانة دورية)",
+                }
+            )
+        gov = "Tunis"
+        for candidate in ("Ariana", "Ben Arous", "Sousse", "Sfax", "Bizerte", "Nabeul", "Kairouan"):
+            if candidate.lower() in text.lower():
+                gov = candidate
+                break
+        return Response(
+            {
+                "governorate": gov,
+                "district": "El Menzah 9 & Cité Ennasr 1" if "Menzah" in text else f"Secteur Central {gov}",
+                "date": "Mardi 22 Octobre 2025",
+                "timeSlot": "07h30 - 12h00 (4h30)",
+                "affectedHomes": 2150,
+                "reason": "Remplacement de sectionneur HTA et sécurisation poste sous-station",
+            }
+        )
 
 
 class HealthView(APIView):

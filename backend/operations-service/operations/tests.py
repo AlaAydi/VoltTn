@@ -63,3 +63,15 @@ class OperationsServiceTests(TestCase):
         run_task = self.client.post("/api/operations/tasks/task-weather-sync/run/", {}, format="json")
         self.assertEqual(run_task.status_code, 200)
         self.assertEqual(run_task.data["task"]["executionCount"], 1429)
+
+        notifs = self.client.get("/api/operations/notifications/")
+        self.assertEqual(notifs.status_code, 200)
+        self.assertGreaterEqual(len(notifs.data), 2)
+
+        risks = self.client.get("/api/operations/equipment-risks/")
+        self.assertEqual(risks.status_code, 200)
+        self.assertEqual(len(risks.data), 4)
+
+        nlp = self.client.post("/api/operations/outages/extract-nlp/", {"text": "Avis coupure Sfax"}, format="json")
+        self.assertEqual(nlp.status_code, 200)
+        self.assertEqual(nlp.data["governorate"], "Sfax")

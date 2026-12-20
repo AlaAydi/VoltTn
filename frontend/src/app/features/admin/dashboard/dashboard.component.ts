@@ -1333,7 +1333,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   roleFilter = signal<string>('ALL');
   userSearch = '';
   Math = Math;
-  activeUsersCount = 1428;
+  get activeUsersCount(): number {
+    return this.adminService.activeUsersCount();
+  }
 
   selectedFileName = signal<string | null>(null);
   private navSub?: Subscription;
@@ -1389,12 +1391,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     { date: '12 Nov', name: 'Aïd el-Fitr (Estimation)', impactMw: -450 }
   ];
 
-  microservices = signal<ServiceHealth[]>([
-    { name: 'Open-Meteo Gateway', category: 'API Externe Météo', status: 'ONLINE', latencyMs: 42, uptimePct: 99.94 },
-    { name: 'LightGBM Predictor', category: 'Service ML & Infér.', status: 'ONLINE', latencyMs: 18, uptimePct: 99.98 },
-    { name: 'SCADA Telemetry Broker', category: 'Ingestion Réseau', status: 'ONLINE', latencyMs: 12, uptimePct: 99.99 },
-    { name: 'Notification Push Daemon', category: 'Messagerie & SMS', status: 'ONLINE', latencyMs: 65, uptimePct: 99.91 }
-  ]);
+  microservices = this.adminService.microservices;
 
   filteredUsers(): User[] {
     const q = this.userSearch.trim().toLowerCase();
@@ -1445,10 +1442,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.notifService.showToast('Fichier Détecté', 'Fichier télémesure_steg_conso.csv prêt à être importé.', 'INFO');
   }
 
-  confirmImport(): void {
+  async confirmImport(): Promise<void> {
+    const file = this.selectedFileName() || 'telemesure_steg_conso.csv';
+    const count = await this.adminService.importReadingsBatch(file);
     this.notifService.showToast(
       'Import Réussi !',
-      '14 820 relevés de compteurs intégrés au Data Warehouse STEG avec succès.',
+      `${count.toLocaleString()} relevés de compteurs intégrés au Data Warehouse STEG avec succès.`,
       'SUCCESS',
       4000
     );

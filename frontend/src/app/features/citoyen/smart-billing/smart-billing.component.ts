@@ -1263,13 +1263,8 @@ export class SmartBillingComponent {
   ledBulbs = signal<number>(6);
   cutStandby = signal<boolean>(true);
 
-  // Relevés historiques
-  readings = signal<MeterReading[]>([
-    { id: 'rel-01', date: '15 Oct 2025', indexKwh: 48291, consumptionKwh: 191, costTnd: 84.750, source: 'OCR_PHOTO', status: 'VALIDE' },
-    { id: 'rel-02', date: '15 Sep 2025', indexKwh: 48100, consumptionKwh: 220, costTnd: 98.400, source: 'TELERELEVE', status: 'VALIDE' },
-    { id: 'rel-03', date: '15 Août 2025', indexKwh: 47880, consumptionKwh: 265, costTnd: 124.800, source: 'TELERELEVE', status: 'VALIDE' },
-    { id: 'rel-04', date: '15 Juil 2025', indexKwh: 47615, consumptionKwh: 240, costTnd: 110.200, source: 'CONTROLEUR', status: 'VALIDE' }
-  ]);
+  // Relevés historiques synchronisés avec le backend
+  readings = this.citizenService.readings;
 
   isBillLowerThanLastMonth(): boolean {
     return true;
@@ -1302,26 +1297,22 @@ export class SmartBillingComponent {
     this.validationError.set(null);
   }
 
-  submitReading(): void {
+  async submitReading(): Promise<void> {
     const val = Number(this.detectedIndex());
-    if (val < this.lastValidatedIndex) {
-      this.validationError.set(`Index impossible : ${val} kWh est inférieur au relevé précédent (${this.lastValidatedIndex} kWh).`);
+    const latest = this.readings()[0]?.indexKwh ?? this.lastValidatedIndex;
+    if (val < latest) {
+      this.validationError.set(`Index impossible : ${val} kWh est inférieur au relevé précédent (${latest} kWh).`);
       this.notifService.showToast('Rejet de Cohérence', 'L\'index saisi est inférieur à la relève précédente.', 'ALERT');
       return;
     }
 
-    const conso = val - this.lastValidatedIndex;
-    const newReading: MeterReading = {
-      id: 'rel-' + Date.now(),
-      date: 'Aujourd\'hui',
-      indexKwh: val,
-      consumptionKwh: conso,
-      costTnd: (conso * 0.28) + 8.0,
-      source: 'OCR_PHOTO',
-      status: 'VALIDE'
-    };
+    const res = await this.citizenService.submitReading(val, 'OCR_PHOTO');
+    if (!res.ok) {
+      this.validationError.set(res.error || 'Erreur lors de l\'enregistrement.');
+      this.notifService.showToast('Erreur Relève', this.validationError() || 'Erreur serveur', 'ALERT');
+      return;
+    }
 
-    this.readings.update(prev => [newReading, ...prev]);
     this.lastValidatedIndex = val;
     this.validationError.set(null);
     this.notifService.showToast('Relève Certifiée Transmise', `Index ${val} kWh validé et consigné dans votre historique STEG.`, 'SUCCESS');

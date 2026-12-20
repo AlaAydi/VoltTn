@@ -1,7 +1,16 @@
 from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from energy.models import EnergyTip, Governorate, GridScenario, Invoice, MLModelVersion, Meter, Reading
+from energy.models import (
+    EcoChallenge,
+    EnergyTip,
+    Governorate,
+    GridScenario,
+    Invoice,
+    MLModelVersion,
+    Meter,
+    Reading,
+)
 
 GOVERNORATES = [
     ("gov-tunis", "Tunis", "تونس", "TN-11", 36.8065, 10.1815, 950, 780, 890, 850, "ELEVEE", 32, 5.6, [520, 480, 460, 470, 530, 640, 710, 750, 780, 810, 840, 890, 860, 820, 800, 780, 750, 720, 700, 680, 640, 600, 560, 530]),
@@ -44,10 +53,28 @@ TIPS = [
 ]
 
 
+ECO_CHALLENGES = [
+    ("ch-01", "Défi Climatisation 26°C", "Maintenez la température à 26°C minimum lors des journées chaudes.", "ac_unit", 7, 120),
+    ("ch-02", "Veille Zéro Nocturne", "Coupez vos multiprises avant de vous coucher (TV, box, ordi).", "nightlight", 30, 150),
+    ("ch-03", "Lessives en Heures Creuses", "Lancez vos machines après 22h00 pour profiter du tarif réduit.", "local_laundry_service", 5, 100),
+]
+
+
 class Command(BaseCommand):
-    help = "Seed Tunisian governorates, ML models, tips, scenario, and demo meters."
+    help = "Seed Tunisian governorates, ML models, tips, eco-challenges, scenario, and demo meters."
 
     def handle(self, *args, **options):
+        for ch in ECO_CHALLENGES:
+            EcoChallenge.objects.get_or_create(
+                id=ch[0],
+                defaults={
+                    "title": ch[1],
+                    "desc": ch[2],
+                    "icon": ch[3],
+                    "target_days": ch[4],
+                    "points_reward": ch[5],
+                },
+            )
         for g in GOVERNORATES:
             Governorate.objects.get_or_create(
                 id=g[0],

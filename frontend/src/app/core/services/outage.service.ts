@@ -1,7 +1,41 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { OutageReport, OutageStatus } from '../../models/outage.model';
 import { API_CONFIG } from '../config/api.config';
+import { AuthService } from './auth.service';
+
+export interface MaintenanceInterventionItem {
+  id: string;
+  equipment: string;
+  equipmentType: string;
+  governorate: string;
+  district: string;
+  plannedDate: string;
+  priority: 'HAUTE' | 'MOYENNE' | 'BASSE';
+  status: 'PLANIFIE' | 'PLANIFIEE' | 'EN_COURS' | 'VALIDE';
+  description: string;
+}
+
+export interface EquipmentRiskItem {
+  id: string;
+  name: string;
+  type: string;
+  governorate: string;
+  healthIndexPct: number;
+  failureRisk: 'CRITIQUE' | 'MOYEN' | 'FAIBLE';
+  plannedMaintenance: string;
+  recommendation: string;
+}
+
+export interface NlpOutageResult {
+  governorate: string;
+  district: string;
+  date: string;
+  timeSlot: string;
+  affectedHomes: number;
+  reason: string;
+}
 
 const MOCK_OUTAGES: OutageReport[] = [
   {
@@ -29,11 +63,22 @@ const MOCK_OUTAGES: OutageReport[] = [
 })
 export class OutageService {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
+
   private outagesSignal = signal<OutageReport[]>(MOCK_OUTAGES);
   private selectedOutageSignal = signal<OutageReport | null>(MOCK_OUTAGES[0]);
+  private interventionsSignal = signal<MaintenanceInterventionItem[]>([]);
+  private equipmentRisksSignal = signal<EquipmentRiskItem[]>([
+    { id: 'eq-01', name: 'Poste HT 225kV Radès', type: 'Sous-Station Électrique', governorate: 'Ben Arous', healthIndexPct: 58, failureRisk: 'CRITIQUE', plannedMaintenance: '22 Oct 2025', recommendation: 'Remplacement disjoncteur SF6 sous 48h' },
+    { id: 'eq-02', name: 'Transformateur MT 630kVA Belvédère', type: 'Poste Transformateur', governorate: 'Tunis', healthIndexPct: 72, failureRisk: 'MOYEN', plannedMaintenance: 'Aujourd\'hui 14h', recommendation: 'Filtration de l\'huile diélectrique' },
+    { id: 'eq-03', name: 'Départ Aérien 30kV Métline', type: 'Ligne Moyenne Tension', governorate: 'Bizerte', healthIndexPct: 84, failureRisk: 'FAIBLE', plannedMaintenance: '30 Oct 2025', recommendation: 'Inspection par drone des isolateurs' },
+    { id: 'eq-04', name: 'Centrale Ghannouch Turbine 1', type: 'Groupe Turbo-Gaz', governorate: 'Gabès', healthIndexPct: 76, failureRisk: 'MOYEN', plannedMaintenance: '05 Nov 2025', recommendation: 'Révision standard des injecteurs' }
+  ]);
 
   readonly outages = computed(() => this.outagesSignal());
   readonly selectedOutage = computed(() => this.selectedOutageSignal());
+  readonly interventions = computed(() => this.interventionsSignal());
+  readonly equipmentRisks = computed(() => this.equipmentRisksSignal());
 
   readonly stats = computed(() => {
     const list = this.outagesSignal();
@@ -49,6 +94,13 @@ export class OutageService {
 
   constructor() {
     this.loadFromBackend();
+    effect(() => {
+      const role = this.auth.userRole();
+      if (role === 'ADMIN' || role === 'OPERATEUR' || role === 'TECHNICIEN') {
+        this.loadInterventions();
+        this.loadEquipmentRisks();
+      }
+    });
   }
 
   loadFromBackend(): void {
@@ -63,6 +115,69 @@ export class OutageService {
       },
       error: () => {}
     });
+  }
+
+  loadInterventions(): void {
+    this.http.get<any[]>(`${API_CONFIG.baseUrl}/operations/interventions/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list)) {
+          this.interventionsSignal.set(
+            list.map(i => ({
+              id: String(i.id),
+              equipment: i.equipment || i.title,
+              equipmentType: i.equipmentType || i.equipment_type || 'Équipement Réseau',
+              governorate: i.governorate || 'Tunis',
+              district: i.district || i.governorate || 'Centre',
+              plannedDate: i.plannedDate || 'Aujourd\'hui 14:00',
+              priority: i.priority || 'MOYENNE',
+              status: i.status === 'PLANIFIEE' ? 'PLANIFIE' : i.status,
+              description: i.description || ''
+            }))
+          );
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  loadEquipmentRisks(): void {
+    this.http.get<EquipmentRiskItem[]>(`${API_CONFIG.baseUrl}/operations/equipment-risks/`).subscribe({
+      next: (list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          this.equipmentRisksSignal.set(list);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  completeIntervention(id: string): void {
+    this.interventionsSignal.update(list =>
+      list.map(t => (t.id === id ? { ...t, status: 'VALIDE' } : t))
+    );
+    this.http.patch(`${API_CONFIG.baseUrl}/operations/interventions/${id}/complete/`, {}).subscribe({
+      error: () => {}
+    });
+  }
+
+  scheduleEquipmentMaintenance(eqId: string): void {
+    this.http.post<EquipmentRiskItem>(`${API_CONFIG.baseUrl}/operations/equipment-risks/${eqId}/schedule/`, {}).subscribe({
+      next: (updated) => {
+        this.equipmentRisksSignal.update(list => list.map(e => (e.id === eqId ? updated : e)));
+        this.loadInterventions();
+      },
+      error: () => {}
+    });
+  }
+
+  async extractOutageNlp(text: string): Promise<NlpOutageResult | null> {
+    try {
+      return await firstValueFrom(
+        this.http.post<NlpOutageResult>(`${API_CONFIG.baseUrl}/operations/outages/extract-nlp/`, { text })
+      );
+    } catch {
+      return null;
+    }
   }
 
   selectOutage(outage: OutageReport | null): void {
