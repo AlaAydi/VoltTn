@@ -10,6 +10,8 @@ export interface User {
   governorate: string;
   meterNumber?: string;
   address?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   consumptionThresholdKwh?: number;
   createdAt: string;
   status: 'ACTIF' | 'BLOQUE';

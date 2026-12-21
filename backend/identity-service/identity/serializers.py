@@ -38,6 +38,8 @@ class UserSerializer(serializers.ModelSerializer):
             "phone",
             "governorate",
             "address",
+            "latitude",
+            "longitude",
             "meter_number",
             "meterNumber",
             "consumption_threshold_kwh",

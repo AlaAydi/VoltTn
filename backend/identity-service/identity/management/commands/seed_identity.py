@@ -37,6 +37,8 @@ SEED_USERS = [
         "phone": "+216 98 654 321",
         "governorate": "Ben Arous",
         "address": "District STEG Ben Arous, Équipe d'Intervention Rapide",
+        "latitude": 36.7531,
+        "longitude": 10.2189,
         "meter_number": "",
         "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
         "status": User.Status.ACTIF,
@@ -65,6 +67,8 @@ SEED_USERS = [
         "phone": "+216 55 123 456",
         "governorate": "Sousse",
         "address": "Sousse",
+        "latitude": 35.8256,
+        "longitude": 10.6369,
         "meter_number": "MTR-SO-441200",
         "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
         "status": User.Status.ACTIF,
@@ -78,6 +82,8 @@ SEED_USERS = [
         "phone": "+216 24 998 877",
         "governorate": "Sfax",
         "address": "Sfax",
+        "latitude": 34.7406,
+        "longitude": 10.7603,
         "meter_number": "MTR-SF-778811",
         "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
         "status": User.Status.ACTIF,
@@ -104,6 +110,8 @@ SEED_USERS = [
         "phone": "+216 93 456 789",
         "governorate": "Sousse",
         "address": "Sousse",
+        "latitude": 35.8256,
+        "longitude": 10.6369,
         "meter_number": "",
         "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80",
         "status": User.Status.ACTIF,
@@ -117,6 +125,8 @@ SEED_USERS = [
         "phone": "+216 97 112 233",
         "governorate": "Sfax",
         "address": "Sfax",
+        "latitude": 34.7406,
+        "longitude": 10.7603,
         "meter_number": "",
         "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80",
         "status": User.Status.ACTIF,
@@ -166,7 +176,7 @@ class Command(BaseCommand):
             data = dict(item)
             email = data.pop("email")
             password = data.pop("password")
-            user, created = User.objects.get_or_create(email=email, defaults=data)
+            user, created = User.objects.update_or_create(email=email, defaults=data)
             if created:
                 user.set_password(password)
                 user.save()

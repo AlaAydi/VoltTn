@@ -40,6 +40,8 @@ class User(AbstractUser):
     phone = models.CharField(max_length=30, blank=True)
     governorate = models.CharField(max_length=80, blank=True, default="Tunis")
     address = models.CharField(max_length=255, blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     meter_number = models.CharField(max_length=50, blank=True)
     avatar = models.URLField(max_length=500, blank=True)
     consumption_threshold_kwh = models.PositiveIntegerField(default=400)
