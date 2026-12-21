@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { OutageService } from '../../../core/services/outage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ElectricityService } from '../../../core/services/electricity.service';
@@ -63,6 +65,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   name="district" 
                   placeholder="Ex: Cité Ennasr 2" 
                   required 
+                  (blur)="persistLocation()"
                 />
               </div>
             </div>
@@ -82,6 +85,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 name="address" 
                 placeholder="Ex: Avenue Hédi Nouira, près de la pharmacie de nuit" 
                 required 
+                (blur)="persistLocation()"
               />
               <span class="coord-tag">Coordonnées GPS estimées : {{ lat.toFixed(4) }}°N, {{ lng.toFixed(4) }}°E</span>
             </div>
@@ -150,13 +154,14 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   </div>
                 </div>
               } @else {
-                <div class="photo-mock-box" (click)="simulatePhotoUpload()">
+                <label class="photo-mock-box" for="outage-photo">
                   <span class="material-symbols-rounded photo-icon">add_a_photo</span>
                   <div>
                     <span class="photo-text">Prendre ou joindre une photo de l'avarie</span>
-                    <span class="photo-sub">Cliquez pour simuler l'import d'une photo de poteau endommagé</span>
+                    <span class="photo-sub">La photo sera jointe au signalement</span>
                   </div>
-                </div>
+                  <input id="outage-photo" type="file" accept="image/*" capture="environment" (change)="onPhotoSelected($event)" hidden />
+                </label>
               }
             </div>
 
@@ -824,6 +829,7 @@ export class ReportOutageComponent {
   authService = inject(AuthService);
   notifService = inject(NotificationService);
   router = inject(Router);
+  private http = inject(HttpClient);
 
   activeTab = signal<'report' | 'track'>('report');
   currentStepIndex = signal<number>(2);
@@ -851,6 +857,7 @@ export class ReportOutageComponent {
   address = '14 Rue de la Liberté, Menzah 6';
   lat = 36.8189;
   lng = 10.1798;
+  gpsCaptured = false;
   outageTime = '11:30';
   estimatedScope = 'RUE';
   selectedType: OutageType = 'PANNE_TRANSFORMATEUR';
@@ -864,23 +871,174 @@ export class ReportOutageComponent {
     { value: 'INTEMPERIES', label: 'Intempéries / Sirocco', icon: 'storm' }
   ];
 
+  constructor() {
+    this.restoreLocation();
+  }
+
+  private get locationStorageKey(): string {
+    return `volttn_outage_location_${this.authService.currentUser()?.id || 'anonymous'}`;
+  }
+
+  private restoreLocation(): void {
+    if (typeof localStorage === 'undefined') return;
+
+    try {
+      const saved = localStorage.getItem(this.locationStorageKey);
+      if (!saved) return;
+
+      const location = JSON.parse(saved);
+      if (
+        typeof location.lat !== 'number' ||
+        typeof location.lng !== 'number' ||
+        !Number.isFinite(location.lat) ||
+        !Number.isFinite(location.lng)
+      ) {
+        return;
+      }
+
+      this.lat = location.lat;
+      this.lng = location.lng;
+      this.governorate = location.governorate || this.governorate;
+      this.district = location.district || this.district;
+      this.address = location.address || this.address;
+      this.gpsCaptured = true;
+    } catch {
+      this.notifService.showToast(
+        'Position non restaurée',
+        'La position enregistrée localement est illisible. Détectez à nouveau votre position GPS.',
+        'WARNING'
+      );
+    }
+  }
+
+  persistLocation(): void {
+    if (!this.gpsCaptured || typeof localStorage === 'undefined') return;
+
+    try {
+      localStorage.setItem(this.locationStorageKey, JSON.stringify({
+        lat: this.lat,
+        lng: this.lng,
+        governorate: this.governorate,
+        district: this.district,
+        address: this.address
+      }));
+    } catch {
+      this.notifService.showToast(
+        'Position non sauvegardée',
+        'Le navigateur n’a pas pu mémoriser votre position. Elle devra être détectée à nouveau après actualisation.',
+        'WARNING'
+      );
+    }
+  }
+
   detectGps(): void {
-    const gov = this.eleService.governorates().find(g => g.name === this.governorate);
-    if (gov) {
-      this.lat = gov.lat + (Math.random() - 0.5) * 0.02;
-      this.lng = gov.lng + (Math.random() - 0.5) * 0.02;
-      this.address = `Avenue Habib Bourguiba, Secteur Central, ${this.governorate}`;
-      this.notifService.showToast('Position GPS Détectée', `Coordonnées fixées : ${this.lat.toFixed(4)}°N, ${this.lng.toFixed(4)}°E`, 'SUCCESS');
+    if (!navigator.geolocation) {
+      this.notifService.showToast('GPS indisponible', 'Votre navigateur ne prend pas en charge la géolocalisation.', 'WARNING');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async position => {
+        this.lat = position.coords.latitude;
+        this.lng = position.coords.longitude;
+        this.gpsCaptured = true;
+        await this.reverseGeocodePosition();
+        this.persistLocation();
+        this.notifService.showToast(
+          'Position GPS Détectée',
+          `Position réelle : ${this.address}`,
+          'SUCCESS'
+        );
+      },
+      () => this.notifService.showToast(
+        'Autorisation GPS requise',
+        'Autorisez la localisation pour envoyer un signalement vérifiable.',
+        'WARNING'
+      ),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  }
+
+  private async reverseGeocodePosition(): Promise<void> {
+    try {
+      const result = await firstValueFrom(
+        this.http.get<any>(
+          `https://nominatim.openstreetmap.org/reverse`,
+          {
+            params: {
+              lat: String(this.lat),
+              lon: String(this.lng),
+              format: 'jsonv2',
+              'accept-language': 'fr',
+              addressdetails: '1'
+            }
+          }
+        )
+      );
+
+      if (!result?.address) return;
+
+      const address = result.address;
+      const detectedGovernorate =
+        address.state ||
+        address.region ||
+        address.county ||
+        '';
+      const matchedGovernorate = this.eleService.governorates().find(gov =>
+        detectedGovernorate.toLowerCase().includes(gov.name.toLowerCase()) ||
+        gov.name.toLowerCase().includes(detectedGovernorate.toLowerCase())
+      );
+
+      if (matchedGovernorate) {
+        this.governorate = matchedGovernorate.name;
+      }
+
+      this.district =
+        address.suburb ||
+        address.neighbourhood ||
+        address.quarter ||
+        address.city_district ||
+        address.municipality ||
+        address.town ||
+        address.city ||
+        address.village ||
+        this.district;
+
+      const roadAddress = [
+        address.house_number,
+        address.road || address.pedestrian || address.street
+      ].filter(Boolean).join(' ');
+
+      this.address = roadAddress
+        ? `${roadAddress}, ${this.district}`
+        : (result.display_name || `${this.district}, ${this.governorate}`);
+    } catch {
+      this.address = `${this.address || 'Position GPS actuelle'}, ${this.governorate}`;
     }
   }
 
   onGovChange(): void {
-    this.detectGps();
+    const gov = this.eleService.governorates().find(g => g.name === this.governorate);
+    if (gov) {
+      this.address = `Secteur Central, ${this.governorate}`;
+      this.persistLocation();
+    }
   }
 
-  simulatePhotoUpload(): void {
-    this.attachedPhoto.set('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=300&q=80');
-    this.notifService.showToast('Photo Attachée', 'Photo de l\'incident ajoutée avec succès au rapport.', 'INFO');
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      this.notifService.showToast('Photo trop volumineuse', 'Choisissez une image de moins de 5 Mo.', 'WARNING');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.attachedPhoto.set(String(reader.result));
+      this.notifService.showToast('Photo Attachée', 'Photo réelle ajoutée au rapport.', 'INFO');
+    };
+    reader.readAsDataURL(file);
   }
 
   removePhoto(): void {
@@ -916,15 +1074,34 @@ export class ReportOutageComponent {
     );
   }
 
-  onSubmit(): void {
-    const report = this.outageService.reportOutage({
+  async onSubmit(): Promise<void> {
+    if (!this.gpsCaptured) {
+      this.notifService.showToast(
+        'Position GPS requise',
+        'Détectez votre position réelle avant d’envoyer le signalement.',
+        'WARNING'
+      );
+      return;
+    }
+    const report = await this.outageService.reportOutage({
       governorate: this.governorate,
       district: this.district,
       address: this.address,
+      lat: this.lat,
+      lng: this.lng,
       type: this.selectedType,
       notes: `${this.notes} [Heure signalée: ${this.outageTime}, Ampleur: ${this.estimatedScope}]`,
-      reportedBy: this.authService.currentUser()?.name || 'Citoyen Connecté'
+      reportedBy: this.authService.currentUser()?.name || 'Citoyen Connecté',
+      photoUrl: this.attachedPhoto() || undefined
     });
+    if (!report) {
+      this.notifService.showToast(
+        'Échec de l’enregistrement',
+        'Le signalement n’a pas été envoyé. Vérifiez votre connexion et réessayez.',
+        'WARNING'
+      );
+      return;
+    }
 
     this.trackingTicket.ref = report.reference;
     this.activeTab.set('track');

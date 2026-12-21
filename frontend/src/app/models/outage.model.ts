@@ -25,6 +25,7 @@ export interface OutageReport {
   affectedCustomers: number;
   reportedBy: string;
   assignedTechnician?: string;
+  assignedTechnicianId?: string;
   notes: string;
   photoUrl?: string;
 }
