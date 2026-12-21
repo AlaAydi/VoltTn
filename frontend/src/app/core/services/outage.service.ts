@@ -177,12 +177,26 @@ export class OutageService {
     });
   }
 
-  assignTechnician(id: string, techName: string): void {
+  assignTechnician(
+    id: string,
+    techName: string,
+    technicianId?: string,
+    technicianLat?: number,
+    technicianLng?: number
+  ): void {
     this.outagesSignal.update(list =>
-      list.map(o => (o.id === id ? { ...o, assignedTechnician: techName, status: 'EN_COURS' } : o))
+      list.map(o => (o.id === id ? {
+        ...o,
+        assignedTechnician: techName,
+        assignedTechnicianId: technicianId,
+        status: 'EN_COURS'
+      } : o))
     );
     this.http.post<OutageReport>(`${API_CONFIG.baseUrl}/operations/outages/${id}/assign/`, {
-      assignedTechnician: techName
+      assignedTechnician: techName,
+      technicianId,
+      technicianLat,
+      technicianLng
     }).subscribe({
       next: (updated) => {
         this.outagesSignal.update(list => list.map(o => (o.id === id ? updated : o)));
@@ -191,52 +205,29 @@ export class OutageService {
     });
   }
 
-  reportOutage(data: Partial<OutageReport>): OutageReport {
-    const tempId = 'out-' + Date.now();
-    const optimistic: OutageReport = {
-      id: tempId,
-      reference: 'INC-' + Math.floor(1000 + Math.random() * 9000),
-      governorate: data.governorate || 'Tunis',
-      district: data.district || 'Centre',
-      address: data.address || 'Adresse signalée',
-      lat: data.lat || 36.8065,
-      lng: data.lng || 10.1815,
-      type: data.type || ('PANNE_TRANSFORMATEUR' as any),
-      status: 'SIGNALE',
-      severity: data.severity || 'MOYENNE',
-      reportedAt: 'À l\'instant',
-      estimatedResolution: 'En cours d\'évaluation',
-      affectedCustomers: data.affectedCustomers || 1,
-      reportedBy: data.reportedBy || 'Citoyen (Application)',
-      notes: data.notes || 'Signalement enregistré par un citoyen.',
-      photoUrl: data.photoUrl
-    };
-
-    this.outagesSignal.update(list => [optimistic, ...list]);
-    this.selectedOutageSignal.set(optimistic);
-
-    this.http.post<OutageReport>(`${API_CONFIG.baseUrl}/operations/outages/`, {
-      governorate: optimistic.governorate,
-      district: optimistic.district,
-      address: optimistic.address,
-      lat: optimistic.lat,
-      lng: optimistic.lng,
-      type: optimistic.type,
-      severity: optimistic.severity,
-      affectedCustomers: optimistic.affectedCustomers,
-      reportedBy: optimistic.reportedBy,
-      notes: optimistic.notes,
-      photoUrl: optimistic.photoUrl || ''
-    }).subscribe({
-      next: (saved) => {
-        this.outagesSignal.update(list => list.map(o => (o.id === tempId ? saved : o)));
-        if (this.selectedOutageSignal()?.id === tempId) {
-          this.selectedOutageSignal.set(saved);
-        }
-      },
-      error: () => {}
-    });
-
-    return optimistic;
+  async reportOutage(data: Partial<OutageReport>): Promise<OutageReport | null> {
+    if (data.lat == null || data.lng == null) return null;
+    try {
+      const saved = await firstValueFrom(
+        this.http.post<OutageReport>(`${API_CONFIG.baseUrl}/operations/outages/`, {
+          governorate: data.governorate || 'Tunis',
+          district: data.district || 'Centre',
+          address: data.address || '',
+          lat: data.lat,
+          lng: data.lng,
+          type: data.type || 'PANNE_TRANSFORMATEUR',
+          severity: data.severity || 'MOYENNE',
+          affectedCustomers: data.affectedCustomers || 1,
+          reportedBy: data.reportedBy || 'Citoyen (Application)',
+          notes: data.notes || '',
+          photoUrl: data.photoUrl || ''
+        })
+      );
+      this.outagesSignal.update(list => [saved, ...list]);
+      this.selectedOutageSignal.set(saved);
+      return saved;
+    } catch {
+      return null;
+    }
   }
 }

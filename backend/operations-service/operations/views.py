@@ -1,10 +1,12 @@
 from django.db.models import Q
 from django.utils import timezone
+from math import atan2, cos, radians, sin, sqrt
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework import serializers
 
 from .models import (
     EquipmentRisk,
@@ -30,6 +32,17 @@ STAFF = {"ADMIN", "OPERATEUR", "TECHNICIEN"}
 ADMIN_OR_OP = {"ADMIN", "OPERATEUR"}
 
 
+def distance_km(lat1, lng1, lat2, lng2):
+    if lat1 is None or lng1 is None or lat2 is None or lng2 is None:
+        return None
+    lat1, lng1, lat2, lng2 = map(float, (lat1, lng1, lat2, lng2))
+    radius_km = 6371.0
+    dlat = radians(lat2 - lat1)
+    dlng = radians(lng2 - lng1)
+    a = sin(dlat / 2) ** 2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(dlng / 2) ** 2
+    return radius_km * 2 * atan2(sqrt(a), sqrt(1 - a))
+
+
 class OutageViewSet(viewsets.ModelViewSet):
     serializer_class = OutageSerializer
     pagination_class = None
@@ -40,16 +53,29 @@ class OutageViewSet(viewsets.ModelViewSet):
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        return Outage.objects.all().order_by("-reported_at")
+        role = getattr(self.request.user, "role", None)
+        uid = str(getattr(self.request.user, "id", ""))
+        qs = Outage.objects.all().order_by("-reported_at")
+        if role == "CITOYEN":
+            return qs.filter(reporter_id=uid)
+        if role == "TECHNICIEN":
+            return qs.filter(assigned_technician_id=uid)
+        return qs
 
     def perform_create(self, serializer):
         uid = str(self.request.user.id)
         data = self.request.data
+        lat = data.get("lat", data.get("latitude"))
+        lng = data.get("lng", data.get("longitude"))
+        if lat in (None, "") or lng in (None, ""):
+            raise serializers.ValidationError({
+                "coordinates": "La position GPS est obligatoire pour enregistrer le signalement."
+            })
         serializer.save(
             reporter_id=uid,
             reference="INC-" + timezone.now().strftime("%Y%m%d%H%M%S"),
-            latitude=data.get("lat", data.get("latitude", 36.8065)),
-            longitude=data.get("lng", data.get("longitude", 10.1815)),
+            latitude=lat,
+            longitude=lng,
             outage_type=data.get("type", data.get("outage_type", "PANNE_TRANSFORMATEUR")),
             reported_by=data.get("reportedBy", data.get("reported_by", "Citoyen (Application)")),
         )
@@ -77,12 +103,36 @@ class OutageViewSet(viewsets.ModelViewSet):
             raise PermissionDenied()
         obj = self.get_object()
         tech_name = str(request.data.get("assignedTechnician") or request.data.get("technicianName") or "").strip()
+        tech_id = str(request.data.get("technicianId") or "").strip()
         if not tech_name:
             return Response({"detail": "Nom du technicien requis."}, status=status.HTTP_400_BAD_REQUEST)
+        tech_lat = request.data.get("technicianLat")
+        tech_lng = request.data.get("technicianLng")
+        if tech_lat not in (None, "") and tech_lng not in (None, ""):
+            distance = distance_km(obj.latitude, obj.longitude, tech_lat, tech_lng)
+            if distance is not None and distance > 20:
+                return Response(
+                    {"detail": "Technicien hors zone : affectation limitée à 20 km autour du signalement."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         obj.assigned_technician = tech_name
-        obj.assigned_technician_id = str(request.data.get("technicianId", ""))
+        obj.assigned_technician_id = tech_id
         obj.status = "EN_COURS"
         obj.save()
+        if tech_id:
+            Intervention.objects.get_or_create(
+                outage=obj,
+                technician_id=tech_id,
+                defaults={
+                    "title": f"Intervention sur {obj.reference}",
+                    "equipment_type": obj.outage_type,
+                    "governorate": obj.governorate,
+                    "district": obj.district,
+                    "priority": "HAUTE" if obj.severity == "MAJEURE" else "MOYENNE",
+                    "description": obj.address,
+                    "status": "PLANIFIEE",
+                },
+            )
         return Response(self.get_serializer(obj).data)
 
 
@@ -92,8 +142,12 @@ class InterventionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         q = Intervention.objects.all().order_by("-created_at")
-        if self.request.user.role == "CITOYEN":
+        role = getattr(self.request.user, "role", None)
+        uid = str(getattr(self.request.user, "id", ""))
+        if role == "CITOYEN":
             return q.none()
+        if role == "TECHNICIEN":
+            return q.filter(technician_id=uid)
         return q
 
     def perform_create(self, serializer):

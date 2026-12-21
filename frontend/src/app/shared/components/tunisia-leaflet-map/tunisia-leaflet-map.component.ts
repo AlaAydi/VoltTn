@@ -207,7 +207,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
           <button class="ctrl-btn" (click)="recenterTunisia()" title="Recentrer sur la Tunisie entière">
             <span class="material-symbols-rounded">center_focus_strong</span>
           </button>
-          <button class="ctrl-btn" (click)="locateUser()" title="Zoomer sur Tunis">
+          <button class="ctrl-btn" (click)="locateUser()" title="Détecter ma position réelle">
             <span class="material-symbols-rounded">my_location</span>
           </button>
           <button class="ctrl-btn" (click)="toggleFullscreen()" title="Plein écran">
@@ -1055,9 +1055,21 @@ export class TunisiaLeafletMapComponent implements OnInit, AfterViewInit, OnDest
   }
 
   locateUser(): void {
-    this.viewMode.set('incidents');
-    this.map.flyTo([36.8065, 10.1815], 13, { duration: 1.5 });
-    this.refreshDisplay();
+    if (!navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        this.viewMode.set('incidents');
+        this.map.flyTo(
+          [position.coords.latitude, position.coords.longitude],
+          13,
+          { duration: 1.5 }
+        );
+        this.refreshDisplay();
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
   }
 
   exploreCluster(cluster: RegionalOutageCluster): void {

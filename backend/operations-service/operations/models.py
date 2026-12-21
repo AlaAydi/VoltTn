@@ -17,7 +17,7 @@ class Outage(models.Model):
     assigned_technician_id = models.CharField(max_length=64, blank=True)
     assigned_technician = models.CharField(max_length=120, blank=True)
     estimated_resolution = models.CharField(max_length=80, blank=True, default="En cours d'évaluation")
-    photo_url = models.URLField(max_length=500, blank=True)
+    photo_url = models.TextField(blank=True)
     notes = models.TextField(blank=True)
     reported_at = models.DateTimeField(auto_now_add=True)
     resolved_at = models.DateTimeField(null=True, blank=True)

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
@@ -617,6 +617,17 @@ export interface EquipmentRisk {
                 </div>
                 <h4 class="inc-addr">{{ inc.address }}</h4>
                 <p class="inc-gov">{{ inc.district }}, <strong>{{ inc.governorate }}</strong></p>
+                @if (inc.lat && inc.lng) {
+                  <a
+                    class="btn-secondary"
+                    [href]="'https://www.google.com/maps?q=' + inc.lat + ',' + inc.lng"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <span class="material-symbols-rounded">map</span>
+                    Voir le lieu dans Google Maps
+                  </a>
+                }
                 <div class="inc-affected">Abonnés touchés : <strong>{{ inc.affectedCustomers | number }}</strong></div>
               </div>
 
@@ -1689,14 +1700,43 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
 
   // Incident & Dispatching
   selectedIncident = signal<OutageReport | null>(this.outageService.outages()[0] || null);
+  private readonly selectFirstIncidentWhenLoaded = effect(() => {
+    const incidents = this.outageService.outages();
+    if (!this.selectedIncident() && incidents.length > 0) {
+      this.selectedIncident.set(incidents[0]);
+    }
+  });
 
   get availableTechnicians() {
-    return this.adminService.technicians().map((t, idx) => ({
-      name: t.name,
-      district: t.governorate || 'Tunisie',
-      distanceKm: Number((4.2 + idx * 3.5).toFixed(1)),
-      avatar: t.avatar
-    }));
+    const incident = this.selectedIncident();
+    if (!incident?.lat || !incident?.lng) return [];
+    return this.adminService.technicians()
+      .map(t => {
+        const lat = Number(t.latitude);
+        const lng = Number(t.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        const distanceKm = this.haversineKm(incident.lat, incident.lng, lat, lng);
+        return {
+          id: t.id,
+          name: t.name,
+          district: t.governorate || 'Tunisie',
+          distanceKm: Number(distanceKm.toFixed(1)),
+          lat,
+          lng,
+          avatar: t.avatar
+        };
+      })
+      .filter((t): t is NonNullable<typeof t> => t !== null && t.distanceKm <= 20)
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+  }
+
+  haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const toRad = (value: number) => value * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2
+      + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
   // Maintenance & Equipments synchronisés avec le backend
@@ -1779,7 +1819,18 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   }
 
   assignToTech(incident: OutageReport, techName: string): void {
-    this.outageService.assignTechnician(incident.id, techName);
+    const technician = this.availableTechnicians.find(t => t.name === techName);
+    if (!technician) {
+      this.notifService.showToast('Affectation refusée', 'Ce technicien est hors du rayon de 20 km.', 'WARNING');
+      return;
+    }
+    this.outageService.assignTechnician(
+      incident.id,
+      techName,
+      technician.id,
+      technician.lat,
+      technician.lng
+    );
     this.notifService.showToast('Ordre d\'Intervention Affecté', `${techName} a été mandaté sur le dossier ${incident.reference}.`, 'SUCCESS');
   }
 
@@ -1928,10 +1979,12 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     const zone = this.extractedNlpZone();
     if (!zone) return;
 
-    this.outageService.reportOutage({
+    void this.outageService.reportOutage({
       governorate: zone.governorate.includes('Ariana') ? 'Ariana' : 'Tunis',
       district: zone.district,
       address: `Secteur ${zone.district}`,
+      lat: zone.governorate.includes('Ariana') ? 36.8625 : 36.8065,
+      lng: zone.governorate.includes('Ariana') ? 10.1956 : 10.1815,
       type: 'TRAVAUX_PROGRAMMES',
       notes: `[COUPURE PROGRAMMÉE STEG] ${zone.reason} • Prévu le ${zone.date} de ${zone.timeSlot} (~${zone.affectedHomes} abonnés).`,
       reportedBy: 'Opérateur Dispatching STEG'

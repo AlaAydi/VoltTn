@@ -29,7 +29,14 @@ class OperationsServiceTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {_make_token('1', 'CITOYEN')}")
         report = self.client.post(
             "/api/operations/outages/",
-            {"governorate": "Tunis", "district": "Menzah 6", "address": "14 Rue Liberté", "type": "PANNE_TRANSFORMATEUR"},
+            {
+                "governorate": "Tunis",
+                "district": "Menzah 6",
+                "address": "14 Rue Liberté",
+                "type": "PANNE_TRANSFORMATEUR",
+                "lat": 36.8189,
+                "lng": 10.1798,
+            },
             format="json",
         )
         self.assertEqual(report.status_code, 201)
@@ -75,3 +82,52 @@ class OperationsServiceTests(TestCase):
         nlp = self.client.post("/api/operations/outages/extract-nlp/", {"text": "Avis coupure Sfax"}, format="json")
         self.assertEqual(nlp.status_code, 200)
         self.assertEqual(nlp.data["governorate"], "Sfax")
+
+    def test_report_requires_real_coordinates_and_assignment_is_limited_to_20km(self):
+        citizen = _make_token("1", "CITOYEN")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {citizen}")
+        missing = self.client.post(
+            "/api/operations/outages/",
+            {"governorate": "Tunis", "district": "Menzah 6", "address": "14 Rue Liberté"},
+            format="json",
+        )
+        self.assertEqual(missing.status_code, 400)
+
+        report = self.client.post(
+            "/api/operations/outages/",
+            {
+                "governorate": "Tunis",
+                "district": "Menzah 6",
+                "address": "14 Rue Liberté",
+                "lat": 36.8189,
+                "lng": 10.1798,
+            },
+            format="json",
+        )
+        self.assertEqual(report.status_code, 201)
+
+        operator = _make_token("2", "OPERATEUR")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {operator}")
+        far = self.client.post(
+            f"/api/operations/outages/{report.data['id']}/assign/",
+            {
+                "assignedTechnician": "Technicien Sousse",
+                "technicianId": "8",
+                "technicianLat": 35.8256,
+                "technicianLng": 10.6369,
+            },
+            format="json",
+        )
+        self.assertEqual(far.status_code, 400)
+
+        near = self.client.post(
+            f"/api/operations/outages/{report.data['id']}/assign/",
+            {
+                "assignedTechnician": "Karim Trabelsi",
+                "technicianId": "3",
+                "technicianLat": 36.7531,
+                "technicianLng": 10.2189,
+            },
+            format="json",
+        )
+        self.assertEqual(near.status_code, 200)
