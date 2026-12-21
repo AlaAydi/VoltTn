@@ -101,11 +101,11 @@ import { gsap } from 'gsap';
       </section>
 
       <section class="pillars-section">
-        <div class="section-title-center">
-          <span class="glass-badge badge-sun">{{ i18n.pick('Notre Mission', 'مهمتنا', 'مهمتنا') }}</span>
-          <h2 class="section-heading">{{ i18n.pick('Une Plateforme, Trois Piliers d\'Avenir', 'منصة واحدة، ثلاث ركائز للمستقبل') }}</h2>
-          <p class="section-sub">{{ i18n.pick('Conçue pour les citoyens, les opérateurs et la transition énergétique tunisienne', 'مصممة للمواطنين والمشغلين وللانتقال الطاقي في تونس') }}</p>
-        </div>
+   <div class="section-title-center">
+  <span class="glass-badge badge-sun">{{ i18n.pick('Notre Mission', 'مهمتنا', 'مهمتنا') }}</span>
+  <h2 class="section-heading">{{ i18n.pick("Une Plateforme, Trois Piliers d'Avenir", 'منصة واحدة، ثلاث ركائز للمستقبل', 'منصة وحدة، ثلاث ركايز للمستقبل') }}</h2>
+  <p class="section-sub">{{ i18n.pick('Conçue pour les citoyens, les opérateurs et la transition énergétique tunisienne', 'مصممة للمواطنين والمشغلين وللانتقال الطاقي في تونس', 'معمولة للمواطنين والمشغلين وللتحول الطاقي في تونس') }}</p>
+</div>
 
         <div class="pillars-grid">
        <div class="pillar-card glass-card" appTilt3d [maxTilt]="8">
@@ -149,7 +149,7 @@ import { gsap } from 'gsap';
               {{ i18n.pick('Détection automatisée des anomalies et des fraudes de comptage avec explication SHAP factorielle, pour un réseau plus juste et sécurisé.', 'كشف آلي للتجاوزات والأعطال مع تفسير SHAP لضمان شبكة عادلة وآمنة.') }}
             </p>
             <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Score d\'anomalie 0-100%', 'نسبة الاشتباه 0-100%') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick("Score d'anomalie 0-100%", 'نسبة الاشتباه 0-100%') }}</li>
               <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Facteurs explicatifs transparents', 'عوامل تفسير واضحة') }}</li>
               <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Dispatching direct aux techniciens', 'توجيه مباشر للتقنيين') }}</li>
             </ul>
@@ -164,58 +164,10 @@ import { gsap } from 'gsap';
               {{ i18n.pick('Accompagnement du citoyen dans sa facture d\'électricité, conseils éco-gestes adaptés à la Tunisie et simulateur solaire clé en main avec aides ANME Prosol.', 'مرافقة المواطن في فاتورته، نصائح لتوفير الطاقة ومحاكي طاقة شمسية بدعم بروسول.') }}
             </p>
             <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Compteur 3D en direct', 'عداد ثلاثي الأبعاد مباشر') }}</li>
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Calcul du retour sur investissement', 'حساب مدة استرجاع الكلفة') }}</li>
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Réduction d\'empreinte carbone', 'تقليص الانبعاثات الكربونية') }}</li>
-            </ul>
-          </div>
-
-        </div>
-      </section>
-
-      <section class="demo-actors-section glass-card">
-        <div class="section-title-center">
-          <span class="glass-badge badge-sky">{{ i18n.pick('Démonstration Complète', 'عرض تجريبي متكامل') }}</span>
-          <h2 class="section-heading">{{ i18n.pick('Explorez les 4 Tableaux de Bord Dédiés', 'استكشف الفضاءات الأربعة المخصصة') }}</h2>
-          <p class="section-sub">{{ i18n.pick('Choisissez un profil pour découvrir l\'expérience utilisateur et les fonctionnalités 3D', 'اختر دوراً لتجربة المنصة والميزات ثلاثية الأبعاد') }}</p>
-        </div>
-
-        <div class="actors-cards-grid">
-          
-          <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('CITOYEN')">
-            <div class="actor-avatar-box">
-              <span class="material-symbols-rounded">person</span>
-            </div>
-            <div class="actor-name">{{ 'hero.cta_citizen' | trans }}</div>
-            <p class="actor-role-desc">{{ i18n.pick('Compteur 3D interactif, facture estimée, conseils climatisation et simulateur solaire.', 'عداد تفاعلي، فاتورة تقديرية، نصائح ومحاكي الطاقة الشمسية.') }}</p>
-            <button class="btn-primary btn-sm">{{ i18n.pick('Accéder en tant que Citoyen →', 'الدخول كمواطن ←') }}</button>
-          </div>
-
-          <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('OPERATEUR')">
-            <div class="actor-avatar-box operator">
-              <span class="material-symbols-rounded">monitoring</span>
-            </div>
-            <div class="actor-name">{{ 'hero.cta_operator' | trans }}</div>
-            <p class="actor-role-desc">{{ i18n.pick('Carte 3D de la Tunisie, prévision de charge IA, simulateur canicule et détection de fraude SHAP.', 'خريطة تونس ثلاثية الأبعاد، توقع الأحمال وكشف التجاوزات.') }}</p>
-            <button class="btn-sky btn-sm">{{ i18n.pick('Accéder en tant qu\'Opérateur →', 'الدخول كمشغل ←') }}</button>
-          </div>
-
-          <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('TECHNICIEN')">
-            <div class="actor-avatar-box tech">
-              <span class="material-symbols-rounded">build</span>
-            </div>
-            <div class="actor-name">{{ 'role.technicien' | trans }}</div>
-            <p class="actor-role-desc">{{ i18n.pick('Ordres de mission prioritaires, localisation des pannes et workflow de clôture sur site.', 'مهام التدخل الميداني، تحديد الأعطاب وإغلاق التدخلات.') }}</p>
-            <button class="btn-nature btn-sm">{{ i18n.pick('Accéder en tant que Technicien →', 'الدخول كتقني ←') }}</button>
-          </div>
-
-          <div class="actor-card glass-panel" (click)="authService.loginAsDemoAccount('ADMIN')">
-            <div class="actor-avatar-box admin">
-              <span class="material-symbols-rounded">admin_panel_settings</span>
-            </div>
-            <div class="actor-name">{{ 'role.admin' | trans }}</div>
-            <p class="actor-role-desc">{{ i18n.pick('Gestion des utilisateurs, modèles ML en production, seuils régionaux et générateur démo.', 'إدارة المستخدمين، نماذج الذكاء الاصطناعي والعتبات الجهوية.') }}</p>
-            <button class="btn-secondary btn-sm">{{ i18n.pick('Accéder en tant qu\'Admin →', 'الدخول كمدير ←') }}</button>
+  <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Compteur 3D en direct', 'عداد ثلاثي الأبعاد مباشر', 'عداد ثلاثي الأبعاد مباشر') }}</li>
+  <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Calcul du retour sur investissement', 'حساب مدة استرجاع الكلفة', 'حساب وقتاش تسترجع فلوسك') }}</li>
+  <li><span class="material-symbols-rounded">check</span> {{ i18n.pick("Réduction d'empreinte carbone", 'تقليص الانبعاثات الكربونية', 'نقصان الانبعاثات الكربونية') }}</li>
+</ul>
           </div>
 
         </div>
@@ -226,7 +178,7 @@ import { gsap } from 'gsap';
           <div>
             <span class="glass-badge badge-coral">{{ i18n.pick('Transparence Publique', 'الشفافية العامة') }}</span>
             <h2 class="card-title">{{ i18n.pick('Carte Publique des Coupures & Interventions', 'الخريطة العامة للانقطاعات والتدخلات') }}</h2>
-            <p class="card-sub">{{ i18n.pick('Accédez à l\'état du réseau sans compte nécessaire pour votre quartier', 'تابع حالة الشبكة الكهربائية في حيك دون الحاجة إلى حساب') }}</p>
+            <p class="card-sub">{{ i18n.pick("Accédez à l'état du réseau sans compte nécessaire pour votre quartier", 'تابع حالة الشبكة الكهربائية في حيك دون الحاجة إلى حساب') }}</p>
           </div>
           <a routerLink="/outages" class="btn-primary">
             <span class="material-symbols-rounded">map</span>
