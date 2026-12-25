@@ -114,28 +114,29 @@ import { gsap } from 'gsap';
   </div>
 
   <h3 class="pillar-title">
-    {{ i18n.pick('1. Prévoir', '1. التوقع الاستباقي') }}
+    {{ i18n.pick('1. Prévoir', '1. التوقع الاستباقي', '1. التوقّع') }}
   </h3>
 
   <p class="pillar-desc">
     {{ i18n.pick(
       'Algorithmes de Machine Learning (LightGBM & LSTM) entraînés sur les cycles météo tunisiens pour anticiper les pics de canicule et prévenir les coupures de courant.',
-      'خوارزميات تعلم آلي مدربة على مناخ تونس لاستباق ذروة الحرارة ومنع انقطاع الكهرباء.'
+      'خوارزميات تعلم آلي مدربة على مناخ تونس لاستباق ذروة الحرارة ومنع انقطاع الكهرباء.',
+      'خوارزميات تتعلّم من طقس تونس باش تتوقّع السخانة القوية وتجنّب قصّان الضو.'
     ) }}
   </p>
 
   <ul class="pillar-features">
     <li>
       <span class="material-symbols-rounded">check</span>
-      {{ i18n.pick('Horizon J+1 et J+7', 'توقعات ليوم و 7 أيام') }}
+      {{ i18n.pick('Horizon J+1 et J+7', 'توقعات ليوم و 7 أيام', 'توقّعات لغدوة وللجمعة الجاية') }}
     </li>
     <li>
       <span class="material-symbols-rounded">check</span>
-      {{ i18n.pick('Simulation météo en temps réel', 'محاكاة الطقس في الوقت الحقيقي') }}
+      {{ i18n.pick('Simulation météo en temps réel', 'محاكاة الطقس في الوقت الحقيقي', 'محاكاة الطقس توّا') }}
     </li>
     <li>
       <span class="material-symbols-rounded">check</span>
-      {{ i18n.pick('Marge de réserve garantie', 'هامش احتياطي مضمون') }}
+      {{ i18n.pick('Marge de réserve garantie', 'هامش احتياطي مضمون', 'احتياطي مضمون') }}
     </li>
   </ul>
 </div>
@@ -144,14 +145,14 @@ import { gsap } from 'gsap';
             <div class="pillar-icon-box coral">
               <span class="material-symbols-rounded">security</span>
             </div>
-            <h3 class="pillar-title">{{ i18n.pick('2. Détecter', '2. الكشف الذكي') }}</h3>
+            <h3 class="pillar-title">{{ i18n.pick('2. Détecter', '2. الكشف الذكي', '2. نكشفو') }}</h3>
             <p class="pillar-desc">
-              {{ i18n.pick('Détection automatisée des anomalies et des fraudes de comptage avec explication SHAP factorielle, pour un réseau plus juste et sécurisé.', 'كشف آلي للتجاوزات والأعطال مع تفسير SHAP لضمان شبكة عادلة وآمنة.') }}
+              {{ i18n.pick('Détection automatisée des anomalies et des fraudes de comptage avec explication SHAP factorielle, pour un réseau plus juste et sécurisé.', 'كشف آلي للتجاوزات والأعطال مع تفسير SHAP لضمان شبكة عادلة وآمنة.', 'نكشفو آلياً على الأعطاب والتلاعب بالعدادات ونفسّروهم بـ SHAP، باش الشبكة تكون عادلة وآمنة.') }}
             </p>
             <ul class="pillar-features">
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick("Score d'anomalie 0-100%", 'نسبة الاشتباه 0-100%') }}</li>
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Facteurs explicatifs transparents', 'عوامل تفسير واضحة') }}</li>
-              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Dispatching direct aux techniciens', 'توجيه مباشر للتقنيين') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick("Score d'anomalie 0-100%", 'نسبة الاشتباه 0-100%', 'نسبة الاشتباه 0-100%') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Facteurs explicatifs transparents', 'عوامل تفسير واضحة', 'أسباب واضحة') }}</li>
+              <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Dispatching direct aux techniciens', 'توجيه مباشر للتقنيين', 'توجيه مباشر للتقنيين') }}</li>
             </ul>
           </div>
 
@@ -159,12 +160,12 @@ import { gsap } from 'gsap';
             <div class="pillar-icon-box nature">
               <span class="material-symbols-rounded">solar_power</span>
             </div>
-            <h3 class="pillar-title">{{ i18n.pick('3. Économiser', '3. التوفير والطاقة الشمسية') }}</h3>
+            <h3 class="pillar-title">{{ i18n.pick('3. Économiser', '3. التوفير والطاقة الشمسية', '3. نوفروا') }}</h3>
             <p class="pillar-desc">
-              {{ i18n.pick('Accompagnement du citoyen dans sa facture d\'électricité, conseils éco-gestes adaptés à la Tunisie et simulateur solaire clé en main avec aides ANME Prosol.', 'مرافقة المواطن في فاتورته، نصائح لتوفير الطاقة ومحاكي طاقة شمسية بدعم بروسول.') }}
+              {{ economyPillarDescription() }}
             </p>
             <ul class="pillar-features">
-  <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Compteur 3D en direct', 'عداد ثلاثي الأبعاد مباشر', 'عداد ثلاثي الأبعاد مباشر') }}</li>
+  <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Compteur 3D en direct', 'عداد ثلاثي الأبعاد مباشر', 'عداد ذكي 3D مباشر') }}</li>
   <li><span class="material-symbols-rounded">check</span> {{ i18n.pick('Calcul du retour sur investissement', 'حساب مدة استرجاع الكلفة', 'حساب وقتاش تسترجع فلوسك') }}</li>
   <li><span class="material-symbols-rounded">check</span> {{ i18n.pick("Réduction d'empreinte carbone", 'تقليص الانبعاثات الكربونية', 'نقصان الانبعاثات الكربونية') }}</li>
 </ul>
@@ -176,13 +177,13 @@ import { gsap } from 'gsap';
       <section class="live-outages-preview glass-card">
         <div class="preview-header">
           <div>
-            <span class="glass-badge badge-coral">{{ i18n.pick('Transparence Publique', 'الشفافية العامة') }}</span>
-            <h2 class="card-title">{{ i18n.pick('Carte Publique des Coupures & Interventions', 'الخريطة العامة للانقطاعات والتدخلات') }}</h2>
-            <p class="card-sub">{{ i18n.pick("Accédez à l'état du réseau sans compte nécessaire pour votre quartier", 'تابع حالة الشبكة الكهربائية في حيك دون الحاجة إلى حساب') }}</p>
+            <span class="glass-badge badge-coral">{{ i18n.pick('Transparence Publique', 'الشفافية العامة', 'كل شي واضح للناس') }}</span>
+            <h2 class="card-title">{{ i18n.pick('Carte Publique des Coupures & Interventions', 'الخريطة العامة للانقطاعات والتدخلات', 'خريطة قصّان الضو والتدخلات') }}</h2>
+            <p class="card-sub">{{ i18n.pick("Accédez à l'état du réseau sans compte nécessaire pour votre quartier", 'تابع حالة الشبكة الكهربائية في حيك دون الحاجة إلى حساب', 'تفرّج على حالة الضو في حومتك من غير ما تعمل حساب') }}</p>
           </div>
           <a routerLink="/outages" class="btn-primary">
             <span class="material-symbols-rounded">map</span>
-            <span>{{ i18n.pick('Voir la Carte Complète', 'عرض الخريطة الكاملة') }}</span>
+            <span>{{ i18n.pick('Voir la Carte Complète', 'عرض الخريطة الكاملة', 'شوف الخريطة الكل') }}</span>
           </a>
         </div>
 
@@ -195,8 +196,8 @@ import { gsap } from 'gsap';
                 <span class="o-addr">{{ outage.address }}</span>
               </div>
               <div class="o-timing">
-                <span class="o-est">{{ i18n.pick('Rétablissement :', 'عودة التيار :') }} {{ outage.estimatedResolution }}</span>
-                <span class="glass-badge badge-coral">{{ outage.affectedCustomers }} {{ i18n.pick('abonnés', 'مشترك') }}</span>
+                <span class="o-est">{{ i18n.pick('Rétablissement :', 'عودة التيار :', 'ترجّع الضو:') }} {{ outage.estimatedResolution }}</span>
+                <span class="glass-badge badge-coral">{{ outage.affectedCustomers }} {{ i18n.pick('abonnés', 'مشترك', 'مشترك') }}</span>
               </div>
             </div>
           }
@@ -579,6 +580,14 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   eleService = inject(ElectricityService);
   outageService = inject(OutageService);
   i18n = inject(I18nService);
+
+  economyPillarDescription(): string {
+    return this.i18n.pick(
+      'Accompagnement du citoyen dans sa facture d\'électricité, conseils éco-gestes adaptés à la Tunisie et simulateur solaire clé en main avec aides ANME Prosol.',
+      'مرافقة المواطن في فاتورته، نصائح لتوفير الطاقة ومحاكي طاقة شمسية بدعم بروسول.',
+      'نعاونوا المواطن يفهم فاتورتو، نعطيوه نصايح باش يوفّر ونحسبولو مشروع شمسي بدعم بروسول.'
+    );
+  }
 
   @ViewChild(Hero3dComponent) hero3d?: Hero3dComponent;
   private onScrollBound = this.handleScroll.bind(this);
