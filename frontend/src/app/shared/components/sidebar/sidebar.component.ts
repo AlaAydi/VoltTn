@@ -19,7 +19,26 @@ interface NavItem {
   standalone: true,
   imports: [CommonModule, RouterModule, TranslatePipe],
   template: `
-    <aside class="sidebar-wrapper glass-panel" [class.collapsed]="isCollapsed()">
+    @if (mobileMenuOpen()) {
+      <button
+        class="sidebar-backdrop"
+        type="button"
+        [attr.aria-label]="i18n.pick('Fermer le menu', 'إغلاق القائمة', 'سكّر القائمة')"
+        (click)="closeMobileMenu()"
+      ></button>
+    }
+
+    <button
+      class="mobile-sidebar-toggle"
+      type="button"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="material-symbols-rounded">{{ mobileMenuOpen() ? 'close' : 'menu' }}</span>
+      <span>{{ i18n.pick('Menu espace', 'قائمة المساحة', 'قائمة الفضاء') }}</span>
+    </button>
+
+    <aside class="sidebar-wrapper glass-panel" [class.collapsed]="isCollapsed()" [class.mobile-open]="mobileMenuOpen()">
       
       <!-- En-tête Sidebar & Toggle -->
       <div class="sidebar-header">
@@ -29,7 +48,7 @@ interface NavItem {
         </div>
         <button class="toggle-btn" (click)="toggleCollapse()" [title]="isCollapsed() ? i18n.pick('Agrandir', 'توسيع') : i18n.pick('Réduire', 'تصغير')">
           <span class="material-symbols-rounded">
-            {{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}
+            {{ isCollapsed() ? (i18n.isRtl() ? 'chevron_left' : 'chevron_right') : (i18n.isRtl() ? 'chevron_right' : 'chevron_left') }}
           </span>
         </button>
       </div>
@@ -42,13 +61,14 @@ interface NavItem {
             routerLinkActive="active" 
             class="sidebar-link"
             [title]="item.labelKey | trans"
+            (click)="closeMobileMenu()"
           >
             <div class="link-icon-box">
               <span class="material-symbols-rounded">{{ item.icon }}</span>
             </div>
             <span class="link-label" [class.hidden]="isCollapsed()">{{ item.labelKey | trans }}</span>
             @if (item.badge && !isCollapsed()) {
-              <span class="link-badge" [ngClass]="'badge-' + item.badgeColor">{{ item.badge }}</span>
+              <span class="link-badge" [ngClass]="'badge-' + item.badgeColor">{{ item.badge | trans }}</span>
             }
           </a>
         }
@@ -76,6 +96,11 @@ interface NavItem {
     </aside>
   `,
   styles: [`
+    .mobile-sidebar-toggle,
+    .sidebar-backdrop {
+      display: none;
+    }
+
     .sidebar-wrapper {
       width: 260px;
       margin: 0 0 16px 16px;
@@ -286,56 +311,98 @@ interface NavItem {
 
     /* --- Mobile (≤ 640px): Bottom navigation bar --- */
     @media (max-width: 640px) {
+      .mobile-sidebar-toggle {
+        position: fixed;
+        z-index: 1101;
+        inset-inline-start: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: var(--sun-gradient);
+        color: #FFFFFF;
+        box-shadow: var(--shadow-md);
+        font: 700 13px var(--font-title);
+        cursor: pointer;
+        display: inline-flex;
+      }
+
+      .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1099;
+        border: 0;
+        background: rgba(15, 35, 57, 0.42);
+        display: block;
+      }
+
       .sidebar-wrapper {
         position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100% !important;
-        height: auto;
-        min-height: auto;
+        top: 76px;
+        bottom: 12px;
+        inset-inline-start: 12px;
+        width: min(300px, calc(100vw - 24px)) !important;
+        min-height: 0;
         margin: 0;
-        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-        flex-direction: row;
-        z-index: 1000;
-        padding: 6px 8px env(safe-area-inset-bottom, 6px);
-        box-shadow: 0 -4px 20px rgba(29, 53, 87, 0.12);
+        padding: 14px 12px;
+        z-index: 1100;
+        overflow-y: auto;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-120%);
+        transition: transform var(--transition-normal);
       }
-      .sidebar-header, .sidebar-footer { display: none; }
+
+      :host-context([dir="rtl"]) .sidebar-wrapper {
+        transform: translateX(120%);
+      }
+
+      .sidebar-wrapper.mobile-open {
+        transform: translateX(0);
+      }
+
+      .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .role-indicator { display: flex; }
+
+      .sidebar-footer { display: block; }
+
       .sidebar-nav {
+        flex-direction: column;
+        overflow: visible;
+        gap: 6px;
+      }
+
+      .sidebar-link {
         flex-direction: row;
         justify-content: flex-start;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        gap: 4px;
-        width: 100%;
-      }
-      .sidebar-nav::-webkit-scrollbar { display: none; }
-      .sidebar-link {
-        flex-direction: column;
-        gap: 3px;
-        padding: 8px 6px;
-        font-size: 10px;
-        border-radius: var(--radius-md);
-        flex: 0 0 auto;
-        min-width: 64px;
-        justify-content: center;
         align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 14px;
         transform: none !important;
       }
+
       .link-label {
         display: block !important;
-        font-size: 10px;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 60px;
-        text-align: center;
+        max-width: none;
+        font-size: 13px;
+        text-align: start;
       }
-      .link-badge { display: none; }
-      .link-icon-box .material-symbols-rounded { font-size: 22px; }
+
+      .link-badge { display: inline-flex; }
+      .sidebar-wrapper.collapsed .sidebar-link { justify-content: flex-start; }
+      .sidebar-wrapper.collapsed .link-label { display: block !important; }
+      .sidebar-wrapper.collapsed .role-indicator,
+      .sidebar-wrapper.collapsed .sidebar-footer { display: flex; }
     }
   `]
 })
@@ -345,9 +412,21 @@ export class SidebarComponent {
   eleService = inject(ElectricityService);
 
   isCollapsed = signal(false);
+  mobileMenuOpen = signal(false);
 
   toggleCollapse(): void {
     this.isCollapsed.update(v => !v);
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update(open => {
+      if (!open) this.isCollapsed.set(false);
+      return !open;
+    });
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 
   getRoleTitle(): string {
@@ -357,7 +436,7 @@ export class SidebarComponent {
       case 'OPERATEUR': return this.i18n.translate('role.operateur');
       case 'TECHNICIEN': return this.i18n.translate('role.technicien');
       case 'ADMIN': return this.i18n.translate('role.admin');
-      default: return 'Public';
+      default: return this.i18n.pick('Espace public', 'الفضاء العام', 'الفضاء العام');
     }
   }
 
@@ -366,12 +445,12 @@ export class SidebarComponent {
     switch (role) {
       case 'CITOYEN':
         return [
-          { path: '/citoyen/dashboard', labelKey: 'nav.dashboard', icon: 'speed', badge: 'En direct', badgeColor: 'sun' },
+          { path: '/citoyen/dashboard', labelKey: 'nav.dashboard', icon: 'speed', badge: 'nav.badge_live', badgeColor: 'sun' },
           { path: '/citoyen/consumption', labelKey: 'nav.consumption', icon: 'monitoring' },
           { path: '/citoyen/billing', labelKey: 'nav.billing', icon: 'receipt_long', badge: 'OCR + IA', badgeColor: 'sky' },
-          { path: '/citoyen/coach', labelKey: 'nav.coach', icon: 'workspace_premium', badge: 'Éco-Score', badgeColor: 'nature' },
+          { path: '/citoyen/coach', labelKey: 'nav.coach', icon: 'workspace_premium', badge: 'nav.badge_eco_score', badgeColor: 'nature' },
           { path: '/citoyen/report-outage', labelKey: 'nav.report_outage', icon: 'report_problem', badgeColor: 'coral' },
-          { path: '/solar', labelKey: 'nav.solar', icon: 'wb_sunny', badge: 'Éco', badgeColor: 'nature' },
+          { path: '/solar', labelKey: 'nav.solar', icon: 'wb_sunny', badge: 'nav.badge_eco', badgeColor: 'nature' },
           { path: '/citoyen/tips', labelKey: 'nav.tips', icon: 'tips_and_updates' }
         ];
 
@@ -379,9 +458,9 @@ export class SidebarComponent {
         return [
           { path: '/operateur/dashboard', labelKey: 'nav.dashboard', icon: 'monitoring', badge: '3D', badgeColor: 'sky' },
           { path: '/operateur/load-forecast', labelKey: 'nav.forecast', icon: 'query_stats', badge: 'J+1 / J+7', badgeColor: 'sun' },
-          { path: '/operateur/outages', labelKey: 'nav.grid_management', icon: 'map', badge: 'Affectations', badgeColor: 'coral' },
-          { path: '/operateur/maintenance', labelKey: 'nav.maintenance', icon: 'build_circle', badge: 'Risques HT', badgeColor: 'sun' },
-          { path: '/operateur/scheduler', labelKey: 'nav.scheduler', icon: 'schedule', badge: 'Auto', badgeColor: 'nature' },
+          { path: '/operateur/outages', labelKey: 'nav.grid_management', icon: 'map', badge: 'nav.badge_assignments', badgeColor: 'coral' },
+          { path: '/operateur/maintenance', labelKey: 'nav.maintenance', icon: 'build_circle', badge: 'nav.badge_high_voltage_risks', badgeColor: 'sun' },
+          { path: '/operateur/scheduler', labelKey: 'nav.scheduler', icon: 'schedule', badge: 'nav.badge_automatic', badgeColor: 'nature' },
           { path: '/operateur/fraud', labelKey: 'nav.fraud', icon: 'policy', badge: '50 SHAP', badgeColor: 'coral' },
           { path: '/operateur/stats', labelKey: 'nav.stats', icon: 'download' }
         ];
