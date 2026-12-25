@@ -8,6 +8,7 @@ import { ElectricityService } from '../../../core/services/electricity.service';
 import { OutageService } from '../../../core/services/outage.service';
 import { FraudService } from '../../../core/services/fraud.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { SystemSchedulerService } from '../../../core/services/system-scheduler.service';
 import { AdminService } from '../../../core/services/admin.service';
 import { TunisiaMap3dComponent } from '../../../shared/components/tunisia-map-3d/tunisia-map-3d.component';
@@ -49,24 +50,24 @@ export interface EquipmentRisk {
           <div class="badge-row">
             <span class="glass-badge badge-sky">
               <span class="material-symbols-rounded">dns</span>
-              Dispatching National STEG
+              {{ i18n.pick('Dispatching National STEG', 'مركز التوزيع الوطني للشركة التونسية للكهرباء والغاز', 'مركز التوزيع الوطني للستاغ') }}
             </span>
-            <span class="glass-badge badge-nature">Fréquence Réseau : 50.02 Hz</span>
-            <span class="glass-badge badge-sun">Modèle IA LightGBM v2.4 Actif</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Fréquence Réseau : 50.02 Hz', 'تردد الشبكة: 50.02 Hz', 'تردد الشبكة: 50.02 Hz') }}</span>
+            <span class="glass-badge badge-sun">{{ i18n.pick('Modèle IA LightGBM v2.4 Actif', 'نموذج الذكاء الاصطناعي LightGBM v2.4 نشط', 'موديل الذكاء الاصطناعي LightGBM v2.4 يخدم') }}</span>
           </div>
-          <h1 class="header-title">Supervision Intelligente du Réseau Électrique Tunisien</h1>
+          <h1 class="header-title">{{ i18n.pick('Supervision Intelligente du Réseau Électrique Tunisien', 'الإشراف الذكي على شبكة الكهرباء التونسية', 'مراقبة شبكة الكهرباء التونسية بالذكاء الاصطناعي') }}</h1>
           <p class="header-desc">
-            Surveillance en temps réel des 24 gouvernorats, prévision de charge IA multi-horizons, pilotage des coupures et maintenance prédictive.
+            {{ i18n.pick('Surveillance en temps réel des 24 gouvernorats, prévision de charge IA multi-horizons, pilotage des coupures et maintenance prédictive.', 'مراقبة آنية للولايات الـ24، وتوقع الأحمال بالذكاء الاصطناعي، وإدارة الانقطاعات والصيانة التنبؤية.', 'مراقبة مباشرة للـ24 ولاية، وتوقع الأحمال بالذكاء الاصطناعي، والتصرف في الانقطاعات والصيانة الاستباقية.') }}
           </p>
         </div>
         <div class="header-actions">
           <button class="btn-primary" (click)="refreshMetrics()">
             <span class="material-symbols-rounded">refresh</span>
-            <span>Actualiser SCADA</span>
+            <span>{{ i18n.pick('Actualiser SCADA', 'تحديث SCADA', 'حدّث SCADA') }}</span>
           </button>
           <button class="btn-secondary" (click)="exportDailyReport()">
             <span class="material-symbols-rounded">file_download</span>
-            <span>Export Rapport Excel</span>
+            <span>{{ i18n.pick('Export Rapport Excel', 'تصدير التقرير إلى Excel', 'صدّر التقرير لـ Excel') }}</span>
           </button>
         </div>
       </div>
@@ -79,7 +80,7 @@ export interface EquipmentRisk {
           (click)="setTab('overview')"
         >
           <span class="material-symbols-rounded">monitoring</span>
-          <span>Surveillance Temps Réel & 3D</span>
+          <span>{{ i18n.pick('Surveillance Temps Réel & 3D', 'المراقبة الآنية والثلاثية الأبعاد', 'مراقبة مباشرة وثلاثية الأبعاد') }}</span>
         </button>
         <button 
           class="tab-btn" 
@@ -87,7 +88,7 @@ export interface EquipmentRisk {
           (click)="setTab('forecast')"
         >
           <span class="material-symbols-rounded">trending_up</span>
-          <span>Prévision de Charge & Scénarios</span>
+          <span>{{ i18n.pick('Prévision de Charge & Scénarios', 'توقع الأحمال والسيناريوهات', 'توقع الأحمال والسيناريوهات') }}</span>
         </button>
         <button 
           class="tab-btn" 
@@ -95,7 +96,7 @@ export interface EquipmentRisk {
           (click)="setTab('dispatching')"
         >
           <span class="material-symbols-rounded">map</span>
-          <span>Carte Google Maps & Affectations ({{ outageService.stats().active }})</span>
+          <span>{{ i18n.pick('Carte Google Maps & Affectations', 'خريطة Google Maps والتكليفات', 'خريطة Google Maps والتكليفات') }} ({{ outageService.stats().active }})</span>
         </button>
         <button 
           class="tab-btn" 
@@ -103,7 +104,7 @@ export interface EquipmentRisk {
           (click)="setTab('maintenance')"
         >
           <span class="material-symbols-rounded">build_circle</span>
-          <span>Maintenance & Risques Équipements</span>
+          <span>{{ i18n.pick('Maintenance & Risques Équipements', 'صيانة المعدات ومخاطرها', 'صيانة المعدات ومخاطرها') }}</span>
         </button>
         <button 
           class="tab-btn" 
@@ -111,7 +112,7 @@ export interface EquipmentRisk {
           (click)="setTab('scheduler')"
         >
           <span class="material-symbols-rounded">schedule</span>
-          <span>Planificateur Système Automate</span>
+          <span>{{ i18n.pick('Planificateur Système Automate', 'مجدول مهام النظام الآلي', 'مجدول مهام النظام الآلي') }}</span>
         </button>
         <button 
           class="tab-btn" 
@@ -119,7 +120,7 @@ export interface EquipmentRisk {
           (click)="setTab('sankey')"
         >
           <span class="material-symbols-rounded">account_tree</span>
-          <span>Flux Réseau Sankey (ECharts)</span>
+          <span>{{ i18n.pick('Flux Réseau Sankey (ECharts)', 'تدفقات الشبكة Sankey (ECharts)', 'تدفقات الشبكة Sankey (ECharts)') }}</span>
         </button>
       </div>
 
@@ -130,7 +131,7 @@ export interface EquipmentRisk {
             <span class="material-symbols-rounded">bolt</span>
           </div>
           <div class="metric-info">
-            <span class="m-label">Charge Nationale Totale</span>
+            <span class="m-label">{{ i18n.pick('Charge Nationale Totale', 'إجمالي الحمل الوطني', 'مجموع الحمل الوطني') }}</span>
             <div class="m-val-row">
               <span class="m-val">{{ eleService.totalCurrentLoadMw() | number }}</span>
               <span class="m-unit">MW</span>
@@ -141,7 +142,7 @@ export interface EquipmentRisk {
                 [style.width.%]="(eleService.totalCurrentLoadMw() / eleService.totalCapacityMw()) * 100"
               ></div>
             </div>
-            <span class="m-sub">Capacité : {{ eleService.totalCapacityMw() | number }} MW (Marge {{ eleService.reserveMarginPct() }}%)</span>
+            <span class="m-sub">{{ i18n.pick('Capacité :', 'السعة:', 'السعة:') }} {{ eleService.totalCapacityMw() | number }} MW ({{ i18n.pick('Marge', 'هامش', 'هامش') }} {{ eleService.reserveMarginPct() }}%)</span>
           </div>
         </div>
 
@@ -150,7 +151,7 @@ export interface EquipmentRisk {
             <span class="material-symbols-rounded">solar_power</span>
           </div>
           <div class="metric-info">
-            <span class="m-label">Injection Solaire & Éolienne</span>
+            <span class="m-label">{{ i18n.pick('Injection Solaire & Éolienne', 'إنتاج الطاقة الشمسية والرياح', 'إنتاج الطاقة الشمسية والرياح') }}</span>
             <div class="m-val-row">
               <span class="m-val">{{ eleService.nationalSolarMw() | number }}</span>
               <span class="m-unit">MW</span>
@@ -159,7 +160,7 @@ export interface EquipmentRisk {
               <div class="progress-bar-fill nature" [style.width.%]="eleService.solarSharePct()"></div>
             </div>
             <span class="m-sub text-nature font-bold">
-              Part du mix : {{ eleService.solarSharePct() }}% (+2.4% vs 2024)
+              {{ i18n.pick('Part du mix :', 'حصة مزيج الطاقة:', 'نسبة مزيج الطاقة:') }} {{ eleService.solarSharePct() }}% (+2.4% {{ i18n.pick('vs', 'مقارنة بـ', 'مقارنة بـ') }} 2024)
             </span>
           </div>
         </div>
@@ -169,16 +170,16 @@ export interface EquipmentRisk {
             <span class="material-symbols-rounded">power_off</span>
           </div>
           <div class="metric-info">
-            <span class="m-label">Incidents & Coupures Actives</span>
+            <span class="m-label">{{ i18n.pick('Incidents & Coupures Actives', 'الأعطال والانقطاعات النشطة', 'الأعطال والانقطاعات النشطة') }}</span>
             <div class="m-val-row">
               <span class="m-val text-coral">{{ outageService.stats().active }}</span>
-              <span class="m-unit">en cours</span>
+              <span class="m-unit">{{ i18n.pick('en cours', 'جارية', 'جارية') }}</span>
             </div>
             <div class="progress-bar-bg">
               <div class="progress-bar-fill coral" [style.width.%]="(outageService.stats().active / 20) * 100"></div>
             </div>
             <span class="m-sub">
-              {{ outageService.stats().inProgress }} équipes sur site • {{ outageService.stats().totalAffected | number }} abonnés
+              {{ outageService.stats().inProgress }} {{ i18n.pick('équipes sur site •', 'فرق ميدانية •', 'فرق ميدانية •') }} {{ outageService.stats().totalAffected | number }} {{ i18n.pick('abonnés', 'مشترك', 'مشترك') }}
             </span>
           </div>
         </div>
@@ -188,10 +189,10 @@ export interface EquipmentRisk {
             <span class="material-symbols-rounded">crisis_alert</span>
           </div>
           <div class="metric-info">
-            <span class="m-label">Suspicion de Fraude SHAP</span>
+            <span class="m-label">{{ i18n.pick('Suspicion de Fraude SHAP', 'اشتباه احتيال SHAP', 'شبهة تحيل SHAP') }}</span>
             <div class="m-val-row">
               <span class="m-val">{{ fraudService.stats().newAlerts }}</span>
-              <span class="m-unit">urgentes</span>
+              <span class="m-unit">{{ i18n.pick('urgentes', 'عاجلة', 'عاجلة') }}</span>
             </div>
             <div class="progress-bar-bg">
               <div class="progress-bar-fill sky" [style.width.%]="(fraudService.stats().critical / fraudService.stats().total) * 100"></div>
@@ -208,9 +209,9 @@ export interface EquipmentRisk {
         <div class="map-section glass-card">
           <div class="section-title-row">
             <div>
-              <h2 class="card-title">Jumeau Numérique 3D du Réseau Électrique Tunisien (Three.js)</h2>
+              <h2 class="card-title">{{ i18n.pick('Jumeau Numérique 3D du Réseau Électrique Tunisien (Three.js)', 'التوأم الرقمي ثلاثي الأبعاد لشبكة الكهرباء التونسية (Three.js)', 'التوأم الرقمي ثلاثي الأبعاد لشبكة الكهرباء التونسية (Three.js)') }}</h2>
               <p class="card-sub">
-                Extrusion en colonnes 3D selon la charge électrique en temps réel des 24 gouvernorats avec simulation du cycle solaire et vagues de chaleur.
+                {{ i18n.pick('Extrusion en colonnes 3D selon la charge électrique en temps réel des 24 gouvernorats avec simulation du cycle solaire et vagues de chaleur.', 'عرض ثلاثي الأبعاد للأحمال الآنية في الولايات الـ24 مع محاكاة دورة الشمس وموجات الحر.', 'عرض ثلاثي الأبعاد لأحمال الـ24 ولاية مباشرة مع محاكاة حركة الشمس وموجات السخانة.') }}
               </p>
             </div>
             <div class="selected-gov-banner" *ngIf="selectedGovernorate()">
@@ -226,7 +227,7 @@ export interface EquipmentRisk {
             <div class="twin-col slider-col">
               <div class="twin-lbl-row">
                 <span class="material-symbols-rounded twin-icon sun">schedule</span>
-                <span class="twin-lbl">Curseur Temporel 24h (Rejouer Charge Prévue) : <strong>{{ twinHour() }}h00</strong></span>
+                <span class="twin-lbl">{{ i18n.pick('Curseur Temporel 24h (Rejouer Charge Prévue) :', 'مؤشر زمني لـ24 ساعة (إعادة عرض الحمل المتوقع):', 'مؤشر وقت لـ24 ساعة (عاود اعرض الحمل المتوقع):') }} <strong>{{ twinHour() }}h00</strong></span>
                 <span class="sun-cycle-badge">
                   <span class="material-symbols-rounded">{{ getSunCycleIcon() }}</span>
                   <span>{{ getSunCycleLabel() }}</span>
@@ -249,8 +250,8 @@ export interface EquipmentRisk {
                 (click)="toggleHeatwave()"
               >
                 <span class="material-symbols-rounded">local_fire_department</span>
-                <span>Bouton « Canicule +6 °C »</span>
-                <span class="heat-pill">{{ isHeatwaveActive() ? 'ACTIF (+18%)' : 'OFF' }}</span>
+                <span>{{ i18n.pick('Bouton « Canicule +6 °C »', 'زر «موجة حر +6 °C»', 'زر «موجة سخانة +6 °C»') }}</span>
+                <span class="heat-pill">{{ isHeatwaveActive() ? i18n.pick('ACTIF (+18%)', 'نشطة (+18%)', 'ناشطة (+18%)') : i18n.pick('OFF', 'متوقفة', 'طافية') }}</span>
               </button>
             </div>
           </div>
@@ -264,24 +265,24 @@ export interface EquipmentRisk {
           <!-- Mix Énergétique National (Gaz, Solaire, Éolien, CO2) -->
           <div class="energy-mix-strip glass-panel">
             <div class="mix-box">
-              <span class="mix-title">Gaz Naturel (Centrales TG)</span>
+              <span class="mix-title">{{ i18n.pick('Gaz Naturel (Centrales TG)', 'الغاز الطبيعي (محطات التوربينات الغازية)', 'الغاز الطبيعي (محطات التوربينات الغازية)') }}</span>
               <div class="mix-bar-bg"><div class="mix-bar-fill gas" style="width: 81.4%;"></div></div>
               <span class="mix-val">81.4% (3 240 MW)</span>
             </div>
             <div class="mix-box">
-              <span class="mix-title">Solaire Photovoltaïque</span>
+              <span class="mix-title">{{ i18n.pick('Solaire Photovoltaïque', 'الطاقة الشمسية الكهروضوئية', 'الطاقة الشمسية الكهروضوئية') }}</span>
               <div class="mix-bar-bg"><div class="mix-bar-fill solar" style="width: 12.4%;"></div></div>
               <span class="mix-val text-nature">12.4% (495 MW)</span>
             </div>
             <div class="mix-box">
-              <span class="mix-title">Éolien (Bizerte & Cap Bon)</span>
+              <span class="mix-title">{{ i18n.pick('Éolien (Bizerte & Cap Bon)', 'طاقة الرياح (بنزرت والوطن القبلي)', 'طاقة الرياح (بنزرت والوطن القبلي)') }}</span>
               <div class="mix-bar-bg"><div class="mix-bar-fill wind" style="width: 6.2%;"></div></div>
               <span class="mix-val text-sky">6.2% (248 MW)</span>
             </div>
             <div class="mix-box co2-box">
-              <span class="mix-title">CO₂ Évité (Aujourd'hui)</span>
-              <strong class="co2-val text-nature">🌿 148 Tonnes</strong>
-              <span class="co2-sub">Grâce au mix EnR tunisien</span>
+              <span class="mix-title">{{ i18n.pick("CO₂ Évité (Aujourd'hui)", 'انبعاثات CO₂ المتجنبة (اليوم)', 'انبعاثات CO₂ المتجنبة (اليوم)') }}</span>
+              <strong class="co2-val text-nature">🌿 148 {{ i18n.pick('Tonnes', 'طنّاً', 'طنّ') }}</strong>
+              <span class="co2-sub">{{ i18n.pick('Grâce au mix EnR tunisien', 'بفضل مزيج الطاقة المتجددة التونسي', 'بفضل مزيج الطاقة المتجددة التونسي') }}</span>
             </div>
           </div>
         </div>
@@ -290,14 +291,14 @@ export interface EquipmentRisk {
         <div class="table-card glass-card">
           <div class="table-header">
             <div>
-              <h2 class="card-title">Statut Réseau des 24 Gouvernorats</h2>
-              <p class="card-sub">Capacités et charges mesurées par le SCADA national</p>
+              <h2 class="card-title">{{ i18n.pick('Statut Réseau des 24 Gouvernorats', 'حالة الشبكة في الولايات الـ24', 'حالة الشبكة في الـ24 ولاية') }}</h2>
+              <p class="card-sub">{{ i18n.pick('Capacités et charges mesurées par le SCADA national', 'السعات والأحمال المقاسة بواسطة SCADA الوطني', 'السعات والأحمال المقاسة بـ SCADA الوطني') }}</p>
             </div>
             <div class="filter-pills">
-              <button class="filter-pill" [class.active]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL')">Tous (24)</button>
-              <button class="filter-pill coral" [class.active]="statusFilter() === 'SURCHARGE'" (click)="statusFilter.set('SURCHARGE')">Surcharge</button>
-              <button class="filter-pill sun" [class.active]="statusFilter() === 'ELEVEE'" (click)="statusFilter.set('ELEVEE')">Élevée</button>
-              <button class="filter-pill nature" [class.active]="statusFilter() === 'NORMAL'" (click)="statusFilter.set('NORMAL')">Nominal</button>
+              <button class="filter-pill" [class.active]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL')">{{ i18n.pick('Tous', 'الكل', 'الكل') }} (24)</button>
+              <button class="filter-pill coral" [class.active]="statusFilter() === 'SURCHARGE'" (click)="statusFilter.set('SURCHARGE')">{{ i18n.pick('Surcharge', 'حمولة زائدة', 'حمل زايد') }}</button>
+              <button class="filter-pill sun" [class.active]="statusFilter() === 'ELEVEE'" (click)="statusFilter.set('ELEVEE')">{{ i18n.pick('Élevée', 'مرتفعة', 'مرتفعة') }}</button>
+              <button class="filter-pill nature" [class.active]="statusFilter() === 'NORMAL'" (click)="statusFilter.set('NORMAL')">{{ i18n.pick('Nominal', 'عادية', 'عادية') }}</button>
             </div>
           </div>
 
@@ -305,14 +306,14 @@ export interface EquipmentRisk {
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th>Gouvernorat</th>
-                  <th>Nom Arabe</th>
-                  <th>Capacité Max</th>
-                  <th>Charge Actuelle</th>
-                  <th>Taux d'Usage</th>
-                  <th>Température</th>
-                  <th>Statut Réseau</th>
-                  <th>Action</th>
+                  <th>{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                  <th>{{ i18n.pick('Nom Arabe', 'الاسم بالعربية', 'الاسم بالعربي') }}</th>
+                  <th>{{ i18n.pick('Capacité Max', 'السعة القصوى', 'السعة القصوى') }}</th>
+                  <th>{{ i18n.pick('Charge Actuelle', 'الحمل الحالي', 'الحمل الحالي') }}</th>
+                  <th>{{ i18n.pick("Taux d'Usage", 'نسبة الاستهلاك', 'نسبة الاستهلاك') }}</th>
+                  <th>{{ i18n.pick('Température', 'درجة الحرارة', 'الحرارة') }}</th>
+                  <th>{{ i18n.pick('Statut Réseau', 'حالة الشبكة', 'حالة الشبكة') }}</th>
+                  <th>{{ i18n.pick('Action', 'الإجراء', 'الإجراء') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -342,12 +343,12 @@ export interface EquipmentRisk {
                     <td>{{ gov.temperatureC }} °C</td>
                     <td>
                       <span class="glass-badge" [ngClass]="'badge-' + getBadgeColor(gov.status)">
-                        {{ gov.status }}
+                        {{ i18n.pick(gov.status === 'SURCHARGE' ? 'Surcharge' : gov.status === 'ELEVEE' ? 'Élevée' : gov.status === 'NORMAL' ? 'Nominal' : gov.status, gov.status === 'SURCHARGE' ? 'حمولة زائدة' : gov.status === 'ELEVEE' ? 'مرتفعة' : gov.status === 'NORMAL' ? 'عادية' : gov.status, gov.status === 'SURCHARGE' ? 'حمل زايد' : gov.status === 'ELEVEE' ? 'مرتفعة' : gov.status === 'NORMAL' ? 'عادية' : gov.status) }}
                       </span>
                     </td>
                     <td>
                       <button class="btn-inspect" (click)="selectedGovernorate.set(gov)">
-                        Inspecter 3D
+                        {{ i18n.pick('Inspecter 3D', 'استعراض ثلاثي الأبعاد', 'عاين ثلاثي الأبعاد') }}
                       </button>
                     </td>
                   </tr>
@@ -366,9 +367,9 @@ export interface EquipmentRisk {
           <div class="action-banner-header">
             <div class="rec-title-box">
               <span class="material-symbols-rounded text-sun">auto_fix_high</span>
-              <h2 class="card-title">Recommandations d'Action Générées par l'IA</h2>
+              <h2 class="card-title">{{ i18n.pick("Recommandations d'Action Générées par l'IA", 'توصيات الإجراء المُنشأة بالذكاء الاصطناعي', 'توصيات الإجراءات من الذكاء الاصطناعي') }}</h2>
             </div>
-            <span class="glass-badge badge-sun">Algorithme d'Optimisation Heuristique</span>
+            <span class="glass-badge badge-sun">{{ i18n.pick("Algorithme d'Optimisation Heuristique", 'خوارزمية التحسين الإرشادي', 'خوارزمية التحسين الإرشادي') }}</span>
           </div>
 
           <div class="recommendations-grid">
@@ -376,13 +377,13 @@ export interface EquipmentRisk {
               <div class="rec-top">
                 <span class="material-symbols-rounded rec-icon coral">factory</span>
                 <div>
-                  <h4 class="rec-name">Effacement de Charge Industriel</h4>
-                  <p class="rec-sub">Zones de Mégrine & Sfax (-120 MW)</p>
+                  <h4 class="rec-name">{{ i18n.pick('Effacement de Charge Industriel', 'خفض الأحمال الصناعية', 'تخفيض الأحمال الصناعية') }}</h4>
+                  <p class="rec-sub">{{ i18n.pick('Zones de Mégrine & Sfax', 'منطقتا مقرين وصفاقس', 'مقرين وصفاقس') }} (-120 MW)</p>
                 </div>
               </div>
-              <p class="rec-desc">Notification d'interruption contractuelle aux cimenteries et industries lourdes pour écrêter la pointe de 14h.</p>
+              <p class="rec-desc">{{ i18n.pick("Notification d'interruption contractuelle aux cimenteries et industries lourdes pour écrêter la pointe de 14h.", 'إشعار مصانع الإسمنت والصناعات الثقيلة بقطع تعاقدي لتقليل ذروة الساعة 14:00.', 'إشعار مصانع الإسمنت والصناعات الثقيلة بقطع تعاقدي باش نخفّضو ذروة الساعة 14:00.') }}</p>
               <button class="btn-primary" (click)="applyRecommendation('EFFACEMENT')">
-                <span>Appliquer l'Effacement (-120 MW)</span>
+                <span>{{ i18n.pick("Appliquer l'Effacement (-120 MW)", 'تطبيق خفض الأحمال (-120 MW)', 'طبّق تخفيض الأحمال (-120 MW)') }}</span>
               </button>
             </div>
 
@@ -390,13 +391,13 @@ export interface EquipmentRisk {
               <div class="rec-top">
                 <span class="material-symbols-rounded rec-icon sky">electric_bolt</span>
                 <div>
-                  <h4 class="rec-name">Enclenchement Turbine à Gaz Ghannouch</h4>
-                  <p class="rec-sub">Démarrage réserve rapide (+200 MW)</p>
+                  <h4 class="rec-name">{{ i18n.pick('Enclenchement Turbine à Gaz Ghannouch', 'تشغيل التوربين الغازي بقابس', 'تشغيل التوربين الغازي بقابس') }}</h4>
+                  <p class="rec-sub">{{ i18n.pick('Démarrage réserve rapide', 'تشغيل الاحتياطي السريع', 'تشغيل الاحتياطي السريع') }} (+200 MW)</p>
                 </div>
               </div>
-              <p class="rec-desc">Appel de puissance pour compenser le pic thermique et restaurer la marge de réserve nationale au-dessus de 20%.</p>
+              <p class="rec-desc">{{ i18n.pick('Appel de puissance pour compenser le pic thermique et restaurer la marge de réserve nationale au-dessus de 20%.', 'طلب إنتاج إضافي لتعويض الذروة الحرارية واستعادة هامش الاحتياطي الوطني فوق 20%.', 'طلب إنتاج إضافي لتعويض ذروة السخانة وإرجاع هامش الاحتياطي الوطني فوق 20%.') }}</p>
               <button class="btn-sky" (click)="applyRecommendation('TURBINE')">
-                <span>Enclencher Réserve (+200 MW)</span>
+                <span>{{ i18n.pick('Enclencher Réserve (+200 MW)', 'تشغيل الاحتياطي (+200 MW)', 'شغّل الاحتياطي (+200 MW)') }}</span>
               </button>
             </div>
 
@@ -404,13 +405,13 @@ export interface EquipmentRisk {
               <div class="rec-top">
                 <span class="material-symbols-rounded rec-icon sun">campaign</span>
                 <div>
-                  <h4 class="rec-name">Alerte Éco-Gestes aux Abonnés Citoyens</h4>
-                  <p class="rec-sub">Diffusion ciblée Grand Tunis & Sahel</p>
+                  <h4 class="rec-name">{{ i18n.pick('Alerte Éco-Gestes aux Abonnés Citoyens', 'تنبيه المشتركين بإرشادات ترشيد الطاقة', 'تنبيه المشتركين بنصائح التوفير') }}</h4>
+                  <p class="rec-sub">{{ i18n.pick('Diffusion ciblée Grand Tunis & Sahel', 'إرسال موجّه إلى تونس الكبرى والساحل', 'إرسال موجّه لتونس الكبرى والساحل') }}</p>
                 </div>
               </div>
-              <p class="rec-desc">Push mobile et SMS invitant 450 000 foyers à décaler leurs appareils et climatiser à 26°C.</p>
+              <p class="rec-desc">{{ i18n.pick('Push mobile et SMS invitant 450 000 foyers à décaler leurs appareils et climatiser à 26°C.', 'إشعار هاتفي ورسالة SMS لدعوة 450 ألف أسرة إلى تأجيل تشغيل الأجهزة وضبط المكيف على 26°C.', 'إشعار ورسالة SMS لـ450 ألف عائلة باش تأجّل تشغيل الأجهزة وتضبط المكيف على 26°C.') }}</p>
               <button class="btn-secondary" (click)="applyRecommendation('NOTIF')">
-                <span>Diffuser Notification Push</span>
+                <span>{{ i18n.pick('Diffuser Notification Push', 'إرسال إشعار فوري', 'ابعث إشعار فوري') }}</span>
               </button>
             </div>
           </div>
@@ -423,17 +424,17 @@ export interface EquipmentRisk {
           <div class="glass-card forecast-card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Prévision de Charge (LightGBM)</h2>
+                <h2 class="card-title">{{ i18n.pick('Prévision de Charge (LightGBM)', 'توقع الأحمال (LightGBM)', 'توقع الأحمال (LightGBM)') }}</h2>
                 <div class="forecast-selectors-row">
                   <select class="form-select mini" [ngModel]="selectedGovForForecast" (ngModelChange)="onForecastGovChange($event)">
-                    <option value="NATIONAL">National (Réseau Tunisie)</option>
+                    <option value="NATIONAL">{{ i18n.pick('National (Réseau Tunisie)', 'وطني (الشبكة التونسية)', 'وطني (شبكة تونس)') }}</option>
                     @for (gov of eleService.governorates(); track gov.id) {
                       <option [value]="gov.id">{{ gov.name }} ({{ gov.nameAr }})</option>
                     }
                   </select>
                   <div class="horizon-pills">
-                    <button class="h-pill" [class.active]="selectedHorizon === 'J+1'" (click)="setHorizon('J+1')">Horizon J+1 (24h)</button>
-                    <button class="h-pill" [class.active]="selectedHorizon === 'J+7'" (click)="setHorizon('J+7')">Horizon J+7 (Semaine)</button>
+                    <button class="h-pill" [class.active]="selectedHorizon === 'J+1'" (click)="setHorizon('J+1')">{{ i18n.pick('Horizon J+1 (24h)', 'توقع اليوم التالي (24 ساعة)', 'توقع غدوة (24 ساعة)') }}</button>
+                    <button class="h-pill" [class.active]="selectedHorizon === 'J+7'" (click)="setHorizon('J+7')">{{ i18n.pick('Horizon J+7 (Semaine)', 'توقع 7 أيام (أسبوع)', 'توقع 7 أيام (جمعة)') }}</button>
                   </div>
                 </div>
               </div>
@@ -485,15 +486,15 @@ export interface EquipmentRisk {
                 <span class="material-symbols-rounded">psychology</span>
               </div>
               <div>
-                <h3 class="scenario-title">Simulation de Scénarios en Direct</h3>
-                <p class="scenario-sub">Testez la résilience lors des canicules et fêtes</p>
+                <h3 class="scenario-title">{{ i18n.pick('Simulation de Scénarios en Direct', 'محاكاة السيناريوهات المباشرة', 'محاكاة السيناريوهات مباشرة') }}</h3>
+                <p class="scenario-sub">{{ i18n.pick('Testez la résilience lors des canicules et fêtes', 'اختبر قدرة الشبكة على الصمود أثناء موجات الحر والأعياد', 'جرّب قدرة الشبكة وقت السخانة والأعياد') }}</p>
               </div>
             </div>
 
             <div class="sliders-list">
               <div class="slider-group">
                 <div class="slider-label-row">
-                  <span>Vague de Chaleur / Canicule :</span>
+                  <span>{{ i18n.pick('Vague de Chaleur / Canicule :', 'موجة حر:', 'موجة سخانة:') }}</span>
                   <span class="slider-val" [class.danger]="tempDelta() > 3">+{{ tempDelta() }} °C</span>
                 </div>
                 <input 
@@ -505,12 +506,12 @@ export interface EquipmentRisk {
                   [ngModel]="tempDelta()" 
                   (ngModelChange)="onTempDeltaChange($event)"
                 />
-                <span class="slider-hint">Impact climatisation estimé : +{{ tempDelta() * 85 }} MW</span>
+                <span class="slider-hint">{{ i18n.pick('Impact climatisation estimé :', 'الأثر المتوقع للتكييف:', 'التأثير المتوقع للمكيفات:') }} +{{ tempDelta() * 85 }} MW</span>
               </div>
 
               <div class="slider-group">
                 <div class="slider-label-row">
-                  <span>Activité Industrielle :</span>
+                  <span>{{ i18n.pick('Activité Industrielle :', 'النشاط الصناعي:', 'النشاط الصناعي:') }}</span>
                   <span class="slider-val">{{ industrialActivity() }}%</span>
                 </div>
                 <input 
@@ -532,13 +533,13 @@ export interface EquipmentRisk {
                     (change)="onHolidayToggle($event)"
                   />
                   <span class="checkmark"></span>
-                  <span class="checkbox-text">Scénario Jour Férié / Aïd (-350 MW)</span>
+                  <span class="checkbox-text">{{ i18n.pick('Scénario Jour Férié / Aïd (-350 MW)', 'سيناريو عطلة / عيد (-350 MW)', 'سيناريو نهار عطلة / عيد (-350 MW)') }}</span>
                 </label>
               </div>
 
               <button class="btn-secondary btn-full" (click)="resetScenario()">
                 <span class="material-symbols-rounded">restart_alt</span>
-                <span>Réinitialiser Scénario</span>
+                <span>{{ i18n.pick('Réinitialiser Scénario', 'إعادة ضبط السيناريو', 'عاود ضبط السيناريو') }}</span>
               </button>
             </div>
           </div>
@@ -551,8 +552,8 @@ export interface EquipmentRisk {
             <div class="drift-title-box">
               <span class="material-symbols-rounded text-sky">query_stats</span>
               <div>
-                <h3 class="card-title">Suivi de la Dérive du Modèle IA (Data Drift & Concept Drift)</h3>
-                <p class="card-sub">Surveillance continue de la stabilité statistique (LightGBM v2.4 - Réseau National)</p>
+                <h3 class="card-title">{{ i18n.pick('Suivi de la Dérive du Modèle IA (Data Drift & Concept Drift)', 'متابعة انحراف نموذج الذكاء الاصطناعي (انحراف البيانات والمفهوم)', 'متابعة انحراف موديل الذكاء الاصطناعي (انحراف البيانات والمفهوم)') }}</h3>
+                <p class="card-sub">{{ i18n.pick('Surveillance continue de la stabilité statistique (LightGBM v2.4 - Réseau National)', 'مراقبة مستمرة للاستقرار الإحصائي (LightGBM v2.4 - الشبكة الوطنية)', 'مراقبة متواصلة للاستقرار الإحصائي (LightGBM v2.4 - الشبكة الوطنية)') }}</p>
               </div>
             </div>
             <span class="glass-badge badge-nature">Modèle Stable • Score PSI : 0.032</span>
@@ -560,26 +561,26 @@ export interface EquipmentRisk {
 
           <div class="drift-metrics-grid">
             <div class="drift-kpi glass-panel">
-              <span class="kpi-label">Indice de Stabilité (PSI)</span>
+              <span class="kpi-label">{{ i18n.pick('Indice de Stabilité (PSI)', 'مؤشر الاستقرار (PSI)', 'مؤشر الاستقرار (PSI)') }}</span>
               <span class="kpi-val text-nature">0.032</span>
-              <span class="kpi-sub">Distribution stable (&lt; 0.10)</span>
+              <span class="kpi-sub">{{ i18n.pick('Distribution stable (&lt; 0.10)', 'التوزيع مستقر (&lt; 0.10)', 'التوزيع مستقر (&lt; 0.10)') }}</span>
             </div>
             <div class="drift-kpi glass-panel">
-              <span class="kpi-label">Test Kolmogorov-Smirnov</span>
+              <span class="kpi-label">{{ i18n.pick('Test Kolmogorov-Smirnov', 'اختبار Kolmogorov-Smirnov', 'اختبار Kolmogorov-Smirnov') }}</span>
               <span class="kpi-val text-sky">0.024</span>
-              <span class="kpi-sub">Features météo cohérentes</span>
+              <span class="kpi-sub">{{ i18n.pick('Features météo cohérentes', 'متغيرات الطقس متسقة', 'متغيرات الطقس متناسقة') }}</span>
             </div>
             <div class="drift-kpi glass-panel">
-              <span class="kpi-label">Précision en Production</span>
+              <span class="kpi-label">{{ i18n.pick('Précision en Production', 'دقة النموذج في الإنتاج', 'دقة الموديل في الإنتاج') }}</span>
               <span class="kpi-val text-sun">96.8%</span>
-              <span class="kpi-sub">Seuil d'alerte : &lt; 92.0%</span>
+              <span class="kpi-sub">{{ i18n.pick("Seuil d'alerte : &lt; 92.0%", 'عتبة التنبيه: &lt; 92.0%', 'حد التنبيه: &lt; 92.0%') }}</span>
             </div>
             <div class="drift-kpi action-kpi glass-panel">
-              <span class="kpi-label">Action Dérive</span>
-              <span class="drift-status-badge">Précision Optimale</span>
+              <span class="kpi-label">{{ i18n.pick('Action Dérive', 'إجراء الانحراف', 'إجراء الانحراف') }}</span>
+              <span class="drift-status-badge">{{ i18n.pick('Précision Optimale', 'دقة مثالية', 'دقة ممتازة') }}</span>
               <button class="btn-secondary btn-mini" (click)="triggerRetrain()">
                 <span class="material-symbols-rounded">model_training</span>
-                <span>Réentraîner</span>
+                <span>{{ i18n.pick('Réentraîner', 'إعادة التدريب', 'عاود درّب') }}</span>
               </button>
             </div>
           </div>
@@ -593,8 +594,8 @@ export interface EquipmentRisk {
           <div class="map-dispatch-card glass-card">
             <div class="section-title-row">
               <div>
-                <h2 class="card-title">Carte des Incidents Réseau & Affectation Terrain</h2>
-                <p class="card-sub">Cliquez sur un incident pour assigner le technicien le plus proche</p>
+                <h2 class="card-title">{{ i18n.pick('Carte des Incidents Réseau & Affectation Terrain', 'خريطة أعطال الشبكة وتكليف الفرق الميدانية', 'خريطة أعطال الشبكة وتكليف الفرق الميدانية') }}</h2>
+                <p class="card-sub">{{ i18n.pick('Cliquez sur un incident pour assigner le technicien le plus proche', 'اضغط على العطل لتكليف أقرب فني', 'اضغط على العطل باش تكلّف أقرب تقني') }}</p>
               </div>
             </div>
 
@@ -607,7 +608,7 @@ export interface EquipmentRisk {
 
           <!-- Volet d'Affectation du Technicien le Plus Proche -->
           <div class="assign-sidebar glass-card">
-            <h3 class="card-title">Dispatching Intervention</h3>
+            <h3 class="card-title">{{ i18n.pick('Dispatching Intervention', 'توزيع التدخلات', 'توزيع التدخلات') }}</h3>
             
             @if (selectedIncident(); as inc) {
               <div class="inc-selected-box glass-panel">
@@ -628,10 +629,10 @@ export interface EquipmentRisk {
                     Voir le lieu dans Google Maps
                   </a>
                 }
-                <div class="inc-affected">Abonnés touchés : <strong>{{ inc.affectedCustomers | number }}</strong></div>
+                <div class="inc-affected">{{ i18n.pick('Abonnés touchés :', 'المشتركون المتأثرون:', 'المشتركين المتأثرين:') }} <strong>{{ inc.affectedCustomers | number }}</strong></div>
               </div>
 
-              <h4 class="tech-list-title">Techniciens Disponibles à Proximité :</h4>
+              <h4 class="tech-list-title">{{ i18n.pick('Techniciens Disponibles à Proximité :', 'الفنيون المتاحون بالقرب:', 'الفنيين المتاحين قريب:') }}</h4>
               <div class="technicians-list">
                 @for (tech of availableTechnicians; track tech.name) {
                   <div class="tech-item glass-panel">
@@ -639,10 +640,10 @@ export interface EquipmentRisk {
                     <div class="tech-meta">
                       <strong class="t-name">{{ tech.name }}</strong>
                       <span class="t-district">{{ tech.district }} • {{ tech.distanceKm }} km</span>
-                      <span class="t-status">Disponibilité : Immédiate</span>
+                      <span class="t-status">{{ i18n.pick('Disponibilité : Immédiate', 'التوفر: فوري', 'متوفر: توّا') }}</span>
                     </div>
                     <button class="btn-primary btn-mini" (click)="assignToTech(inc, tech.name)">
-                      Affecter
+                      {{ i18n.pick('Affecter', 'تكليف', 'كلّف') }}
                     </button>
                   </div>
                 }
@@ -650,7 +651,7 @@ export interface EquipmentRisk {
             } @else {
               <div class="empty-selection-box">
                 <span class="material-symbols-rounded">touch_app</span>
-                <p>Sélectionnez un incident sur la carte pour affecter une équipe d'intervention rapide.</p>
+                <p>{{ i18n.pick("Sélectionnez un incident sur la carte pour affecter une équipe d'intervention rapide.", 'اختر عطلاً على الخريطة لتكليف فريق تدخل سريع.', 'اختار عطل على الخريطة باش تكلّف فريق تدخل سريع.') }}</p>
               </div>
             }
           </div>
@@ -661,27 +662,27 @@ export interface EquipmentRisk {
         <div class="scheduled-outage-card glass-card animate-float">
           <div class="section-title-row">
             <div>
-              <h3 class="card-title">Coupures Programmées par Quartier & Extraction NLP [IA]</h3>
-              <p class="card-sub">L'opérateur colle le texte officiel de l'avis STEG (en arabe ou français), le modèle NLP extrait les zones pour affichage et alerte ciblée.</p>
+              <h3 class="card-title">{{ i18n.pick('Coupures Programmées par Quartier & Extraction NLP [IA]', 'الانقطاعات المبرمجة حسب الأحياء واستخراج النصوص بالذكاء الاصطناعي', 'الانقطاعات المبرمجة حسب الأحياء واستخراج النصوص بالذكاء الاصطناعي') }}</h3>
+              <p class="card-sub">{{ i18n.pick("L'opérateur colle le texte officiel de l'avis STEG (en arabe ou français), le modèle NLP extrait les zones pour affichage et alerte ciblée.", 'يلصق المشغل النص الرسمي لإشعار الشركة (بالعربية أو الفرنسية)، ثم يستخرج نموذج اللغة المناطق لعرضها وإرسال تنبيه محدد.', 'المشغل يلصق النص الرسمي للإشعار (بالعربي ولا بالفرنسي)، والموديل يخرج المناطق باش يعرضها ويبعت تنبيه محدد.') }}</p>
             </div>
             <div class="nlp-samples-btns">
-              <button type="button" class="btn-sample" (click)="loadSampleNlp('AR')">Exemple Arabe (أريانة والنصر)</button>
-              <button type="button" class="btn-sample" (click)="loadSampleNlp('FR')">Exemple Français (Menzah 9 & Tunis)</button>
+              <button type="button" class="btn-sample" (click)="loadSampleNlp('AR')">{{ i18n.pick('Exemple Arabe (أريانة والنصر)', 'مثال عربي (أريانة والنصر)', 'مثال عربي (أريانة والنصر)') }}</button>
+              <button type="button" class="btn-sample" (click)="loadSampleNlp('FR')">{{ i18n.pick('Exemple Français (Menzah 9 & Tunis)', 'مثال فرنسي (المنزه 9 وتونس)', 'مثال فرنسي (المنزه 9 وتونس)') }}</button>
             </div>
           </div>
 
           <div class="nlp-input-row">
             <div class="nlp-text-box">
-              <label class="form-label">Texte Officiel de l'Avis de Coupure (Arabe / Français) :</label>
+              <label class="form-label">{{ i18n.pick("Texte Officiel de l'Avis de Coupure (Arabe / Français) :", 'النص الرسمي لإشعار الانقطاع (بالعربية / الفرنسية):', 'النص الرسمي لإشعار الانقطاع (بالعربي / بالفرنسي):') }}</label>
               <textarea 
                 class="form-textarea" 
                 rows="4" 
                 [(ngModel)]="nlpOutageText"
-                placeholder="Collez ici l'avis officiel de la STEG..."
+                [placeholder]="i18n.pick('Collez ici l\\'avis officiel de la STEG...', 'الصق هنا الإشعار الرسمي للشركة...', 'الصق هنا الإشعار الرسمي للستاغ...')"
               ></textarea>
               <button class="btn-primary" (click)="runNlpExtraction()">
                 <span class="material-symbols-rounded">psychology</span>
-                <span>Extraire les Zones avec le Modèle NLP (IA)</span>
+                <span>{{ i18n.pick('Extraire les Zones avec le Modèle NLP (IA)', 'استخراج المناطق بنموذج معالجة اللغة (الذكاء الاصطناعي)', 'استخراج المناطق بموديل معالجة اللغة') }}</span>
               </button>
             </div>
 
@@ -689,20 +690,20 @@ export interface EquipmentRisk {
               <div class="nlp-result-box glass-panel animate-float">
                 <div class="result-header">
                   <span class="material-symbols-rounded text-green">verified</span>
-                  <strong>Entités Nommées Extraites (NER & Regex) :</strong>
+                  <strong>{{ i18n.pick('Entités Nommées Extraites (NER & Regex) :', 'الكيانات المسماة المستخرجة (NER وRegex):', 'الكيانات المسماة المستخرجة (NER وRegex):') }}</strong>
                 </div>
                 <div class="result-grid">
-                  <div><span>Gouvernorat Détecté :</span> <strong>{{ zone.governorate }}</strong></div>
-                  <div><span>Quartier / Secteur :</span> <strong>{{ zone.district }}</strong></div>
-                  <div><span>Date Prévue :</span> <strong>{{ zone.date }}</strong></div>
-                  <div><span>Plage Horaire :</span> <strong>{{ zone.timeSlot }}</strong></div>
-                  <div><span>Abonnés Concernés :</span> <strong class="text-coral">{{ zone.affectedHomes }} foyers</strong></div>
-                  <div><span>Motif Détecté :</span> <em>{{ zone.reason }}</em></div>
+                  <div><span>{{ i18n.pick('Gouvernorat Détecté :', 'الولاية المكتشفة:', 'الولاية المكتشفة:') }}</span> <strong>{{ zone.governorate }}</strong></div>
+                  <div><span>{{ i18n.pick('Quartier / Secteur :', 'الحي / المنطقة:', 'الحي / المنطقة:') }}</span> <strong>{{ zone.district }}</strong></div>
+                  <div><span>{{ i18n.pick('Date Prévue :', 'التاريخ المتوقع:', 'التاريخ المتوقع:') }}</span> <strong>{{ zone.date }}</strong></div>
+                  <div><span>{{ i18n.pick('Plage Horaire :', 'الفترة الزمنية:', 'الفترة الزمنية:') }}</span> <strong>{{ zone.timeSlot }}</strong></div>
+                  <div><span>{{ i18n.pick('Abonnés Concernés :', 'المشتركون المعنيون:', 'المشتركين المعنيين:') }}</span> <strong class="text-coral">{{ zone.affectedHomes }} {{ i18n.pick('foyers', 'أسرة', 'عائلة') }}</strong></div>
+                  <div><span>{{ i18n.pick('Motif Détecté :', 'السبب المكتشف:', 'السبب المكتشف:') }}</span> <em>{{ zone.reason }}</em></div>
                 </div>
                 <div class="result-actions">
                   <button class="btn-primary" (click)="publishScheduledOutage()">
                     <span class="material-symbols-rounded">campaign</span>
-                    <span>Afficher sur la Carte & Alerter les Citoyens du Quartier</span>
+                    <span>{{ i18n.pick('Afficher sur la Carte & Alerter les Citoyens du Quartier', 'عرضها على الخريطة وتنبيه سكان الحي', 'اعرضها على الخريطة ونبّه سكان الحي') }}</span>
                   </button>
                 </div>
               </div>
@@ -716,12 +717,12 @@ export interface EquipmentRisk {
         <div class="maintenance-view glass-card">
           <div class="section-title-row">
             <div>
-              <h2 class="card-title">Surveillance Prédictive des Équipements HT/MT (STEG)</h2>
-              <p class="card-sub">Indice de santé Health Index (%) calculé par IA et planification des révisions</p>
+              <h2 class="card-title">{{ i18n.pick('Surveillance Prédictive des Équipements HT/MT (STEG)', 'المراقبة التنبؤية لمعدات الجهد العالي والمتوسط (STEG)', 'المراقبة التنبؤية لمعدات الجهد العالي والمتوسط (STEG)') }}</h2>
+              <p class="card-sub">{{ i18n.pick('Indice de santé Health Index (%) calculé par IA et planification des révisions', 'مؤشر صحة المعدات المحسوب بالذكاء الاصطناعي وجدولة الصيانة', 'مؤشر صحة المعدات المحسوب بالذكاء الاصطناعي وجدولة الصيانة') }}</p>
             </div>
             <button class="btn-primary" (click)="validateMaintenancePlanning()">
               <span class="material-symbols-rounded">verified</span>
-              <span>Valider le Planning de Maintenance</span>
+              <span>{{ i18n.pick('Valider le Planning de Maintenance', 'اعتماد خطة الصيانة', 'صادق على خطة الصيانة') }}</span>
             </button>
           </div>
 
@@ -729,13 +730,13 @@ export interface EquipmentRisk {
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th>Équipement Stratégique</th>
-                  <th>Gouvernorat</th>
-                  <th>Health Index (Santé)</th>
-                  <th>Risque de Défaillance</th>
-                  <th>Maintenance Planifiée</th>
-                  <th>Recommandation IA</th>
-                  <th>Action</th>
+                  <th>{{ i18n.pick('Équipement Stratégique', 'المعدة الاستراتيجية', 'المعدة الاستراتيجية') }}</th>
+                  <th>{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                  <th>{{ i18n.pick('Health Index (Santé)', 'مؤشر الصحة', 'مؤشر الصحة') }}</th>
+                  <th>{{ i18n.pick('Risque de Défaillance', 'خطر العطل', 'خطر العطل') }}</th>
+                  <th>{{ i18n.pick('Maintenance Planifiée', 'الصيانة المجدولة', 'الصيانة المجدولة') }}</th>
+                  <th>{{ i18n.pick('Recommandation IA', 'توصية الذكاء الاصطناعي', 'توصية الذكاء الاصطناعي') }}</th>
+                  <th>{{ i18n.pick('Action', 'الإجراء', 'الإجراء') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -759,14 +760,14 @@ export interface EquipmentRisk {
                     </td>
                     <td>
                       <span class="glass-badge" [ngClass]="eq.failureRisk === 'CRITIQUE' ? 'badge-coral' : (eq.failureRisk === 'MOYEN' ? 'badge-sun' : 'badge-nature')">
-                        {{ eq.failureRisk }}
+                        {{ i18n.pick(eq.failureRisk === 'CRITIQUE' ? 'Critique' : eq.failureRisk === 'MOYEN' ? 'Moyen' : eq.failureRisk === 'FAIBLE' ? 'Faible' : eq.failureRisk, eq.failureRisk === 'CRITIQUE' ? 'حرج' : eq.failureRisk === 'MOYEN' ? 'متوسط' : eq.failureRisk === 'FAIBLE' ? 'منخفض' : eq.failureRisk, eq.failureRisk === 'CRITIQUE' ? 'خطير' : eq.failureRisk === 'MOYEN' ? 'متوسط' : eq.failureRisk === 'FAIBLE' ? 'ضعيف' : eq.failureRisk) }}
                       </span>
                     </td>
                     <td>{{ eq.plannedMaintenance }}</td>
                     <td>{{ eq.recommendation }}</td>
                     <td>
                       <button class="btn-inspect" (click)="orderImmediateMaintenance(eq)">
-                        Planifier
+                        {{ i18n.pick('Planifier', 'جدولة', 'برمج') }}
                       </button>
                     </td>
                   </tr>
@@ -782,8 +783,8 @@ export interface EquipmentRisk {
         <div class="scheduler-view glass-card">
           <div class="section-title-row">
             <div>
-              <h2 class="card-title">Automates & Tâches Planifiées en Arrière-Plan (Système VoltTN)</h2>
-              <p class="card-sub">Cycle d'automatisation SCADA, prévisions périodiques, clustering et notifications</p>
+              <h2 class="card-title">{{ i18n.pick('Automates & Tâches Planifiées en Arrière-Plan (Système VoltTN)', 'المهام الآلية والمجدولة في الخلفية (نظام VoltTN)', 'المهام الآلية والمبرمجة في الخلفية (نظام VoltTN)') }}</h2>
+              <p class="card-sub">{{ i18n.pick("Cycle d'automatisation SCADA, prévisions périodiques, clustering et notifications", 'دورة أتمتة SCADA والتوقعات الدورية والتجميع والإشعارات', 'دورة أتمتة SCADA والتوقعات الدورية والتجميع والإشعارات') }}</p>
             </div>
           </div>
 
@@ -795,7 +796,7 @@ export interface EquipmentRisk {
                     <span class="material-symbols-rounded">{{ task.icon }}</span>
                   </div>
                   <span class="glass-badge badge-nature">
-                    {{ task.status === 'RUNNING' ? 'En cours...' : 'Opérationnel' }}
+                    {{ task.status === 'RUNNING' ? i18n.pick('En cours...', 'قيد التنفيذ...', 'يخدم توّا...') : i18n.pick('Opérationnel', 'يعمل', 'يخدم') }}
                   </span>
                 </div>
 
@@ -804,18 +805,18 @@ export interface EquipmentRisk {
 
                 <div class="task-meta-row">
                   <div>
-                    <span class="lbl">Fréquence :</span>
+                    <span class="lbl">{{ i18n.pick('Fréquence :', 'التكرار:', 'التكرار:') }}</span>
                     <strong class="val">{{ task.frequency }}</strong>
                   </div>
                   <div>
-                    <span class="lbl">Dernière exécution :</span>
+                    <span class="lbl">{{ i18n.pick('Dernière exécution :', 'آخر تنفيذ:', 'آخر تنفيذ:') }}</span>
                     <strong class="val">{{ task.lastRun }}</strong>
                   </div>
                 </div>
 
                 <button class="btn-primary btn-full" [disabled]="task.status === 'RUNNING'" (click)="schedulerService.runTaskNow(task.id)">
                   <span class="material-symbols-rounded">play_circle</span>
-                  <span>{{ task.status === 'RUNNING' ? 'Exécution...' : 'Exécuter Maintenant' }}</span>
+                  <span>{{ task.status === 'RUNNING' ? i18n.pick('Exécution...', 'جارٍ التنفيذ...', 'يتنفذ توّا...') : i18n.pick('Exécuter Maintenant', 'تنفيذ الآن', 'نفّذ توّا') }}</span>
                 </button>
               </div>
             }
@@ -1626,6 +1627,7 @@ export interface EquipmentRisk {
   `]
 })
 export class OperateurDashboardComponent implements OnInit, OnDestroy {
+  i18n = inject(I18nService);
   eleService = inject(ElectricityService);
   outageService = inject(OutageService);
   fraudService = inject(FraudService);
@@ -1747,7 +1749,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     this.outageService.loadFromBackend();
     const govId = this.selectedGovForForecast === 'NATIONAL' ? undefined : this.selectedGovForForecast;
     this.eleService.fetchForecastFromBackend(govId, this.selectedHorizon).then(fc => this.forecastData.set(fc));
-    this.notifService.showToast('SCADA Actualisé', 'Télémétries des 24 gouvernorats mises à jour depuis le serveur.', 'INFO');
+    this.notifService.showToast(this.i18n.pick('SCADA Actualisé', 'تم تحديث SCADA', 'تحدّث SCADA'), this.i18n.pick('Télémétries des 24 gouvernorats mises à jour depuis le serveur.', 'تم تحديث قياسات الولايات الـ24 من الخادم.', 'تحدّثت قياسات الـ24 ولاية من الخادم.'), 'INFO');
   }
 
   onGovernorateSelected(gov: Governorate): void {
@@ -1792,25 +1794,25 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     this.isHoliday.set(false);
     this.eleService.resetScenario();
     this.forecastData.set(this.eleService.getForecast(undefined, this.selectedHorizon));
-    this.notifService.showToast('Scénario Réinitialisé', 'Paramètres réseau revenus à la normale.', 'INFO');
+    this.notifService.showToast(this.i18n.pick('Scénario Réinitialisé', 'تمت إعادة ضبط السيناريو', 'تعاود ضبط السيناريو'), this.i18n.pick('Paramètres réseau revenus à la normale.', 'عادت إعدادات الشبكة إلى وضعها الطبيعي.', 'رجعت إعدادات الشبكة لحالتها العادية.'), 'INFO');
   }
 
   applyRecommendation(type: 'EFFACEMENT' | 'TURBINE' | 'NOTIF'): void {
     if (type === 'EFFACEMENT') {
       this.eleService.updateScenario({ industrialActivityPct: 80 });
-      this.notifService.showToast('Effacement Industriel Validé', 'Ordre SCADA transmis : -120 MW délestés contractuellement.', 'SUCCESS');
+      this.notifService.showToast(this.i18n.pick('Effacement Industriel Validé', 'تم اعتماد خفض الأحمال الصناعية', 'تصادق على تخفيض الأحمال الصناعية'), this.i18n.pick('Ordre SCADA transmis : -120 MW délestés contractuellement.', 'تم إرسال أمر SCADA لخفض 120 MW تعاقدياً.', 'تبعث أمر SCADA لتخفيض 120 MW تعاقدياً.'), 'SUCCESS');
     } else if (type === 'TURBINE') {
-      this.notifService.showToast('Turbine à Gaz Couplée', 'Ghannouch en ligne : +200 MW injectés sur le réseau 225kV.', 'SUCCESS');
+      this.notifService.showToast(this.i18n.pick('Turbine à Gaz Couplée', 'تم ربط التوربين الغازي', 'تربط التوربين الغازي'), this.i18n.pick('Ghannouch en ligne : +200 MW injectés sur le réseau 225kV.', 'محطة قابس تعمل: تمت إضافة 200 MW إلى شبكة 225kV.', 'محطة قابس تخدم: تزادوا 200 MW للشبكة 225kV.'), 'SUCCESS');
     } else if (type === 'NOTIF') {
       this.notifService.addNotification({
-        title: 'Appel STEG : Vigilance Consommation',
+        title: this.i18n.pick('Appel STEG : Vigilance Consommation', 'نداء الشركة: ترشيد الاستهلاك', 'نداء الستاغ: ترشيد الاستهلاك'),
         titleAr: 'نداء الشركة التونسية للكهرباء والغاز',
-        message: 'Afin d\'éviter toute surcharge du réseau, merci de modérer votre climatisation à 26°C.',
+        message: this.i18n.pick('Afin d\'éviter toute surcharge du réseau, merci de modérer votre climatisation à 26°C.', 'لتجنب الحمل الزائد على الشبكة، يرجى ضبط المكيف على 26°C.', 'باش نتفاداو الحمل الزايد على الشبكة، نقصوا المكيف لـ26°C.'),
         messageAr: 'يرجى ترشيد استهلاك المكيفات لتجنب الضغط على الشبكة.',
         type: 'WARNING',
         targetRole: 'CITOYEN'
       });
-      this.notifService.showToast('Notification Diffusée', 'Message d\'écogestes envoyé à tous les citoyens.', 'SUCCESS');
+      this.notifService.showToast(this.i18n.pick('Notification Diffusée', 'تم إرسال التنبيه', 'تبعث التنبيه'), this.i18n.pick("Message d'écogestes envoyé à tous les citoyens.", 'تم إرسال رسالة ترشيد الطاقة إلى جميع المواطنين.', 'تبعثت رسالة التوفير لكل المواطنين.'), 'SUCCESS');
     }
   }
 
@@ -1821,7 +1823,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
   assignToTech(incident: OutageReport, techName: string): void {
     const technician = this.availableTechnicians.find(t => t.name === techName);
     if (!technician) {
-      this.notifService.showToast('Affectation refusée', 'Ce technicien est hors du rayon de 20 km.', 'WARNING');
+      this.notifService.showToast(this.i18n.pick('Affectation refusée', 'رُفض التكليف', 'ترفض التكليف'), this.i18n.pick('Ce technicien est hors du rayon de 20 km.', 'هذا الفني خارج نطاق 20 كم.', 'التقني هذا خارج نطاق 20 كم.'), 'WARNING');
       return;
     }
     this.outageService.assignTechnician(
@@ -1831,16 +1833,16 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
       technician.lat,
       technician.lng
     );
-    this.notifService.showToast('Ordre d\'Intervention Affecté', `${techName} a été mandaté sur le dossier ${incident.reference}.`, 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick("Ordre d'Intervention Affecté", 'تم تكليف فريق بالتدخل', 'تكلّف فريق بالتدخل'), this.i18n.pick(`${techName} a été mandaté sur le dossier ${incident.reference}.`, `تم تكليف ${techName} بالملف ${incident.reference}.`, `تكلّف ${techName} بالملف ${incident.reference}.`), 'SUCCESS');
   }
 
   validateMaintenancePlanning(): void {
-    this.notifService.showToast('Planning Validé', 'Le calendrier de révision trimestriel des équipements HT/MT a été validé.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Planning Validé', 'تم اعتماد الخطة', 'تصادق على الخطة'), this.i18n.pick('Le calendrier de révision trimestriel des équipements HT/MT a été validé.', 'تم اعتماد جدول المراجعة الفصلية لمعدات الجهد العالي والمتوسط.', 'تصادق جدول الصيانة الفصلية لمعدات الجهد العالي والمتوسط.'), 'SUCCESS');
   }
 
   orderImmediateMaintenance(eq: EquipmentRisk): void {
     this.outageService.scheduleEquipmentMaintenance(eq.id);
-    this.notifService.showToast('Intervention Immédiate Planifiée', `Équipe spécialisée assignée à la révision de ${eq.name}.`, 'INFO');
+    this.notifService.showToast(this.i18n.pick('Intervention Immédiate Planifiée', 'تمت جدولة تدخل فوري', 'تبرمج تدخل فوري'), this.i18n.pick(`Équipe spécialisée assignée à la révision de ${eq.name}.`, `تم تكليف فريق متخصص بصيانة ${eq.name}.`, `تكلّف فريق مختص بصيانة ${eq.name}.`), 'INFO');
   }
 
   exportDailyReport(): void {
@@ -1854,7 +1856,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    this.notifService.showToast('Export Réussi', 'Rapport Excel CSV généré et téléchargé.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Export Réussi', 'تم التصدير بنجاح', 'التصدير نجح'), this.i18n.pick('Rapport Excel CSV généré et téléchargé.', 'تم إنشاء تقرير Excel CSV وتنزيله.', 'تعمل تقرير Excel CSV وتهبط.'), 'SUCCESS');
   }
 
   filteredGovernorates(): Governorate[] {
@@ -1926,14 +1928,14 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     if (next) {
       this.eleService.updateScenario({ tempDeltaC: 6 });
       this.notifService.showToast(
-        '🔥 Canicule +6 °C Activée !',
-        'Forte hausse de la demande nationale (+18% climatisation). 4 gouvernorats passent en vigilance surcharge.',
+        this.i18n.pick('🔥 Canicule +6 °C Activée !', '🔥 تم تفعيل موجة حر +6 °C!', '🔥 تفعلت موجة سخانة +6 °C!'),
+        this.i18n.pick('Forte hausse de la demande nationale (+18% climatisation). 4 gouvernorats passent en vigilance surcharge.', 'ارتفاع كبير في الطلب الوطني (+18% للتكييف). دخلت 4 ولايات في حالة إنذار من الحمل الزائد.', 'زاد الطلب الوطني برشة (+18% للمكيفات). 4 ولايات دخلت في حالة تنبيه من الحمل الزايد.',),
         'WARNING',
         5000
       );
     } else {
       this.eleService.updateScenario({ tempDeltaC: 0 });
-      this.notifService.showToast('Canicule Désactivée', 'Rétablissement des profils thermiques nominaux.', 'INFO');
+      this.notifService.showToast(this.i18n.pick('Canicule Désactivée', 'تم إيقاف موجة الحر', 'توقفت موجة السخانة'), this.i18n.pick('Rétablissement des profils thermiques nominaux.', 'استعادة أنماط الحرارة العادية.', 'رجعت أنماط الحرارة العادية.'), 'INFO');
     }
   }
 
@@ -1947,11 +1949,11 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
 
   getSunCycleLabel(): string {
     const h = this.twinHour();
-    if (h >= 0 && h < 6) return 'Nuit étoilée (Creux)';
-    if (h >= 6 && h < 12) return 'Aube & Matinée (Montée)';
-    if (h >= 12 && h < 17) return 'Zénith Solaire (Pic Climatisation)';
+    if (h >= 0 && h < 6) return this.i18n.pick('Nuit étoilée (Creux)', 'ليل هادئ (انخفاض)', 'ليل هادئ (استهلاك منخفض)');
+    if (h >= 6 && h < 12) return this.i18n.pick('Aube & Matinée (Montée)', 'الفجر والصباح (ارتفاع)', 'الفجر والصباح (ارتفاع)');
+    if (h >= 12 && h < 17) return this.i18n.pick('Zénith Solaire (Pic Climatisation)', 'ذروة الشمس (ذروة التكييف)', 'ذروة الشمس (ذروة المكيفات)');
     if (h >= 17 && h < 21) return 'Pointe STEG (19h - 21h)';
-    return 'Soirée (Tarif Creux)';
+    return this.i18n.pick('Soirée (Tarif Creux)', 'المساء (تعرفة منخفضة)', 'العشية (تعرفة منخفضة)');
   }
 
   triggerRetrain(): void {
@@ -1972,7 +1974,7 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     if (res) {
       this.extractedNlpZone.set(res);
     }
-    this.notifService.showToast('NLP Exécuté avec Succès', 'Entités géographiques et temporelles extraites par le modèle IA.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('NLP Exécuté avec Succès', 'تم تشغيل معالجة اللغة بنجاح', 'خدمت معالجة اللغة بنجاح'), this.i18n.pick('Entités géographiques et temporelles extraites par le modèle IA.', 'استخرج نموذج الذكاء الاصطناعي المواقع والأوقات.', 'استخرج موديل الذكاء الاصطناعي المواقع والأوقات.'), 'SUCCESS');
   }
 
   publishScheduledOutage(): void {
@@ -1991,8 +1993,8 @@ export class OperateurDashboardComponent implements OnInit, OnDestroy {
     });
 
     this.notifService.showToast(
-      'Avis Publié & Alerte Citoyens Diffusée !',
-      `Zone ${zone.district} tracée sur la carte. Notifications push et SMS transmises aux ${zone.affectedHomes} foyers du secteur.`,
+      this.i18n.pick('Avis Publié & Alerte Citoyens Diffusée !', 'تم نشر الإشعار وإرسال التنبيه للمواطنين!', 'تنشر الإشعار وتبعث التنبيه للمواطنين!'),
+      this.i18n.pick(`Zone ${zone.district} tracée sur la carte. Notifications push et SMS transmises aux ${zone.affectedHomes} foyers du secteur.`, `تم تحديد منطقة ${zone.district} على الخريطة وإرسال إشعارات ورسائل SMS إلى ${zone.affectedHomes} أسرة.`, `تحددت منطقة ${zone.district} على الخريطة وتبعثت إشعارات ورسائل SMS لـ${zone.affectedHomes} عائلة.`),
       'SUCCESS',
       6000
     );
