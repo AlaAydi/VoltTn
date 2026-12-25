@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { CitizenService } from '../../../core/services/citizen.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { Meter3dComponent } from '../../../shared/components/meter-3d/meter-3d.component';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
@@ -20,31 +21,31 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">wb_sunny</span>
-              Compteur Télérelevé STEG
+              {{ i18n.pick('Compteur Télérelevé STEG', 'عداد STEG للقراءة عن بُعد', 'عداد STEG للقراءة عن بُعد') }}
             </span>
-            <span class="glass-badge badge-nature">Tarif Creux Actif</span>
-            <span class="glass-badge badge-sky">Gouvernorat : {{ authService.currentUser()?.governorate }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Tarif Creux Actif', 'تعريفة خارج أوقات الذروة مفعّلة', 'تعريفة خارج أوقات الذروة مفعّلة') }}</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('Gouvernorat :', 'الولاية:', 'الولاية:') }} {{ authService.currentUser()?.governorate }}</span>
           </div>
           <h1 class="welcome-title">
-            Bonjour, {{ authService.currentUser()?.name }} !
+            {{ i18n.pick('Bonjour,', 'مرحبًا،', 'عسلامة،') }} {{ authService.currentUser()?.name }} !
           </h1>
           <p class="welcome-desc">
-            Votre foyer consomme en direct <strong class="highlight-val">{{ citizenService.currentPowerKw() }} kW</strong>.
-            Votre production solaire a couvert <strong class="highlight-nature">24%</strong> de vos besoins ce mois-ci.
+            {{ i18n.pick('Votre foyer consomme en direct', 'استهلاك منزلك في الوقت الفعلي', 'استهلاك داركم توّة') }} <strong class="highlight-val">{{ citizenService.currentPowerKw() }} kW</strong>.
+            {{ i18n.pick('Votre production solaire a couvert', 'غطّى إنتاجك من الطاقة الشمسية', 'إنتاجك من الطاقة الشمسية غطّى') }} <strong class="highlight-nature">24%</strong> {{ i18n.pick('de vos besoins ce mois-ci.', 'من احتياجاتك هذا الشهر.', 'من احتياجاتك الشهر هذا.') }}
           </p>
         </div>
         <div class="banner-actions">
           <button class="btn-primary" (click)="openProfileModal()">
             <span class="material-symbols-rounded">manage_accounts</span>
-            <span>Mon Compte & Préférences</span>
+            <span>{{ i18n.pick('Mon Compte & Préférences', 'حسابي وتفضيلاتي', 'حسابي وتفضيلاتي') }}</span>
           </button>
           <a routerLink="/solar" class="btn-secondary">
             <span class="material-symbols-rounded">solar_power</span>
-            <span>Simulateur Solaire</span>
+            <span>{{ i18n.pick('Simulateur Solaire', 'محاكي الطاقة الشمسية', 'محاكي الطاقة الشمسية') }}</span>
           </a>
           <a routerLink="/citoyen/report-outage" class="btn-coral">
             <span class="material-symbols-rounded">report_problem</span>
-            <span>Signaler une Panne</span>
+            <span>{{ i18n.pick('Signaler une Panne', 'الإبلاغ عن عطب', 'بلّغ على عطب') }}</span>
           </a>
         </div>
       </div>
@@ -56,14 +57,14 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <span class="material-symbols-rounded">warning</span>
           </div>
           <div class="alert-text">
-            <div class="alert-heading text-coral">Alerte Seuil de Consommation Dépassé !</div>
+            <div class="alert-heading text-coral">{{ i18n.pick('Alerte Seuil de Consommation Dépassé !', 'تنبيه: تم تجاوز حد الاستهلاك!', 'تنبيه: تعدّيت حد الاستهلاك!') }}</div>
             <div class="alert-body">
-              Votre consommation mensuelle projetée ({{ citizenService.consumption().monthForecastKwh }} kWh) dépasse votre seuil configuré de <strong>{{ consumptionThresholdKwh() }} kWh</strong> (~{{ thresholdCostTnd() }} DT).
+              {{ i18n.pick('Votre consommation mensuelle projetée (', 'استهلاكك الشهري المتوقع (', 'استهلاكك الشهري المتوقع (') }}{{ citizenService.consumption().monthForecastKwh }} kWh{{ i18n.pick(') dépasse votre seuil configuré de', ') يتجاوز الحد الذي حددته وهو', ') تعدّى الحد اللي حددتو وهو') }} <strong>{{ consumptionThresholdKwh() }} kWh</strong> (~{{ thresholdCostTnd() }} DT).
             </div>
           </div>
           <button class="btn-secondary" (click)="openThresholdModal()">
             <span class="material-symbols-rounded">tune</span>
-            <span>Ajuster mon Seuil</span>
+            <span>{{ i18n.pick('Ajuster mon Seuil', 'تعديل الحد الخاص بي', 'بدّل الحد متاعي') }}</span>
           </button>
         </div>
       } @else {
@@ -73,14 +74,14 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <span class="material-symbols-rounded">energy_savings_leaf</span>
           </div>
           <div class="alert-text">
-            <div class="alert-heading">Recommandation Aube & Canicule STEG</div>
+            <div class="alert-heading">{{ i18n.pick('Recommandation Aube & Canicule STEG', 'توصية STEG لأوقات الفجر وموجة الحر', 'توصية STEG للفجر وموجة السخانة') }}</div>
             <div class="alert-body">
-              Forte chaleur prévue cet après-midi sur le Grand Tunis (34°C). Réglez vos climatiseurs sur 26°C pour économiser jusqu'à <strong>45 DT</strong> sur votre prochaine facture.
+              {{ i18n.pick('Forte chaleur prévue cet après-midi sur le Grand Tunis (34°C). Réglez vos climatiseurs sur 26°C pour économiser jusqu’à', 'من المتوقع ارتفاع الحرارة بعد ظهر اليوم في تونس الكبرى (34°م). اضبط المكيفات على 26°م لتوفير ما يصل إلى', 'السخانة باش تزيد عشية اليوم في تونس الكبرى (34°م). ظبّط المكيفات على 26°م باش توفّر حتى') }} <strong>45 DT</strong> {{ i18n.pick('sur votre prochaine facture.', 'في فاتورتك القادمة.', 'في الفاتورة الجاية.') }}
             </div>
           </div>
           <button class="btn-secondary" (click)="triggerPowerRestoredSimulation()">
             <span class="material-symbols-rounded">notifications_active</span>
-            <span>Tester Alerte Retour Courant</span>
+            <span>{{ i18n.pick('Tester Alerte Retour Courant', 'اختبار تنبيه عودة التيار', 'جرّب تنبيه رجوع الضو') }}</span>
           </button>
         </div>
       }
@@ -93,17 +94,17 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="card-header">
             <div>
               <div class="card-title-row">
-                <h2 class="card-title">Compteur Intelligent 3D</h2>
+                <h2 class="card-title">{{ i18n.pick('Compteur Intelligent 3D', 'عداد ذكي ثلاثي الأبعاد', 'عداد ذكي ثلاثي الأبعاد') }}</h2>
                 <button class="btn-mini-link" (click)="openMeterConfigModal()">
                   <span class="material-symbols-rounded">edit</span>
-                  <span>Modifier Compteur</span>
+                  <span>{{ i18n.pick('Modifier Compteur', 'تعديل العداد', 'بدّل العداد') }}</span>
                 </button>
               </div>
               <span class="card-sub">N° {{ currentMeterId() }} • {{ meterTariffType() }}</span>
             </div>
             <span class="live-pulse-badge">
               <span class="dot"></span>
-              Flux temps réel STEG
+              {{ i18n.pick('Flux temps réel STEG', 'بيانات STEG المباشرة', 'بيانات STEG المباشرة') }}
             </span>
           </div>
 
@@ -115,15 +116,15 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
           <div class="meter-footer-metrics">
             <div class="f-metric">
-              <span class="label">Aujourd'hui</span>
+              <span class="label">{{ i18n.pick('Aujourd’hui', 'اليوم', 'اليوم') }}</span>
               <span class="value">{{ citizenService.consumption().todayKwh }} kWh</span>
             </div>
             <div class="f-metric">
-              <span class="label">Coût du jour</span>
+              <span class="label">{{ i18n.pick('Coût du jour', 'كلفة اليوم', 'كلفة اليوم') }}</span>
               <span class="value">{{ (citizenService.consumption().todayKwh * 0.338) | number:'1.2-2' }} DT</span>
             </div>
             <div class="f-metric">
-              <span class="label">CO₂ Évité</span>
+              <span class="label">{{ i18n.pick('CO₂ Évité', 'انبعاثات CO₂ التي تم تجنبها', 'انبعاثات CO₂ اللي تفاديناها') }}</span>
               <span class="value text-nature">{{ citizenService.consumption().co2SavedKg }} kg</span>
             </div>
           </div>
@@ -137,7 +138,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               <span class="material-symbols-rounded">receipt_long</span>
             </div>
             <div class="stat-info">
-              <span class="stat-label">Estimation Facture Bimestrielle</span>
+              <span class="stat-label">{{ i18n.pick('Estimation Facture Bimestrielle', 'تقدير فاتورة الشهرين', 'تقدير فاتورة الشهرين') }}</span>
               <div class="stat-value-row">
                 <span class="stat-value">{{ citizenService.consumption().estimatedBillTnd | number:'1.1-1' }}</span>
                 <span class="stat-unit">DT</span>
@@ -147,7 +148,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               </div>
               <span class="stat-trend trend-good">
                 <span class="material-symbols-rounded">trending_down</span>
-                -8% par rapport à la même période 2024
+                {{ i18n.pick('-8% par rapport à la même période 2024', '-8% مقارنة بالفترة نفسها من سنة 2024', '-8% مقارنة بنفس الفترة من 2024') }}
               </span>
             </div>
           </div>
@@ -157,7 +158,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               <span class="material-symbols-rounded">query_stats</span>
             </div>
             <div class="stat-info">
-              <span class="stat-label">Prévision ML Fin de Mois</span>
+              <span class="stat-label">{{ i18n.pick('Prévision ML Fin de Mois', 'توقع نهاية الشهر بالتعلم الآلي', 'توقع آخر الشهر بالتعلم الآلي') }}</span>
               <div class="stat-value-row">
                 <span class="stat-value">{{ citizenService.consumption().monthForecastKwh }}</span>
                 <span class="stat-unit">kWh</span>
@@ -166,7 +167,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 <div class="progress-bar-fill sky" [style.width.%]="(citizenService.consumption().monthForecastKwh / 600) * 100"></div>
               </div>
               <span class="stat-trend">
-                Moyenne régionale : {{ citizenService.consumption().regionalAverageKwh }} kWh (+11% climatisation)
+                {{ i18n.pick('Moyenne régionale :', 'المعدل الجهوي:', 'المعدل الجهوي:') }} {{ citizenService.consumption().regionalAverageKwh }} kWh (+11% {{ i18n.pick('climatisation', 'بسبب المكيفات', 'بسبب المكيفات') }})
               </span>
             </div>
           </div>
@@ -178,8 +179,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             </div>
             <div class="stat-info">
               <div class="thresh-top-row">
-                <span class="stat-label">Mon Seuil Personnel</span>
-                <button class="btn-thresh-edit" (click)="openThresholdModal()">Régler</button>
+                <span class="stat-label">{{ i18n.pick('Mon Seuil Personnel', 'حدّي الشخصي', 'الحد الشخصي متاعي') }}</span>
+                <button class="btn-thresh-edit" (click)="openThresholdModal()">{{ i18n.pick('Régler', 'ضبط', 'اضبط') }}</button>
               </div>
               <div class="stat-value-row">
                 <span class="stat-value">{{ consumptionThresholdKwh() }}</span>
@@ -194,7 +195,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 ></div>
               </div>
               <span class="stat-trend" [class.text-coral]="isOverThreshold()" [class.trend-good]="!isOverThreshold()">
-                {{ isOverThreshold() ? 'Dépassement de seuil en cours' : 'Consommation conforme au budget' }}
+                {{ isOverThreshold() ? i18n.pick('Dépassement de seuil en cours', 'تم تجاوز الحد المحدد', 'تم تجاوز الحد المحدد') : i18n.pick('Consommation conforme au budget', 'الاستهلاك ضمن الميزانية المحددة', 'الاستهلاك داخل الميزانية المحددة') }}
               </span>
             </div>
           </div>
@@ -207,8 +208,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       <div class="glass-card chart-card">
         <div class="chart-header">
           <div>
-            <h2 class="card-title">Suivi & Comparaison de la Consommation</h2>
-            <p class="card-sub">Courbes horaires, journalières et saisonnières avec comparaison moyenne des foyers tunisiens</p>
+            <h2 class="card-title">{{ i18n.pick('Suivi & Comparaison de la Consommation', 'متابعة الاستهلاك ومقارنته', 'متابعة الاستهلاك ومقارنته') }}</h2>
+            <p class="card-sub">{{ i18n.pick('Courbes horaires, journalières et saisonnières avec comparaison moyenne des foyers tunisiens', 'منحنيات بالساعة واليوم والفصل مع مقارنة بمتوسط الأسر التونسية', 'منحنيات بالساعة وبالنهار وبالفصل مع مقارنة بمعدل العائلات التونسية') }}</p>
           </div>
           <div class="chart-tabs">
             <button
@@ -216,21 +217,21 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               [class.active]="selectedTab() === 'hourly'"
               (click)="selectedTab.set('hourly')"
             >
-              Aujourd'hui (Heures)
+              {{ i18n.pick('Aujourd’hui (Heures)', 'اليوم (بالساعات)', 'اليوم (بالساعات)') }}
             </button>
             <button
               class="tab-btn"
               [class.active]="selectedTab() === 'daily'"
               (click)="selectedTab.set('daily')"
             >
-              7 Derniers Jours (vs Semaine Préc.)
+              {{ i18n.pick('7 Derniers Jours', 'آخر 7 أيام', 'آخر 7 أيام') }} (vs Semaine Préc.)
             </button>
             <button
               class="tab-btn"
               [class.active]="selectedTab() === 'monthly'"
               (click)="selectedTab.set('monthly')"
             >
-              12 Mois (vs Moyenne Régionale)
+              {{ i18n.pick('12 Mois', '12 شهرًا', '12 شهر') }} (vs Moyenne Régionale)
             </button>
           </div>
         </div>
@@ -266,7 +267,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                     <div
                       class="bar-ref-line"
                       [style.bottom.%]="(d.previousWeekKwh / 22) * 100"
-                      title="Semaine précédente: {{ d.previousWeekKwh }} kWh"
+                      [title]="i18n.pick('Semaine précédente:', 'الأسبوع السابق:', 'الأسبوع اللي فات:') + ' ' + d.previousWeekKwh + ' kWh'"
                     ></div>
                   </div>
                   <span class="bar-label">{{ d.dayName }}</span>
@@ -284,7 +285,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                     <div
                       class="bar-regional-ref"
                       [style.height.%]="(m.regionalAverageKwh / 700) * 100"
-                      title="Moyenne régionale: {{ m.regionalAverageKwh }} kWh"
+                      [title]="i18n.pick('Moyenne régionale:', 'المعدل الجهوي:', 'المعدل الجهوي:') + ' ' + m.regionalAverageKwh + ' kWh'"
                     ></div>
                     <div
                       class="bar-fill"
@@ -303,15 +304,15 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
         <div class="chart-legend-row">
           <div class="legend-item">
             <span class="bullet sun"></span>
-            <span>Ma Consommation</span>
+            <span>{{ i18n.pick('Ma Consommation', 'استهلاكي', 'استهلاكي') }}</span>
           </div>
           <div class="legend-item">
             <span class="bullet coral"></span>
-            <span>Pic Canicule Estivale (Juillet/Août)</span>
+            <span>{{ i18n.pick('Pic Canicule Estivale (Juillet/Août)', 'ذروة موجة الحر الصيفية (جويلية/أوت)', 'ذروة موجة السخانة في الصيف (جويلية/أوت)') }}</span>
           </div>
           <div class="legend-item">
             <span class="bullet sky"></span>
-            <span>Moyenne des Foyers Similaires (STEG)</span>
+            <span>{{ i18n.pick('Moyenne des Foyers Similaires (STEG)', 'متوسط الأسر المشابهة (STEG)', 'معدل العائلات كيفكم (STEG)') }}</span>
           </div>
         </div>
       </div>
@@ -320,11 +321,11 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       <div class="tips-section">
         <div class="section-header">
           <div>
-            <h2 class="card-title">Conseils Économies d'Énergie Spécial Tunisie</h2>
-            <p class="card-sub">Recommandations calculées par IA selon votre profil de consommation</p>
+            <h2 class="card-title">{{ i18n.pick('Conseils Économies d’Énergie Spécial Tunisie', 'نصائح لتوفير الطاقة في تونس', 'نصايح لتوفير الطاقة في تونس') }}</h2>
+            <p class="card-sub">{{ i18n.pick('Recommandations calculées par IA selon votre profil de consommation', 'توصيات محسوبة بالذكاء الاصطناعي حسب نمط استهلاكك', 'توصيات محسوبة بالذكاء الاصطناعي حسب طريقة استهلاكك') }}</p>
           </div>
           <a routerLink="/citoyen/tips" class="btn-secondary">
-            <span>Tous les conseils</span>
+            <span>{{ i18n.pick('Tous les conseils', 'كل النصائح', 'كل النصايح') }}</span>
             <span class="material-symbols-rounded">arrow_forward</span>
           </a>
         </div>
@@ -358,7 +359,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="modal-header">
               <div class="modal-title-box">
                 <span class="material-symbols-rounded text-sun">manage_accounts</span>
-                <h3>Mon Profil & Préférences</h3>
+                <h3>{{ i18n.pick('Mon Profil & Préférences', 'ملفي الشخصي وتفضيلاتي', 'ملفي الشخصي وتفضيلاتي') }}</h3>
               </div>
               <button class="btn-close" (click)="closeProfileModal()">
                 <span class="material-symbols-rounded">close</span>
@@ -367,46 +368,46 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="modal-body">
               <div class="form-group">
-                <label class="form-label">Nom et Prénom :</label>
+                <label class="form-label">{{ i18n.pick('Nom et Prénom :', 'الاسم واللقب:', 'الاسم واللقب:') }}</label>
                 <input type="text" class="form-input" [(ngModel)]="profileName" />
               </div>
 
               <div class="form-group">
-                <label class="form-label">Adresse en Tunisie :</label>
+                <label class="form-label">{{ i18n.pick('Adresse en Tunisie :', 'العنوان في تونس:', 'العنوان في تونس:') }}</label>
                 <input type="text" class="form-input" [(ngModel)]="profileAddress" />
               </div>
 
               <div class="form-row">
                 <div class="form-group flex-1">
-                  <label class="form-label">Gouvernorat :</label>
+                  <label class="form-label">{{ i18n.pick('Gouvernorat :', 'الولاية:', 'الولاية:') }}</label>
                   <input type="text" class="form-input" [(ngModel)]="profileGov" />
                 </div>
                 <div class="form-group flex-1">
-                  <label class="form-label">Numéro Téléphone :</label>
+                  <label class="form-label">{{ i18n.pick('Numéro Téléphone :', 'رقم الهاتف:', 'رقم التليفون:') }}</label>
                   <input type="text" class="form-input" [(ngModel)]="profilePhone" />
                 </div>
               </div>
 
-              <div class="pref-section-title">Canaux de Notification :</div>
+              <div class="pref-section-title">{{ i18n.pick('Canaux de Notification :', 'قنوات الإشعارات:', 'قنوات الإشعارات:') }}</div>
               <div class="toggles-list">
                 <label class="toggle-item">
                   <input type="checkbox" [(ngModel)]="notifApp" />
-                  <span>Notifications Application Push (Temps Réel)</span>
+                  <span>{{ i18n.pick('Notifications Application Push (Temps Réel)', 'إشعارات فورية من التطبيق', 'إشعارات فورية من التطبيق') }}</span>
                 </label>
                 <label class="toggle-item">
                   <input type="checkbox" [(ngModel)]="notifEmail" />
-                  <span>Alertes par Email (Coupures & Factures)</span>
+                  <span>{{ i18n.pick('Alertes par Email (Coupures & Factures)', 'تنبيهات البريد الإلكتروني (الانقطاعات والفواتير)', 'تنبيهات الإيميل (الانقطاعات والفواتير)') }}</span>
                 </label>
                 <label class="toggle-item">
                   <input type="checkbox" [(ngModel)]="notifSms" />
-                  <span>SMS d'Urgence en cas de Surcharge Réseau</span>
+                  <span>{{ i18n.pick('SMS d’Urgence en cas de Surcharge Réseau', 'رسائل طوارئ عند زيادة الحمل على الشبكة', 'رسائل طوارئ كي يزيد الحمل على الشبكة') }}</span>
                 </label>
               </div>
             </div>
 
             <div class="modal-footer">
-              <button class="btn-secondary" (click)="closeProfileModal()">Annuler</button>
-              <button class="btn-primary" (click)="saveProfileChanges()">Enregistrer les modifications</button>
+              <button class="btn-secondary" (click)="closeProfileModal()">{{ i18n.pick('Annuler', 'إلغاء', 'إلغاء') }}</button>
+              <button class="btn-primary" (click)="saveProfileChanges()">{{ i18n.pick('Enregistrer les modifications', 'حفظ التغييرات', 'احفظ التغييرات') }}</button>
             </div>
           </div>
         </div>
@@ -419,7 +420,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="modal-header">
               <div class="modal-title-box">
                 <span class="material-symbols-rounded text-sky">speed</span>
-                <h3>Associer mon Compteur Électrique STEG</h3>
+                <h3>{{ i18n.pick('Associer mon Compteur Électrique STEG', 'ربط عداد الكهرباء الخاص بي بـ STEG', 'اربط عداد الكهرباء متاعي بـ STEG') }}</h3>
               </div>
               <button class="btn-close" (click)="showMeterModal.set(false)">
                 <span class="material-symbols-rounded">close</span>
@@ -428,28 +429,28 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="modal-body">
               <div class="form-group">
-                <label class="form-label">Numéro de Compteur (Matricule STEG) :</label>
+                <label class="form-label">{{ i18n.pick('Numéro de Compteur (Matricule STEG) :', 'رقم العداد (معرّف STEG):', 'رقم العداد (معرّف STEG):') }}</label>
                 <input type="text" class="form-input" [(ngModel)]="meterNumberInput" placeholder="Ex: MTR-TN-882419" />
               </div>
 
               <div class="form-group">
-                <label class="form-label">Adresse de raccordement :</label>
+                <label class="form-label">{{ i18n.pick('Adresse de raccordement :', 'عنوان التوصيل:', 'عنوان التوصيل:') }}</label>
                 <input type="text" class="form-input" [(ngModel)]="meterAddressInput" />
               </div>
 
               <div class="form-group">
-                <label class="form-label">Type de Tarif STEG :</label>
+                <label class="form-label">{{ i18n.pick('Type de Tarif STEG :', 'نوع تعريفة STEG:', 'نوع تعريفة STEG:') }}</label>
                 <select class="form-select" [(ngModel)]="meterTariffInput">
-                  <option value="Tarif Basse Tension Bleu (Résidentiel Standard)">Tarif Basse Tension Bleu (Résidentiel Standard)</option>
-                  <option value="Tarif Jaune Professionnel">Tarif Jaune Professionnel / Artisanal</option>
-                  <option value="Tarif Économique Social (0 - 50 kWh)">Tarif Économique Social (0 - 50 kWh)</option>
+                  <option value="Tarif Basse Tension Bleu (Résidentiel Standard)">{{ i18n.pick('Tarif Basse Tension Bleu (Résidentiel Standard)', 'تعريفة الجهد المنخفض الأزرق (سكني عادي)', 'تعريفة الجهد المنخفض الأزرق (سكني عادي)') }}</option>
+                  <option value="Tarif Jaune Professionnel">{{ i18n.pick('Tarif Jaune Professionnel / Artisanal', 'التعريفة الصفراء للمهنيين والحرفيين', 'التعريفة الصفراء للمهنيين والحرفيين') }}</option>
+                  <option value="Tarif Économique Social (0 - 50 kWh)">{{ i18n.pick('Tarif Économique Social (0 - 50 kWh)', 'التعريفة الاجتماعية الاقتصادية (0 - 50 kWh)', 'التعريفة الاجتماعية الاقتصادية (0 - 50 kWh)') }}</option>
                 </select>
               </div>
             </div>
 
             <div class="modal-footer">
-              <button class="btn-secondary" (click)="showMeterModal.set(false)">Annuler</button>
-              <button class="btn-primary" (click)="saveMeterChanges()">Associer & Synchroniser</button>
+              <button class="btn-secondary" (click)="showMeterModal.set(false)">{{ i18n.pick('Annuler', 'إلغاء', 'إلغاء') }}</button>
+              <button class="btn-primary" (click)="saveMeterChanges()">{{ i18n.pick('Associer & Synchroniser', 'ربط ومزامنة', 'اربط وزامن') }}</button>
             </div>
           </div>
         </div>
@@ -462,7 +463,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="modal-header">
               <div class="modal-title-box">
                 <span class="material-symbols-rounded text-sun">tune</span>
-                <h3>Définir mon Seuil de Consommation Personnel</h3>
+                <h3>{{ i18n.pick('Définir mon Seuil de Consommation Personnel', 'تحديد حد استهلاكي الشخصي', 'حدّد حد الاستهلاك متاعي') }}</h3>
               </div>
               <button class="btn-close" (click)="showThresholdModal.set(false)">
                 <span class="material-symbols-rounded">close</span>
@@ -471,7 +472,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="modal-body">
               <p class="modal-desc">
-                Définissez la limite maximale mensuelle au-delà de laquelle vous souhaitez être alerté par notification et email pour éviter les mauvaises surprises sur votre facture STEG.
+                {{ i18n.pick('Définissez la limite maximale mensuelle au-delà de laquelle vous souhaitez être alerté par notification et email pour éviter les mauvaises surprises sur votre facture STEG.', 'حدد الحد الأقصى الشهري الذي تريد تلقي تنبيه وإشعار بالبريد الإلكتروني عند تجاوزه لتجنب المفاجآت في فاتورة STEG.', 'حدّد أقصى استهلاك شهري، وإذا تفوتو يوصلك تنبيه وإيميل باش تتفادى المفاجآت في فاتورة STEG.') }}
               </p>
 
               <div class="threshold-slider-box">
@@ -496,8 +497,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             </div>
 
             <div class="modal-footer">
-              <button class="btn-secondary" (click)="showThresholdModal.set(false)">Annuler</button>
-              <button class="btn-primary" (click)="saveThreshold()">Valider le nouveau seuil</button>
+              <button class="btn-secondary" (click)="showThresholdModal.set(false)">{{ i18n.pick('Annuler', 'إلغاء', 'إلغاء') }}</button>
+              <button class="btn-primary" (click)="saveThreshold()">{{ i18n.pick('Valider le nouveau seuil', 'تأكيد الحد الجديد', 'ثبّت الحد الجديد') }}</button>
             </div>
           </div>
         </div>
@@ -1248,6 +1249,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
   `]
 })
 export class CitoyenDashboardComponent {
+  i18n = inject(I18nService);
   citizenService = inject(CitizenService);
   authService = inject(AuthService);
   notifService = inject(NotificationService);
@@ -1320,7 +1322,7 @@ export class CitoyenDashboardComponent {
       governorate: this.profileGov,
       phone: this.profilePhone
     });
-    this.notifService.showToast('Profil Mis à Jour', 'Vos coordonnées et préférences de notification ont été enregistrées.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Profil Mis à Jour', 'تم تحديث الملف الشخصي', 'تحدّث الملف الشخصي'), this.i18n.pick('Vos coordonnées et préférences de notification ont été enregistrées.', 'تم حفظ بياناتك وتفضيلات الإشعارات.', 'تحفظت بياناتك وتفضيلات الإشعارات.'), 'SUCCESS');
     this.closeProfileModal();
   }
 
@@ -1341,7 +1343,7 @@ export class CitoyenDashboardComponent {
         this.profileGov,
         this.meterTariffInput
       );
-      this.notifService.showToast('Compteur Associé', `Compteur ${meterId} lié avec succès à votre compte.`, 'SUCCESS');
+      this.notifService.showToast(this.i18n.pick('Compteur Associé', 'تم ربط العداد', 'تربط العداد'), this.i18n.pick('Compteur', 'العداد', 'العداد') + ` ${meterId} ` + this.i18n.pick('lié avec succès à votre compte.', 'رُبط بحسابك بنجاح.', 'تربط بحسابك بنجاح.'), 'SUCCESS');
     }
     this.showMeterModal.set(false);
   }
@@ -1354,15 +1356,15 @@ export class CitoyenDashboardComponent {
   saveThreshold(): void {
     this.consumptionThresholdKwh.set(this.tempThreshold);
     this.authService.updateProfile({ consumptionThresholdKwh: this.tempThreshold });
-    this.notifService.showToast('Seuil Personnalisé Enregistré', `Seuil fixé à ${this.tempThreshold} kWh/mois. Alertes actives.`, 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Seuil Personnalisé Enregistré', 'تم حفظ الحد المخصص', 'تحفظ الحد المخصص'), this.i18n.pick('Seuil fixé à', 'تم تحديد الحد عند', 'تحدّد الحد بـ') + ` ${this.tempThreshold} kWh/` + this.i18n.pick('mois. Alertes actives.', 'شهر. التنبيهات مفعّلة.', 'شهر. التنبيهات مفعّلة.'), 'SUCCESS');
     this.showThresholdModal.set(false);
   }
 
   triggerPowerRestoredSimulation(): void {
     this.notifService.addNotification({
-      title: 'Courant Rétabli dans votre Quartier !',
+      title: this.i18n.pick('Courant Rétabli dans votre Quartier !', 'عاد التيار الكهربائي إلى حيك!', 'رجع التيار الكهربائي لحومتك!'),
       titleAr: 'تمت عودة التيار الكهربائي بحيكم',
-      message: 'L\'incident à Menzah 6 a été résolu par les techniciens STEG. Votre alimentation est de nouveau stable.',
+      message: this.i18n.pick('L’incident à Menzah 6 a été résolu par les techniciens STEG. Votre alimentation est de nouveau stable.', 'أصلح فنيو STEG العطب في المنزه 6 وعاد التيار الكهربائي مستقرًا.', 'فنيو STEG صلّحوا العطب في المنزه 6 ورجع التيار مستقر.'),
       messageAr: 'تم إصلاح العطب بنجاح. التيار الكهربائي عاد للعمل بصورة طبيعية.',
       type: 'SUCCESS',
       targetRole: 'CITOYEN'
