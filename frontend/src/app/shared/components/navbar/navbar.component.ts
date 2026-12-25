@@ -45,14 +45,17 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
         <div class="navbar-actions">
 
           <!-- Toggle Langue (FR / AR / Darija) -->
-          <button
-            class="action-btn lang-btn"
-            (click)="i18n.toggleLanguage()"
-            [title]="i18n.pick('Changer de langue (Français / عربي / تونسي)', 'تغيير اللغة (فرنسية / عربي / تونسي)')"
+          <label
+            class="action-btn lang-btn language-picker"
+            [title]="i18n.pick('Choisir la langue', 'اختر اللغة', 'اختار اللغة')"
           >
             <span class="material-symbols-rounded">translate</span>
-            <span class="lang-text">{{ i18n.getLanguageLabel() }}</span>
-          </button>
+            <select [value]="i18n.currentLang()" (change)="changeLanguage($event)" [attr.aria-label]="i18n.pick('Choisir la langue', 'اختر اللغة', 'اختار اللغة')">
+              <option value="fr">FR</option>
+              <option value="ar">عربي</option>
+              <option value="darija">تونسي</option>
+            </select>
+          </label>
 
           <!-- Cloche de Notifications -->
           <div class="notification-wrapper">
@@ -107,7 +110,7 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
               <img [src]="user.avatar" [alt]="user.name" class="user-avatar" />
               <div class="user-meta desktop-only">
                 <span class="user-name">{{ user.name }}</span>
-                <span class="user-role-badge">{{ user.role }}</span>
+                <span class="user-role-badge">{{ i18n.translate('role.' + user.role.toLowerCase()) }}</span>
               </div>
               <button class="btn-logout" (click)="authService.logout()" [title]="'nav.logout' | trans">
                 <span class="material-symbols-rounded">logout</span>
@@ -279,6 +282,18 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
         font-weight: 700;
         font-size: 13px;
       }
+    }
+
+    .language-picker select {
+      min-height: 40px;
+      max-width: 90px;
+      padding: 0 2px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
     }
 
     .notification-wrapper { position: relative; }
@@ -513,6 +528,13 @@ export class NavbarComponent {
 
   showNotifDropdown = signal(false);
   showMobileMenu = signal(false);
+
+  changeLanguage(event: Event): void {
+    const language = (event.target as HTMLSelectElement).value;
+    if (language === 'fr' || language === 'ar' || language === 'darija') {
+      this.i18n.setLanguage(language);
+    }
+  }
 
   toggleNotifDropdown(): void {
     this.showNotifDropdown.update(v => !v);
