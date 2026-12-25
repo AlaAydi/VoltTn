@@ -82,6 +82,10 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+ANOMALY_MODEL_PATH = os.getenv(
+    "ANOMALY_MODEL_PATH",
+    str(BASE_DIR / "ml" / "artifacts" / "volttn_anomaly_model.joblib"),
+)
 
 CORS_ALLOWED_ORIGINS = [
     v.strip()

@@ -1,0 +1,30 @@
+{
+  "training_clients": 135493,
+  "training_positive_clients": 7566,
+  "calibration": {
+    "method": "sigmoid",
+    "cross_validation_folds": 5,
+    "ensemble": false
+  },
+  "alert_threshold": 0.3,
+  "threshold_source": {
+    "validation_alert_capacity": 1033,
+    "selection": "F1 maximal parmi les seuils testes compatibles avec la capacite."
+  },
+  "test_clients_scored": 58069,
+  "test_alerts": 2489,
+  "test_alert_rate": 0.04286280115035561,
+  "probability_min": 3.400421707030805e-06,
+  "probability_max": 0.8927217736004257,
+  "test_labels_available": false,
+  "evaluation_note": "Le jeu test Kaggle ne contient pas target : ces predictions ne mesurent pas la performance du modele.",
+  "files": {
+    "model": "ml\\artifacts\\fraud_model_final.joblib",
+    "scores": "ml\\reports\\client_test_scores.csv",
+    "validation_reference": "ml\\reports\\validation_metrics.json"
+  },
+  "versions": {
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0"
+  }
+}
