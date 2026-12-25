@@ -8,9 +8,11 @@ import {
   NgZone, 
   OnChanges, 
   SimpleChanges,
-  ChangeDetectionStrategy 
+  ChangeDetectionStrategy,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../../core/services/i18n.service';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -36,7 +38,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 
       <div class="meter-live-overlay">
         <div class="live-dot" [style.background-color]="getPowerColor()"></div>
-        <span class="live-label">STEG Smart Meter</span>
+        <span class="live-label">{{ i18n.pick('Compteur intelligent STEG', 'عداد STEG الذكي', 'عداد الستاغ الذكي') }}</span>
         <span class="live-val">{{ powerKw | number:'1.2-2' }} kW</span>
       </div>
     </div>
@@ -135,6 +137,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
   `]
 })
 export class Meter3dComponent implements OnInit, OnDestroy, OnChanges {
+  i18n = inject(I18nService);
   @Input() powerKw = 3.4;
   @Input() todayKwh = 14.8;
 
