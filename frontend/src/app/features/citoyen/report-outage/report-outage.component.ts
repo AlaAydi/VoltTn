@@ -8,6 +8,7 @@ import { OutageService } from '../../../core/services/outage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ElectricityService } from '../../../core/services/electricity.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { OutageType } from '../../../models/outage.model';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
@@ -22,12 +23,12 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       <div class="report-tabs-nav glass-card animate-float">
         <button class="nav-tab-btn" [class.active]="activeTab() === 'report'" (click)="activeTab.set('report')">
           <span class="material-symbols-rounded">add_circle</span>
-          <span>Signaler une Coupure</span>
+          <span>{{ i18n.pick('Signaler une Coupure', 'الإبلاغ عن انقطاع', 'بلّغ على قصّان الضو') }}</span>
         </button>
         <button class="nav-tab-btn" [class.active]="activeTab() === 'track'" (click)="activeTab.set('track')">
           <span class="material-symbols-rounded">local_shipping</span>
-          <span>Suivi de Réclamation en Direct (Type Colis)</span>
-          <span class="tab-badge">1 active</span>
+          <span>{{ i18n.pick('Suivi de Réclamation en Direct (Type Colis)', 'متابعة الشكاية مباشرة', 'تابع الشكاية مباشرة') }}</span>
+          <span class="tab-badge">{{ i18n.pick('1 active', '1 نشطة', '1 نشيطة') }}</span>
         </button>
       </div>
 
@@ -39,9 +40,9 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="header-icon-box">
               <span class="material-symbols-rounded">report_problem</span>
             </div>
-            <h1 class="header-title">Signaler une Coupure d'Électricité</h1>
+            <h1 class="header-title">{{ i18n.pick('Signaler une Coupure d’Électricité', 'الإبلاغ عن انقطاع الكهرباء', 'بلّغ على قصّان الضو') }}</h1>
             <p class="header-desc">
-              Votre signalement est géolocalisé et transmis instantanément au centre de dispatching STEG pour accélérer l'intervention.
+              {{ i18n.pick('Votre signalement est géolocalisé et transmis instantanément au centre de dispatching STEG pour accélérer l’intervention.', 'يُحدَّد موقع بلاغك الجغرافي ويُرسل فوراً إلى مركز توزيع STEG لتسريع التدخل.', 'بلاغك يتحدّد موقعو ويتبعث توّة لمركز توزيع الستاغ باش يسرّع التدخّل.') }}
             </p>
           </div>
 
@@ -49,7 +50,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             
             <div class="form-row">
               <div class="form-group flex-1">
-                <label class="form-label">Gouvernorat :</label>
+                <label class="form-label">{{ i18n.pick('Gouvernorat :', 'الولاية:', 'الولاية:') }}</label>
                 <select class="form-select" [(ngModel)]="governorate" name="governorate" required (change)="onGovChange()">
                   @for (gov of eleService.governorates(); track gov.id) {
                     <option [value]="gov.name">{{ gov.name }} ({{ gov.nameAr }})</option>
@@ -57,13 +58,13 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 </select>
               </div>
               <div class="form-group flex-1">
-                <label class="form-label">Quartier / Cité :</label>
+                <label class="form-label">{{ i18n.pick('Quartier / Cité :', 'الحي / المنطقة:', 'الحي / المنطقة:') }}</label>
                 <input 
                   type="text" 
                   class="form-input" 
                   [(ngModel)]="district" 
                   name="district" 
-                  placeholder="Ex: Cité Ennasr 2" 
+                  [placeholder]="i18n.pick('Ex : Cité Ennasr 2', 'مثال: حي النصر 2', 'مثال: حي النصر 2')"
                   required 
                   (blur)="persistLocation()"
                 />
@@ -72,10 +73,10 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
             <div class="form-group">
               <div class="label-with-action">
-                <label class="form-label">Adresse Précise / Point de Repère :</label>
+                <label class="form-label">{{ i18n.pick('Adresse précise / Point de repère :', 'العنوان الدقيق / معلم قريب:', 'العنوان بالدقّة / علامة قريبة:') }}</label>
                 <button type="button" class="btn-detect-gps" (click)="detectGps()">
                   <span class="material-symbols-rounded">my_location</span>
-                  <span>Détecter ma position GPS</span>
+                  <span>{{ i18n.pick('Détecter ma position GPS', 'تحديد موقعي GPS', 'حدّد موقعي GPS') }}</span>
                 </button>
               </div>
               <input 
@@ -83,16 +84,16 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 class="form-input" 
                 [(ngModel)]="address" 
                 name="address" 
-                placeholder="Ex: Avenue Hédi Nouira, près de la pharmacie de nuit" 
+                [placeholder]="i18n.pick('Ex : Avenue Hédi Nouira, près de la pharmacie', 'مثال: شارع الهادي نويرة، قرب الصيدلية', 'مثال: شارع الهادي نويرة، حدّ الصيدلية')"
                 required 
                 (blur)="persistLocation()"
               />
-              <span class="coord-tag">Coordonnées GPS estimées : {{ lat.toFixed(4) }}°N, {{ lng.toFixed(4) }}°E</span>
+              <span class="coord-tag">{{ i18n.pick('Coordonnées GPS :', 'إحداثيات GPS:', 'إحداثيات GPS:') }} {{ lat.toFixed(4) }}°N, {{ lng.toFixed(4) }}°E</span>
             </div>
 
             <div class="form-row">
               <div class="form-group flex-1">
-                <label class="form-label">Heure de début de la coupure :</label>
+                <label class="form-label">{{ i18n.pick('Heure de début de la coupure :', 'وقت بداية الانقطاع:', 'وقتاش بدا قصّان الضو:') }}</label>
                 <input 
                   type="time" 
                   class="form-input" 
@@ -102,17 +103,17 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 />
               </div>
               <div class="form-group flex-1">
-                <label class="form-label">Ampleur constatée :</label>
+                <label class="form-label">{{ i18n.pick('Ampleur constatée :', 'نطاق الانقطاع:', 'قدّاش من دار متضرّرة:') }}</label>
                 <select class="form-select" [(ngModel)]="estimatedScope" name="estimatedScope">
-                  <option value="MON_FOYER">Mon domicile uniquement (disjoncteur testé)</option>
-                  <option value="IMMEUBLE">Mon immeuble / ma résidence</option>
-                  <option value="RUE">Toute la rue / quartier sans courant</option>
+                  <option value="MON_FOYER">{{ i18n.pick('Mon domicile uniquement (disjoncteur testé)', 'منزلي فقط (تم فحص القاطع)', 'داري وحدها (جرّبت القاطع)') }}</option>
+                  <option value="IMMEUBLE">{{ i18n.pick('Mon immeuble / ma résidence', 'العمارة / الإقامة', 'العمارة / الإقامة متاعي') }}</option>
+                  <option value="RUE">{{ i18n.pick('Toute la rue / quartier sans courant', 'الشارع أو الحي كامل دون كهرباء', 'الشارع ولا الحومة الكل بلا ضو') }}</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Nature constatée de la panne :</label>
+              <label class="form-label">{{ i18n.pick('Nature constatée de la panne :', 'نوع العطب الملاحظ:', 'شنوّة نوع العطب اللي شفتو:') }}</label>
               <div class="types-grid">
                 @for (t of outageTypes; track t.value) {
                   <div 
@@ -121,35 +122,35 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                     (click)="selectedType = t.value"
                   >
                     <span class="material-symbols-rounded">{{ t.icon }}</span>
-                    <span>{{ t.label }}</span>
+                    <span>{{ i18n.pick(t.label, t.labelAr, t.labelDarija) }}</span>
                   </div>
                 }
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Commentaire / Observations :</label>
+              <label class="form-label">{{ i18n.pick('Commentaire / Observations :', 'ملاحظات إضافية:', 'ملاحظات:') }}</label>
               <textarea 
                 class="form-textarea" 
                 rows="3" 
                 [(ngModel)]="notes" 
                 name="notes"
-                placeholder="Ex: Étincelles observées sur le poteau après le coup de vent, plusieurs voisins sont également privés d'électricité."
+                [placeholder]="i18n.pick('Ex : Étincelles observées sur un poteau, plusieurs voisins sont aussi privés d’électricité.', 'مثال: لاحظت شرارات على عمود كهربائي، والجيران أيضاً دون كهرباء.', 'مثال: شفت شرار في عمود، والجيران زادة ما عندهمش ضو.')"
               ></textarea>
             </div>
 
             <!-- Photo Upload Simulation -->
             <div class="form-group">
-              <label class="form-label">Photo du poteau ou câble endommagé (optionnel) :</label>
+              <label class="form-label">{{ i18n.pick('Photo du poteau ou câble endommagé (facultatif) :', 'صورة للعمود أو الكابل المتضرر (اختياري):', 'تصويرة للعمود ولا للكابل المتضرّر (اختياري):') }}</label>
               @if (attachedPhoto()) {
                 <div class="photo-preview-box">
-                  <img [src]="attachedPhoto()" alt="Photo incident" class="preview-img" />
+                  <img [src]="attachedPhoto()" [alt]="i18n.pick('Photo de l’incident', 'صورة العطب', 'تصويرة العطب')" class="preview-img" />
                   <div class="preview-info">
-                    <span class="p-title">Photo_Incident_STEG.jpg</span>
-                    <span class="p-size">1.4 Mo • Géolocalisé</span>
+                    <span class="p-title">{{ i18n.pick('Photo de l’incident', 'صورة العطب', 'تصويرة العطب') }}</span>
+                    <span class="p-size">{{ i18n.pick('Photo géolocalisée', 'صورة محددة الموقع', 'تصويرة بموقعها') }}</span>
                     <button type="button" class="btn-remove-photo" (click)="removePhoto()">
                       <span class="material-symbols-rounded">delete</span>
-                      <span>Supprimer</span>
+                      <span>{{ i18n.pick('Supprimer', 'حذف', 'فسخ') }}</span>
                     </button>
                   </div>
                 </div>
@@ -157,8 +158,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 <label class="photo-mock-box" for="outage-photo">
                   <span class="material-symbols-rounded photo-icon">add_a_photo</span>
                   <div>
-                    <span class="photo-text">Prendre ou joindre une photo de l'avarie</span>
-                    <span class="photo-sub">La photo sera jointe au signalement</span>
+                    <span class="photo-text">{{ i18n.pick('Prendre ou joindre une photo de l’avarie', 'التقط أو أرفق صورة للعطب', 'صوّر ولا أرفق تصويرة للعطب') }}</span>
+                    <span class="photo-sub">{{ i18n.pick('La photo sera jointe au signalement', 'ستُرفق الصورة بالبلاغ', 'التصويرة باش تتبعث مع البلاغ') }}</span>
                   </div>
                   <input id="outage-photo" type="file" accept="image/*" capture="environment" (change)="onPhotoSelected($event)" hidden />
                 </label>
@@ -166,10 +167,10 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             </div>
 
             <div class="actions-row">
-              <a routerLink="/citoyen/dashboard" class="btn-secondary">Annuler</a>
+              <a routerLink="/citoyen/dashboard" class="btn-secondary">{{ i18n.pick('Annuler', 'إلغاء', 'بطّل') }}</a>
               <button type="submit" class="btn-primary flex-1">
                 <span class="material-symbols-rounded">send</span>
-                <span>Envoyer le Signalement à la STEG</span>
+                <span>{{ i18n.pick('Envoyer le signalement à la STEG', 'إرسال البلاغ إلى STEG', 'ابعث البلاغ للستاغ') }}</span>
               </button>
             </div>
 
@@ -185,11 +186,11 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="track-header">
             <div class="track-id-badge">
               <span class="material-symbols-rounded">inventory_2</span>
-              <span>Dossier Réclamation : <strong>{{ trackingTicket.ref }}</strong></span>
+              <span>{{ i18n.pick('Dossier Réclamation :', 'ملف الشكاية:', 'ملف الشكاية:') }} <strong>{{ trackingTicket.ref }}</strong></span>
             </div>
             <span class="track-live-chip">
               <span class="pulse-dot"></span>
-              En cours de traitement
+              {{ i18n.pick('En cours de traitement', 'قيد المعالجة', 'قاعدة تتعالج') }}
             </span>
           </div>
 
@@ -200,12 +201,12 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             </div>
             <div class="ai-content">
               <div class="ai-title-row">
-                <span class="ai-badge">Modèle IA Prédictif</span>
-                <span class="ai-conf">Confiance : 96.4%</span>
+                <span class="ai-badge">{{ i18n.pick('Modèle IA prédictif', 'نموذج تنبؤ بالذكاء الاصطناعي', 'نموذج توقّعي بالذكاء الاصطناعي') }}</span>
+                <span class="ai-conf">{{ i18n.pick('Confiance :', 'نسبة الثقة:', 'نسبة الثقة:') }} 96.4%</span>
               </div>
-              <h3 class="ai-time">Durée Estimée de Rétablissement : <strong>{{ trackingTicket.estimatedTimeRemaining }}</strong></h3>
+              <h3 class="ai-time">{{ i18n.pick('Durée estimée de rétablissement :', 'المدة المقدرة لإعادة الكهرباء:', 'الوقت المتوقع لرجوع الضو:') }} <strong>{{ trackingTicket.estimatedTimeRemaining }}</strong></h3>
               <p class="ai-factors">
-                Facteurs pris en compte : type de panne (<em>{{ trackingTicket.outageType }}</em>), conditions météo actuelles (<em>{{ trackingTicket.weatherCondition }}</em>), et distance du technicien mobile le plus proche (<em>{{ trackingTicket.techDistance }}</em>).
+                {{ i18n.pick('Facteurs pris en compte : type de panne', 'العوامل المعتمدة: نوع العطب', 'العوامل اللي تحسبت: نوع العطب') }} (<em>{{ trackingTicket.outageType }}</em>), {{ i18n.pick('conditions météo actuelles', 'الطقس الحالي', 'الطقس توّة') }} (<em>{{ trackingTicket.weatherCondition }}</em>) {{ i18n.pick('et distance du technicien le plus proche', 'ومسافة أقرب فني', 'وبعد أقرب تقني') }} (<em>{{ trackingTicket.techDistance }}</em>).
               </p>
             </div>
           </div>
@@ -218,9 +219,9 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   <span class="material-symbols-rounded">{{ step.icon }}</span>
                 </div>
                 <div class="step-info">
-                  <strong class="step-label">{{ step.label }}</strong>
+                  <strong class="step-label">{{ i18n.pick(step.label, step.labelAr, step.labelDarija) }}</strong>
                   <span class="step-time">{{ step.time }}</span>
-                  <p class="step-desc">{{ step.desc }}</p>
+                  <p class="step-desc">{{ i18n.pick(step.desc, step.descAr, step.descDarija) }}</p>
                 </div>
                 @if (idx < parcelSteps.length - 1) {
                   <div class="step-connector" [class.active]="currentStepIndex() > idx"></div>
@@ -235,28 +236,28 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               <span class="material-symbols-rounded">engineering</span>
             </div>
             <div class="tech-details">
-              <strong>Équipe STEG Mobilisée : Brigade Nord-Est</strong>
-              <span>Technicien référent : <em>{{ trackingTicket.technicianName }}</em> (Véhicule Nacelle #44)</span>
+              <strong>{{ i18n.pick('Équipe STEG mobilisée : Brigade Nord-Est', 'فريق STEG في الميدان: فرقة الشمال الشرقي', 'فريق الستاغ حاضر: فرقة الشمال الشرقي') }}</strong>
+              <span>{{ i18n.pick('Technicien référent :', 'الفني المسؤول:', 'التقني المسؤول:') }} <em>{{ trackingTicket.technicianName }}</em> ({{ i18n.pick('Véhicule nacelle', 'شاحنة رافعة', 'شاحنة رافعة') }} #44)</span>
               <span class="tech-status">
                 <span class="material-symbols-rounded text-green">near_me</span>
-                Position actuelle : En route vers {{ trackingTicket.district }} (Arrivée dans ~12 min)
+                {{ i18n.pick('Position actuelle : En route vers', 'الموقع الحالي: في الطريق إلى', 'الموقع توّة: في الطريق لـ') }} {{ trackingTicket.district }} ({{ i18n.pick('Arrivée dans ~12 min', 'الوصول خلال 12 دقيقة تقريباً', 'يوصل بعد قرابة 12 دقيقة') }})
               </span>
             </div>
             <button class="btn-secondary" (click)="simulateSmsAlert()">
               <span class="material-symbols-rounded">sms</span>
-              <span>Recevoir Alerte SMS</span>
+              <span>{{ i18n.pick('Recevoir une alerte SMS', 'استلام تنبيه عبر SMS', 'استقبل تنبيه SMS') }}</span>
             </button>
           </div>
 
           <!-- Outils de simulation de l'avancement pour démo -->
           <div class="demo-controls-box glass-panel">
-            <div class="demo-lbl">Simulateur d'Avancement de la Réclamation (Démo) :</div>
+            <div class="demo-lbl">{{ i18n.pick('Simulateur d’avancement de la réclamation (démo) :', 'محاكي تقدم الشكاية (تجريبي):', 'محاكي تقدّم الشكاية (تجربة):') }}</div>
             <div class="demo-btns-row">
-              <button class="btn-step" (click)="advanceStep(0)" [class.active]="currentStepIndex() === 0">1. Signalé</button>
-              <button class="btn-step" (click)="advanceStep(1)" [class.active]="currentStepIndex() === 1">2. Assigné</button>
-              <button class="btn-step" (click)="advanceStep(2)" [class.active]="currentStepIndex() === 2">3. En Route</button>
-              <button class="btn-step" (click)="advanceStep(3)" [class.active]="currentStepIndex() === 3">4. En Réparation</button>
-              <button class="btn-step" (click)="advanceStep(4)" [class.active]="currentStepIndex() === 4">5. Résolu & Rétabli</button>
+              <button class="btn-step" (click)="advanceStep(0)" [class.active]="currentStepIndex() === 0">{{ i18n.pick('1. Signalé', '1. تم التبليغ', '1. تبلّغ') }}</button>
+              <button class="btn-step" (click)="advanceStep(1)" [class.active]="currentStepIndex() === 1">{{ i18n.pick('2. Assigné', '2. تم التعيين', '2. تعيّن') }}</button>
+              <button class="btn-step" (click)="advanceStep(2)" [class.active]="currentStepIndex() === 2">{{ i18n.pick('3. En route', '3. في الطريق', '3. في الطريق') }}</button>
+              <button class="btn-step" (click)="advanceStep(3)" [class.active]="currentStepIndex() === 3">{{ i18n.pick('4. En réparation', '4. قيد الإصلاح', '4. قاعدة تتصلّح') }}</button>
+              <button class="btn-step" (click)="advanceStep(4)" [class.active]="currentStepIndex() === 4">{{ i18n.pick('5. Résolu et rétabli', '5. تم الإصلاح وإعادة الكهرباء', '5. تصلّح ورجع الضو') }}</button>
             </div>
           </div>
 
@@ -828,6 +829,7 @@ export class ReportOutageComponent {
   eleService = inject(ElectricityService);
   authService = inject(AuthService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
   router = inject(Router);
   private http = inject(HttpClient);
 
@@ -845,11 +847,11 @@ export class ReportOutageComponent {
   };
 
   parcelSteps = [
-    { id: 1, label: '1. Signalé', time: '11:15', desc: 'Signalement validé par la STEG et regroupé avec 14 voisins.', icon: 'mark_email_read' },
-    { id: 2, label: '2. Assigné', time: '11:22', desc: 'Affecté au technicien Sami K. (District Ariana Nord).', icon: 'assignment_ind' },
-    { id: 3, label: '3. En Route', time: '11:34', desc: 'Véhicule nacelle #44 en route vers le transformateur.', icon: 'local_shipping' },
-    { id: 4, label: '4. En Réparation', time: 'En cours', desc: 'Remplacement du fusible HT et purge de ligne.', icon: 'build' },
-    { id: 5, label: '5. Rétabli', time: 'Estimé 12:50', desc: 'Courant rétabli et vérification télémétrique.', icon: 'check_circle' }
+    { id: 1, label: '1. Signalé', labelAr: '1. تم التبليغ', labelDarija: '1. تبلّغ', time: '11:15', desc: 'Signalement validé par la STEG et regroupé avec 14 voisins.', descAr: 'تم التحقق من البلاغ لدى STEG وضمّه إلى بلاغات 14 جاراً.', descDarija: 'تثبت البلاغ عند الستاغ وتجمع مع بلاغات 14 جار.', icon: 'mark_email_read' },
+    { id: 2, label: '2. Assigné', labelAr: '2. تم التعيين', labelDarija: '2. تعيّن', time: '11:22', desc: 'Affecté au technicien Sami K. (District Ariana Nord).', descAr: 'أُسند إلى الفني سامي ك. (منطقة أريانة الشمالية).', descDarija: 'تعيّن للتقني سامي ك. (منطقة أريانة الشمالية).', icon: 'assignment_ind' },
+    { id: 3, label: '3. En Route', labelAr: '3. في الطريق', labelDarija: '3. في الطريق', time: '11:34', desc: 'Véhicule nacelle #44 en route vers le transformateur.', descAr: 'الشاحنة الرافعة رقم 44 في طريقها إلى المحول.', descDarija: 'الشاحنة الرافعة رقم 44 ماشية للمحوّل.', icon: 'local_shipping' },
+    { id: 4, label: '4. En Réparation', labelAr: '4. قيد الإصلاح', labelDarija: '4. قاعدة تتصلّح', time: 'En cours', desc: 'Remplacement du fusible HT et purge de ligne.', descAr: 'استبدال منصهر الجهد العالي وإعادة تشغيل الخط.', descDarija: 'تبديل منصهر الضغط العالي وإعادة تشغيل الخط.', icon: 'build' },
+    { id: 5, label: '5. Rétabli', labelAr: '5. عادت الكهرباء', labelDarija: '5. رجع الضو', time: 'Estimé 12:50', desc: 'Courant rétabli et vérification télémétrique.', descAr: 'تمت إعادة التيار والتحقق عن بُعد من الشبكة.', descDarija: 'رجع الضو وتثبتنا من الشبكة عن بُعد.', icon: 'check_circle' }
   ];
 
   governorate = 'Tunis';
@@ -864,11 +866,11 @@ export class ReportOutageComponent {
   notes = '';
   attachedPhoto = signal<string | null>(null);
 
-  outageTypes: { value: OutageType; label: string; icon: string }[] = [
-    { value: 'PANNE_TRANSFORMATEUR', label: 'Transformateur / Quartier', icon: 'electric_meter' },
-    { value: 'LIGNE_COUPEE', label: 'Câble Tombé / Aérien', icon: 'cable' },
-    { value: 'SURCHARGE_RESEAU', label: 'Surcharge & Coupure', icon: 'bolt' },
-    { value: 'INTEMPERIES', label: 'Intempéries / Sirocco', icon: 'storm' }
+  outageTypes: { value: OutageType; label: string; labelAr: string; labelDarija: string; icon: string }[] = [
+    { value: 'PANNE_TRANSFORMATEUR', label: 'Transformateur / Quartier', labelAr: 'المحول / الحي', labelDarija: 'المحوّل / الحومة', icon: 'electric_meter' },
+    { value: 'LIGNE_COUPEE', label: 'Câble tombé / aérien', labelAr: 'كابل ساقط / هوائي', labelDarija: 'كابل طايح / هوائي', icon: 'cable' },
+    { value: 'SURCHARGE_RESEAU', label: 'Surcharge & Coupure', labelAr: 'حمولة زائدة وانقطاع', labelDarija: 'ضغط زايد وقصّان', icon: 'bolt' },
+    { value: 'INTEMPERIES', label: 'Intempéries / Sirocco', labelAr: 'طقس سيئ / شهيلي', labelDarija: 'طقس خايب / شهيلي', icon: 'storm' }
   ];
 
   constructor() {
@@ -904,8 +906,8 @@ export class ReportOutageComponent {
       this.gpsCaptured = true;
     } catch {
       this.notifService.showToast(
-        'Position non restaurée',
-        'La position enregistrée localement est illisible. Détectez à nouveau votre position GPS.',
+        this.i18n.pick('Position non restaurée', 'تعذرت استعادة الموقع', 'ما نجّمش نرجّع الموقع'),
+        this.i18n.pick('La position enregistrée localement est illisible. Détectez à nouveau votre position GPS.', 'تعذر قراءة الموقع المحفوظ. حدّد موقعك GPS من جديد.', 'الموقع المحفوظ ما تقراش. حدّد موقعك GPS من جديد.'),
         'WARNING'
       );
     }
@@ -924,8 +926,8 @@ export class ReportOutageComponent {
       }));
     } catch {
       this.notifService.showToast(
-        'Position non sauvegardée',
-        'Le navigateur n’a pas pu mémoriser votre position. Elle devra être détectée à nouveau après actualisation.',
+        this.i18n.pick('Position non sauvegardée', 'لم يتم حفظ الموقع', 'الموقع ما تسجّلش'),
+        this.i18n.pick('Le navigateur n’a pas pu mémoriser votre position. Elle devra être détectée à nouveau après actualisation.', 'لم يتمكن المتصفح من حفظ موقعك. حدّده مجدداً بعد تحديث الصفحة.', 'المتصفح ما نجّمش يحفظ موقعك. عاود حدّدو بعد ما تجدّد الصفحة.'),
         'WARNING'
       );
     }
@@ -933,7 +935,7 @@ export class ReportOutageComponent {
 
   detectGps(): void {
     if (!navigator.geolocation) {
-      this.notifService.showToast('GPS indisponible', 'Votre navigateur ne prend pas en charge la géolocalisation.', 'WARNING');
+      this.notifService.showToast(this.i18n.pick('GPS indisponible', 'GPS غير متاح', 'GPS موش متاح'), this.i18n.pick('Votre navigateur ne prend pas en charge la géolocalisation.', 'متصفحك لا يدعم تحديد الموقع.', 'المتصفح متاعك ما يدعمش تحديد الموقع.'), 'WARNING');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -944,14 +946,14 @@ export class ReportOutageComponent {
         await this.reverseGeocodePosition();
         this.persistLocation();
         this.notifService.showToast(
-          'Position GPS Détectée',
-          `Position réelle : ${this.address}`,
+          this.i18n.pick('Position GPS détectée', 'تم تحديد الموقع GPS', 'تحدّد الموقع GPS'),
+          `${this.i18n.pick('Position réelle :', 'الموقع الفعلي:', 'الموقع الحقيقي:')} ${this.address}`,
           'SUCCESS'
         );
       },
       () => this.notifService.showToast(
-        'Autorisation GPS requise',
-        'Autorisez la localisation pour envoyer un signalement vérifiable.',
+        this.i18n.pick('Autorisation GPS requise', 'يلزم السماح بتحديد الموقع GPS', 'لازم تسمح بتحديد الموقع GPS'),
+        this.i18n.pick('Autorisez la localisation pour envoyer un signalement vérifiable.', 'اسمح بتحديد موقعك لإرسال بلاغ موثوق.', 'اسمح بتحديد موقعك باش تبعث بلاغ موثوق.'),
         'WARNING'
       ),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
@@ -1029,14 +1031,14 @@ export class ReportOutageComponent {
     const file = input.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      this.notifService.showToast('Photo trop volumineuse', 'Choisissez une image de moins de 5 Mo.', 'WARNING');
+      this.notifService.showToast(this.i18n.pick('Photo trop volumineuse', 'الصورة كبيرة جداً', 'التصويرة كبيرة برشة'), this.i18n.pick('Choisissez une image de moins de 5 Mo.', 'اختر صورة لا يتجاوز حجمها 5 ميغابايت.', 'اختار تصويرة حجمها أقل من 5 ميغابايت.'), 'WARNING');
       input.value = '';
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       this.attachedPhoto.set(String(reader.result));
-      this.notifService.showToast('Photo Attachée', 'Photo réelle ajoutée au rapport.', 'INFO');
+      this.notifService.showToast(this.i18n.pick('Photo ajoutée', 'تمت إضافة الصورة', 'تضافت التصويرة'), this.i18n.pick('La photo a été ajoutée au rapport.', 'تم إرفاق الصورة بالبلاغ.', 'التصويرة ترفقت بالبلاغ.'), 'INFO');
     };
     reader.readAsDataURL(file);
   }
@@ -1050,15 +1052,15 @@ export class ReportOutageComponent {
     const step = this.parcelSteps[idx];
     if (idx === 4) {
       this.notifService.showToast(
-        'Courant Rétabli !',
-        'L\'intervention technique est terminée avec succès. Votre secteur est de nouveau alimenté.',
+        this.i18n.pick('Courant rétabli !', 'عادت الكهرباء!', 'رجع الضو!'),
+        this.i18n.pick('L’intervention technique est terminée. Votre secteur est de nouveau alimenté.', 'انتهى التدخل الفني وعادت الكهرباء إلى منطقتك.', 'وفى التدخل الفني ورجع الضو لمنطقتك.'),
         'SUCCESS',
         6000
       );
     } else {
       this.notifService.showToast(
-        `Statut Réclamation : ${step.label}`,
-        step.desc,
+        `${this.i18n.pick('Statut de la réclamation :', 'حالة الشكاية:', 'حالة الشكاية:')} ${this.i18n.pick(step.label, step.labelAr, step.labelDarija)}`,
+        this.i18n.pick(step.desc, step.descAr, step.descDarija),
         'INFO',
         3500
       );
@@ -1067,8 +1069,8 @@ export class ReportOutageComponent {
 
   simulateSmsAlert(): void {
     this.notifService.showToast(
-      'Notification SMS Programmée',
-      'Un SMS vous sera envoyé dès l\'arrivée du technicien et à la clôture de l\'intervention au +216 20 123 456.',
+      this.i18n.pick('Alerte SMS programmée', 'تمت جدولة تنبيه SMS', 'تجدول تنبيه SMS'),
+      this.i18n.pick('Un SMS vous sera envoyé à l’arrivée du technicien et à la clôture de l’intervention.', 'ستصلك رسالة SMS عند وصول الفني وعند انتهاء التدخل.', 'باش توصلك SMS كي يوصل التقني وكي يوفى التدخل.'),
       'SUCCESS',
       4000
     );
@@ -1077,8 +1079,8 @@ export class ReportOutageComponent {
   async onSubmit(): Promise<void> {
     if (!this.gpsCaptured) {
       this.notifService.showToast(
-        'Position GPS requise',
-        'Détectez votre position réelle avant d’envoyer le signalement.',
+        this.i18n.pick('Position GPS requise', 'يلزم تحديد الموقع GPS', 'لازم تحدّد موقع GPS'),
+        this.i18n.pick('Détectez votre position réelle avant d’envoyer le signalement.', 'حدّد موقعك الفعلي قبل إرسال البلاغ.', 'حدّد موقعك الحقيقي قبل ما تبعث البلاغ.'),
         'WARNING'
       );
       return;
@@ -1096,8 +1098,8 @@ export class ReportOutageComponent {
     });
     if (!report) {
       this.notifService.showToast(
-        'Échec de l’enregistrement',
-        'Le signalement n’a pas été envoyé. Vérifiez votre connexion et réessayez.',
+        this.i18n.pick('Échec de l’enregistrement', 'تعذر حفظ البلاغ', 'ما نجّمش نحفظ البلاغ'),
+        this.i18n.pick('Le signalement n’a pas été envoyé. Vérifiez votre connexion et réessayez.', 'لم يتم إرسال البلاغ. تحقق من اتصالك وحاول مجدداً.', 'البلاغ ما تبعثش. تثبت من الاتصال وعاود جرّب.'),
         'WARNING'
       );
       return;
@@ -1107,8 +1109,8 @@ export class ReportOutageComponent {
     this.activeTab.set('track');
 
     this.notifService.showToast(
-      'Signalement Envoyé à la STEG !',
-      `Référence ${report.reference} enregistrée. Votre suivi en direct de type colis est ouvert ci-dessous.`,
+      this.i18n.pick('Signalement envoyé à la STEG !', 'تم إرسال البلاغ إلى STEG!', 'تبعث البلاغ للستاغ!'),
+      `${this.i18n.pick('Référence', 'المرجع', 'المرجع')} ${report.reference} ${this.i18n.pick('enregistrée. Le suivi en direct est affiché ci-dessous.', 'تم حفظها. تظهر المتابعة المباشرة أدناه.', 'تسجّلت. المتابعة المباشرة تلقاها لتحت.')}`,
       'SUCCESS',
       5000
     );
