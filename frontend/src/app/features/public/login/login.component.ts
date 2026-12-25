@@ -23,7 +23,7 @@ template: `
       </div>
       <h1 class="login-title">{{ i18n.pick('Connexion VoltTN', 'تسجيل الدخول - فولت تونس') }}</h1>
       <p class="login-sub">
-        {{ i18n.pick('Accédez à votre tableau de bord selon vos autorisations', 'ادخل إلى لوحة التحكم الخاصة بدورك') }}
+        {{ i18n.pick('Accédez à votre tableau de bord selon vos autorisations', 'ادخل إلى لوحة التحكم الخاصة بدورك', 'ادخل لفضاء المتابعة متاع دورك') }}
       </p>
     </div>
 
@@ -36,19 +36,19 @@ template: `
 
     <form (ngSubmit)="onSubmit()" class="login-form">
       <div class="form-group">
-        <label class="form-label">{{ i18n.pick('Adresse Email :', 'البريد الإلكتروني :') }}</label>
+        <label class="form-label">{{ i18n.pick('Adresse Email :', 'البريد الإلكتروني :', 'الإيميل:') }}</label>
         <div class="input-with-icon">
           <span class="material-symbols-rounded input-icon">mail</span>
-          <input type="email" class="form-input" [(ngModel)]="email" name="email" placeholder="ex: citoyen@volttn.tn"
+          <input type="email" class="form-input" [(ngModel)]="email" name="email" [placeholder]="i18n.pick('ex. : citoyen@volttn.tn', 'مثال: citoyen@volttn.tn', 'مثال: citoyen@volttn.tn')"
             required />
         </div>
       </div>
 
       <div class="form-group">
         <div class="label-row">
-          <label class="form-label">{{ i18n.pick('Mot de Passe :', 'كلمة المرور :') }}</label>
+          <label class="form-label">{{ i18n.pick('Mot de Passe :', 'كلمة المرور :', 'كلمة السر:') }}</label>
           <a href="javascript:void(0)" class="forgot-link"
-            (click)="openForgotModal()">{{ i18n.pick('Mot de passe oublié ?', 'نسيت كلمة المرور؟') }}</a>
+            (click)="openForgotModal()">{{ i18n.pick('Mot de passe oublié ?', 'نسيت كلمة المرور؟', 'نسيت كلمة السر؟') }}</a>
         </div>
         <div class="input-with-icon">
           <span class="material-symbols-rounded input-icon">lock</span>
@@ -59,7 +59,7 @@ template: `
 
       <button type="submit" class="btn-primary btn-submit">
         <span class="material-symbols-rounded">login</span>
-        <span>{{ i18n.pick('Se Connecter & Accéder au Tableau de Bord', 'تسجيل الدخول والانتقال للوحة التحكم') }}</span>
+        <span>{{ i18n.pick('Se Connecter & Accéder au Tableau de Bord', 'تسجيل الدخول والانتقال للوحة التحكم', 'ادخل لفضاء المتابعة') }}</span>
       </button>
     </form>
 
@@ -81,7 +81,7 @@ template: `
         <p class="modal-desc">
           {{ i18n.pick("Entrez l'adresse email associée à votre compte VoltTN. Nous vous enverrons un lien sécurisé pour redéfinir votre mot de passe.",
      'أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك رابطاً آمناً لإعادة تعيين كلمة المرور.',
-     'اكتب الإيميل متاع حسابك وباش نبعثولك لينك باش تبدل كلمة السر.') }}
+     'اكتب الإيميل متاع حسابك وباش نبعثولك رابط آمن تبدّل بيه كلمة السر.') }}
         </p>
         <label class="form-label">{{ i18n.pick('Votre Email :', 'بريدك الإلكتروني :') }}</label>
         <button class="btn-secondary" (click)="closeForgotModal()">{{ i18n.pick('Annuler', 'إلغاء', 'بطّل') }}</button>
@@ -92,33 +92,33 @@ template: `
       </div>
 
       <p class="modal-desc">
-        Entrez l'adresse email associée à votre compte VoltTN. Nous vous enverrons un lien sécurisé pour redéfinir votre
-        mot de passe.
+        {{ i18n.pick("Entrez l'adresse email associée à votre compte VoltTN. Nous vous enverrons un lien sécurisé pour redéfinir votre mot de passe.",
+          'أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك رابطاً آمناً لإعادة تعيين كلمة المرور.',
+          'اكتب الإيميل متاع حسابك وباش نبعثولك رابط آمن تبدّل بيه كلمة السر.') }}
       </p>
 
       @if (resetSent()) {
       <div class="success-banner animate-float">
         <span class="material-symbols-rounded text-green">mark_email_read</span>
         <div>
-          <strong>Email envoyé !</strong>
-          <p>Un lien de réinitialisation et un code temporaire ont été transmis à <strong>{{ forgotEmail }}</strong>.
-          </p>
+          <strong>{{ i18n.pick('Email envoyé !', 'تم إرسال البريد الإلكتروني!', 'بعثنالك الإيميل!') }}</strong>
+          <p>{{ i18n.pick('Un lien de réinitialisation et un code temporaire ont été transmis à', 'تم إرسال رابط إعادة التعيين ورمز مؤقت إلى', 'بعثنالك رابط تبديل كلمة السر وكود وقتي لـ') }} <strong>{{ forgotEmail }}</strong>.</p>
         </div>
       </div>
       } @else {
       <div class="form-group">
-        <label class="form-label">Votre Email :</label>
+        <label class="form-label">{{ i18n.pick('Votre Email :', 'بريدك الإلكتروني :', 'الإيميل متاعك:') }}</label>
         <div class="input-with-icon">
           <span class="material-symbols-rounded input-icon">mail</span>
-          <input type="email" class="form-input" [(ngModel)]="forgotEmail" placeholder="ex: citoyen@volttn.tn" />
+          <input type="email" class="form-input" [(ngModel)]="forgotEmail" [placeholder]="i18n.pick('ex. : citoyen@volttn.tn', 'مثال: citoyen@volttn.tn', 'مثال: citoyen@volttn.tn')" />
         </div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" (click)="closeForgotModal()">Annuler</button>
+        <button type="button" class="btn-secondary" (click)="closeForgotModal()">{{ i18n.pick('Annuler', 'إلغاء', 'بطّل') }}</button>
         <button type="button" class="btn-primary" (click)="sendResetLink()">
           <span class="material-symbols-rounded">send</span>
-          <span>Envoyer les instructions</span>
+          <span>{{ i18n.pick('Envoyer les instructions', 'إرسال التعليمات', 'ابعث التعليمات') }}</span>
         </button>
       </div>
       }
@@ -450,13 +450,13 @@ this.showForgotModal.set(false);
 
 sendResetLink(): void {
 if (!this.forgotEmail.trim()) {
-alert('Veuillez renseigner votre adresse email.');
+alert(this.i18n.pick('Veuillez renseigner votre adresse email.', 'يرجى إدخال بريدك الإلكتروني.', 'عمّر الإيميل متاعك. '));
 return;
 }
 this.resetSent.set(true);
 this.notifService.showToast(
-'Lien de réinitialisation envoyé !',
-`Instructions transmises à ${this.forgotEmail} avec un code temporaire.`,
+this.i18n.pick('Lien de réinitialisation envoyé !', 'تم إرسال رابط إعادة التعيين!', 'بعثنالك رابط تبديل كلمة السر!'),
+this.i18n.pick(`Instructions transmises à ${this.forgotEmail} avec un code temporaire.`, `تم إرسال التعليمات إلى ${this.forgotEmail} مع رمز مؤقت.`, `بعثنالك التعليمات على ${this.forgotEmail} ومعاهم كود وقتي.`),
 'SUCCESS',
 5000
 );
@@ -466,7 +466,7 @@ async onSubmit(): Promise<void> {
   this.errorMessage = '';
 
   if (!this.email.trim() || !this.password.trim()) {
-  this.errorMessage = 'Veuillez saisir votre email et votre mot de passe.';
+  this.errorMessage = this.i18n.pick('Veuillez saisir votre email et votre mot de passe.', 'يرجى إدخال بريدك الإلكتروني وكلمة المرور.', 'عمّر الإيميل وكلمة السر متاعك.');
   return;
   }
 
@@ -475,12 +475,12 @@ async onSubmit(): Promise<void> {
   if (res.success && res.user) {
   this.notifService.showToast(
   `Bienvenue, ${res.user.name} !`,
-  `Connexion réussie avec le rôle ${res.user.role}.`,
+  this.i18n.pick(`Connexion réussie avec le rôle ${res.user.role}.`, `تم تسجيل الدخول بنجاح بدور ${res.user.role}.`, `دخلت بنجاح بدور ${res.user.role}.`),
   'SUCCESS',
   3500
   );
   } else {
-  this.errorMessage = res.message || 'Identifiants incorrects.';
+  this.errorMessage = res.message || this.i18n.pick('Identifiants incorrects.', 'بيانات الدخول غير صحيحة.', 'معلومات الدخول غالطة.');
   }
   }
   }
