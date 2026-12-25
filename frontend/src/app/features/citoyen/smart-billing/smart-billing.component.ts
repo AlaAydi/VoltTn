@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CitizenService } from '../../../core/services/citizen.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
 export interface MeterReading {
@@ -30,26 +31,26 @@ export interface MeterReading {
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">receipt_long</span>
-              Facturation Intelligente STEG & IA
+              {{ i18n.pick('Facturation intelligente STEG & IA', 'الفوترة الذكية من STEG والذكاء الاصطناعي', 'الفوترة الذكية من الستاغ والذكاء الاصطناعي') }}
             </span>
-            <span class="glass-badge badge-sky">OCR Compteur par Vision</span>
-            <span class="glass-badge badge-nature">Tarif Basse Tension Réglementé</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('Lecture OCR du compteur', 'قراءة العداد بتقنية OCR', 'قراءة العداد بتقنية OCR') }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Tarif basse tension réglementé', 'تعريفة الجهد المنخفض الرسمية', 'تعريفة الجهد المنخفض الرسمية') }}</span>
           </div>
-          <h1 class="header-title">Facture Prédictive & Relève par Photo</h1>
+          <h1 class="header-title">{{ i18n.pick('Facture prédictive & relevé par photo', 'فاتورة تقديرية وقراءة بالصور', 'فاتورة تقديرية وقراءة بالتصويرة') }}</h1>
           <p class="header-desc">
-            Comprenez chaque millime de votre facture STEG, simulez vos économies d'énergie et photographiez votre compteur pour une relève certifiée sans attendre le passage du contrôleur.
+            {{ i18n.pick('Comprenez votre facture STEG, estimez vos économies et photographiez votre compteur pour transmettre un relevé certifié.', 'افهم فاتورة STEG، وقدّر مدخراتك، وصوّر عدادك لإرسال قراءة موثوقة.', 'افهم فاتورة الستاغ، واحسب التوفير، وصوّر العداد باش تبعث قراءة موثوقة.') }}
           </p>
         </div>
         
         <div class="bill-summary-pill glass-panel" appTilt3d [maxTilt]="6">
-          <span class="pill-label">Facture Estimée du Mois en cours :</span>
+          <span class="pill-label">{{ i18n.pick('Facture estimée du mois :', 'الفاتورة المقدرة لهذا الشهر:', 'الفاتورة التقديرية للشهر هذا:') }}</span>
           <div class="pill-amount">
             <span class="currency">DT</span>
             <span class="amount">{{ currentBillEstimate() | number:'1.2-2' }}</span>
           </div>
           <span class="pill-trend" [class.trend-down]="isBillLowerThanLastMonth()">
             <span class="material-symbols-rounded">{{ isBillLowerThanLastMonth() ? 'trending_down' : 'trending_up' }}</span>
-            <span>{{ isBillLowerThanLastMonth() ? '-8% vs mois dernier' : '+14% vs mois dernier' }}</span>
+            <span>{{ isBillLowerThanLastMonth() ? i18n.pick('-8% vs mois dernier', 'أقل بـ8% من الشهر الماضي', 'ناقص 8% على الشهر اللي فات') : i18n.pick('+14% vs mois dernier', 'أكثر بـ14% من الشهر الماضي', 'زايد 14% على الشهر اللي فات') }}</span>
           </span>
         </div>
       </div>
@@ -58,19 +59,19 @@ export interface MeterReading {
       <div class="billing-tabs-nav glass-card">
         <button class="tab-btn" [class.active]="activeTab() === 'explainer'" (click)="activeTab.set('explainer')">
           <span class="material-symbols-rounded">psychology</span>
-          <span>Explicateur de Facture IA</span>
+          <span>{{ i18n.pick('Explication de facture par IA', 'شرح الفاتورة بالذكاء الاصطناعي', 'شرح الفاتورة بالذكاء الاصطناعي') }}</span>
         </button>
         <button class="tab-btn" [class.active]="activeTab() === 'ocr'" (click)="activeTab.set('ocr')">
           <span class="material-symbols-rounded">document_scanner</span>
-          <span>Relève Compteur par Photo OCR</span>
+          <span>{{ i18n.pick('Lecture du compteur par photo OCR', 'قراءة العداد بالصورة OCR', 'قراءة العداد بالتصويرة OCR') }}</span>
         </button>
         <button class="tab-btn" [class.active]="activeTab() === 'whatif'" (click)="activeTab.set('whatif')">
           <span class="material-symbols-rounded">tune</span>
-          <span>Simulateur « Et si... » IA</span>
+          <span>{{ i18n.pick('Simulateur IA « Et si… »', 'محاكي الذكاء الاصطناعي «ماذا لو؟»', 'محاكي الذكاء الاصطناعي «كان…»') }}</span>
         </button>
         <button class="tab-btn" [class.active]="activeTab() === 'history'" (click)="activeTab.set('history')">
           <span class="material-symbols-rounded">history</span>
-          <span>Historique des Relevés ({{ readings().length }})</span>
+          <span>{{ i18n.pick('Historique des relevés', 'سجل القراءات', 'سجل القراءات') }} ({{ readings().length }})</span>
         </button>
       </div>
 
@@ -82,10 +83,10 @@ export interface MeterReading {
           <div class="steptiers-card glass-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Décomposition par Tranches Tarifaires STEG</h2>
-                <p class="card-subtitle">Tarif progressif appliqué à vos <strong>{{ citizenService.consumption().monthForecastKwh }} kWh</strong> estimés ce mois-ci :</p>
+                <h2 class="card-title">{{ i18n.pick('Détail des tranches tarifaires STEG', 'تفصيل شرائح تعريفة STEG', 'تفصيل شرائح تعريفة الستاغ') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick('Tarif progressif appliqué à vos', 'التعريفة التصاعدية المطبقة على', 'التعريفة التصاعدية على') }} <strong>{{ citizenService.consumption().monthForecastKwh }} kWh</strong> {{ i18n.pick('estimés ce mois-ci :', 'المقدرة لهذا الشهر:', 'المتوقعة للشهر هذا:') }}</p>
               </div>
-              <span class="glass-badge badge-sun">Grille Officielle BT</span>
+              <span class="glass-badge badge-sun">{{ i18n.pick('Tarif officiel basse tension', 'التعريفة الرسمية للجهد المنخفض', 'التعريفة الرسمية للجهد المنخفض') }}</span>
             </div>
 
             <div class="tiers-bars-stack">
@@ -93,7 +94,7 @@ export interface MeterReading {
                 <div class="tier-item" [class.active]="tier.kwhInTier > 0">
                   <div class="tier-info-row">
                     <div class="tier-name-box">
-                      <strong class="t-name">{{ tier.tierName }}</strong>
+                      <strong class="t-name">{{ i18n.pick(tier.tierName, tier.tierNameAr, tier.tierNameDarija) }}</strong>
                       <span class="t-rate">{{ tier.unitPrice }} DT / kWh</span>
                     </div>
                     <div class="tier-calc">
@@ -109,26 +110,26 @@ export interface MeterReading {
                       [ngClass]="'fill-' + tier.color"
                     ></div>
                   </div>
-                  <span class="t-range">{{ tier.rangeLabel }}</span>
+                  <span class="t-range">{{ i18n.pick(tier.rangeLabel, tier.rangeLabelAr, tier.rangeLabelDarija) }}</span>
                 </div>
               }
             </div>
 
             <div class="fixed-taxes-panel glass-panel">
               <div class="tax-row">
-                <span>Redevance fixe puissance & compteur :</span>
+                <span>{{ i18n.pick('Redevance fixe puissance et compteur :', 'المعلوم القار للقدرة والعداد:', 'المعلوم القار للقدرة والعداد:') }}</span>
                 <strong>4.200 DT</strong>
               </div>
               <div class="tax-row">
-                <span>Taxe municipale (FODEC / Électrification) :</span>
+                <span>{{ i18n.pick('Taxe municipale (FODEC / électrification) :', 'الأداء البلدي (FODEC / الكهرباء):', 'الأداء البلدي (FODEC / الكهرباء):') }}</span>
                 <strong>3.800 DT</strong>
               </div>
               <div class="tax-row">
-                <span>TVA (7% sur l'énergie consommée) :</span>
+                <span>{{ i18n.pick('TVA (7% sur l’énergie consommée) :', 'الأداء على القيمة المضافة (7%):', 'الأداء على القيمة المضافة (7%):') }}</span>
                 <strong>{{ (currentBillEstimate() * 0.07) | number:'1.3-3' }} DT</strong>
               </div>
               <div class="tax-total-row">
-                <span>Total Facture TTC :</span>
+                <span>{{ i18n.pick('Total de la facture TTC :', 'إجمالي الفاتورة مع الأداءات:', 'مجموع الفاتورة بالأداءات:') }}</span>
                 <strong class="text-sun">{{ currentBillEstimate() | number:'1.3-3' }} DT</strong>
               </div>
             </div>
@@ -138,10 +139,10 @@ export interface MeterReading {
           <div class="causes-card glass-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Diagnostic des Causes de Variation (IA)</h2>
-                <p class="card-subtitle">Comparaison intelligente par rapport au même mois de l'année précédente :</p>
+                <h2 class="card-title">{{ i18n.pick('Analyse des variations par IA', 'تحليل تغيّر الاستهلاك بالذكاء الاصطناعي', 'تحليل تغيّر الاستهلاك بالذكاء الاصطناعي') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick('Comparaison avec le même mois de l’année précédente :', 'مقارنة مع الشهر نفسه من السنة الماضية:', 'مقارنة مع نفس الشهر من العام اللي فات:') }}</p>
               </div>
-              <span class="glass-badge badge-coral">Écart Détecté : +14%</span>
+              <span class="glass-badge badge-coral">{{ i18n.pick('Écart détecté :', 'تم رصد فرق:', 'تسجّل فرق:') }} +14%</span>
             </div>
 
             <div class="causes-breakdown-list">
@@ -151,10 +152,10 @@ export interface MeterReading {
                 </div>
                 <div class="cause-content">
                   <div class="cause-title-row">
-                    <strong>Vague de Canicule (+4.2°C)</strong>
+                    <strong>{{ i18n.pick('Vague de chaleur (+4.2°C)', 'موجة حر (+4.2°C)', 'موجة سخانة (+4.2°C)') }}</strong>
                     <span class="impact-val text-coral">+18.400 DT</span>
                   </div>
-                  <p class="cause-desc">La climatisation a fonctionné 3.5 heures de plus par jour pendant les 5 jours de pic de chaleur.</p>
+                  <p class="cause-desc">{{ i18n.pick('La climatisation a fonctionné 3,5 heures de plus par jour pendant les 5 jours de forte chaleur.', 'عمل المكيف 3.5 ساعات إضافية يومياً خلال أيام الحر الخمسة.', 'المكيف خدم 3.5 ساعات زيادة كل نهار في أيام السخانة الخمسة.') }}</p>
                 </div>
               </div>
 
@@ -164,10 +165,10 @@ export interface MeterReading {
                 </div>
                 <div class="cause-content">
                   <div class="cause-title-row">
-                    <strong>Chauffe-eau en Heures Pleines</strong>
+                    <strong>{{ i18n.pick('Chauffe-eau utilisé aux heures pleines', 'استعمال سخان الماء في أوقات الذروة', 'سخان الماء يخدم في وقت الذروة') }}</strong>
                     <span class="impact-val text-sun">+7.800 DT</span>
                   </div>
-                  <p class="cause-desc">Déclenchements fréquents entre 19h et 21h (tranche tarifaire la plus élevée).</p>
+                  <p class="cause-desc">{{ i18n.pick('Utilisation fréquente entre 19 h et 21 h, pendant la tranche la plus chère.', 'استعمال متكرر بين السابعة والتاسعة مساءً، وهي الشريحة الأعلى سعراً.', 'استعمال متكرر بين السبعة والتسعة متاع الليل، وقت التعريفة الأغلى.') }}</p>
                 </div>
               </div>
 
@@ -177,10 +178,10 @@ export interface MeterReading {
                 </div>
                 <div class="cause-content">
                   <div class="cause-title-row">
-                    <strong>Compensation Solaire Photovoltaïque</strong>
+                    <strong>{{ i18n.pick('Compensation solaire photovoltaïque', 'تعويض بالطاقة الشمسية الكهروضوئية', 'تعويض بالطاقة الشمسية') }}</strong>
                     <span class="impact-val text-nature">-12.600 DT</span>
                   </div>
-                  <p class="cause-desc">Vos panneaux ont produit 62 kWh injectés sur le réseau, réduisant directement la tranche 3.</p>
+                  <p class="cause-desc">{{ i18n.pick('Vos panneaux ont produit 62 kWh injectés sur le réseau, réduisant la tranche 3.', 'أنتجت ألواحك 62 kWh تم ضخها في الشبكة، مما خفّض الشريحة الثالثة.', 'ألواحك أنتجت 62 kWh وتبعت للشبكة، ونقصت الشريحة الثالثة.') }}</p>
                 </div>
               </div>
             </div>
@@ -189,8 +190,8 @@ export interface MeterReading {
             <div class="ai-recommendation-box glass-panel">
               <span class="material-symbols-rounded ai-sparkle">tips_and_updates</span>
               <div>
-                <strong>Recommandation du Conseiller IA :</strong>
-                <p>En ajustant votre thermostat de climatisation de 23°C à 26°C et en programmant votre chauffe-eau à 23h00, vous basculerez 100% de votre surconsommation dans la Tranche 2 économique, économisant ainsi <strong>24.500 DT</strong> le mois prochain.</p>
+                <strong>{{ i18n.pick('Recommandation du conseiller IA :', 'توصية مستشار الذكاء الاصطناعي:', 'نصيحة مستشار الذكاء الاصطناعي:') }}</strong>
+                <p>{{ i18n.pick('Réglez la climatisation à 26°C et programmez le chauffe-eau à 23 h pour économiser', 'اضبط المكيف على 26° وبرمج سخان الماء على الساعة 23 لتوفير', 'هبّط المكيف لـ26° وبرمج سخان الماء للـ23 باش توفّر') }} <strong>24.500 DT</strong> {{ i18n.pick('le mois prochain.', 'الشهر القادم.', 'الشهر الجاي.') }}</p>
               </div>
             </div>
 
@@ -206,8 +207,8 @@ export interface MeterReading {
           <div class="ocr-scanner-card glass-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Scanner Intelligent de Compteur STEG</h2>
-                <p class="card-subtitle">Photographiez votre cadran : l'algorithme de vision par ordinateur lit les rouleaux et extrait l'index certifié.</p>
+                <h2 class="card-title">{{ i18n.pick('Scanner intelligent de compteur STEG', 'ماسح ذكي لعداد STEG', 'ماسح ذكي لعداد الستاغ') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick('Photographiez votre cadran : l’algorithme lit les chiffres et extrait l’index.', 'صوّر شاشة العداد: تقوم الخوارزمية بقراءة الأرقام واستخراج المؤشر.', 'صوّر شاشة العداد: الخوارزمية تقرا الأرقام وتستخرج المؤشر.') }}</p>
               </div>
               <span class="glass-badge badge-sky">Vision AI v2.4</span>
             </div>
@@ -217,12 +218,12 @@ export interface MeterReading {
                 <div class="upload-placeholder" (click)="simulatePhotoUpload()">
                   <span class="material-symbols-rounded camera-icon">photo_camera</span>
                   <div class="placeholder-text">
-                    <strong>Prendre une photo ou importer un cliché</strong>
-                    <span>Cadrez les 6 chiffres du cadran (kWh)</span>
+                    <strong>{{ i18n.pick('Prendre ou importer une photo', 'التقط أو استورد صورة', 'صوّر ولا استورد تصويرة') }}</strong>
+                    <span>{{ i18n.pick('Cadrez les 6 chiffres du cadran (kWh)', 'وجّه الكاميرا نحو أرقام العداد الستة (kWh)', 'صوّر الأرقام الستة متاع العداد (kWh)') }}</span>
                   </div>
                   <button type="button" class="btn-primary">
                     <span class="material-symbols-rounded">upload</span>
-                    <span>Sélectionner une Photo de Compteur</span>
+                    <span>{{ i18n.pick('Sélectionner une photo du compteur', 'اختيار صورة العداد', 'اختار تصويرة العداد') }}</span>
                   </button>
                 </div>
               } @else {
@@ -232,13 +233,13 @@ export interface MeterReading {
                   <!-- Boîte englobante verte OCR animée -->
                   <div class="ocr-bounding-box" [class.scanning]="isScanning()">
                     <div class="laser-scanner-line"></div>
-                    <span class="ocr-tag">INDEX DÉTECTÉ : {{ detectedIndex() }} kWh</span>
+                    <span class="ocr-tag">{{ i18n.pick('Index détecté :', 'المؤشر المكتشف:', 'المؤشر اللي تلقى:') }} {{ detectedIndex() }} kWh</span>
                   </div>
 
                   @if (isScanning()) {
                     <div class="scan-overlay">
                       <span class="material-symbols-rounded spinner-icon">hourglass_top</span>
-                      <span>Extraction neuronale des chiffres en cours...</span>
+                      <span>{{ i18n.pick('Lecture des chiffres en cours…', 'جارٍ استخراج الأرقام…', 'قاعدين نقراو في الأرقام…') }}</span>
                     </div>
                   }
                 </div>
@@ -248,7 +249,7 @@ export interface MeterReading {
             @if (scannedImage() && !isScanning()) {
               <div class="scan-result-panel glass-panel">
                 <div class="detected-display">
-                  <span class="d-label">Index Détecté par OCR :</span>
+                  <span class="d-label">{{ i18n.pick('Index détecté par OCR :', 'المؤشر المكتشف بتقنية OCR:', 'المؤشر اللي تلقى بـOCR:') }}</span>
                   <div class="digits-odometer">
                     @for (digit of detectedIndex().toString().padStart(6, '0').split(''); track $index) {
                       <span class="digit-box">{{ digit }}</span>
@@ -258,7 +259,7 @@ export interface MeterReading {
                 </div>
 
                 <div class="verification-controls">
-                  <label class="form-label">Ajuster manuellement si nécessaire :</label>
+                  <label class="form-label">{{ i18n.pick('Ajuster manuellement si nécessaire :', 'عدّل القراءة يدوياً عند الحاجة:', 'بدّل القراءة بيدك كان يلزم:') }}</label>
                   <div class="input-with-button">
                     <input 
                       type="number" 
@@ -268,11 +269,11 @@ export interface MeterReading {
                     />
                     <button class="btn-primary" (click)="submitReading()">
                       <span class="material-symbols-rounded">check_circle</span>
-                      <span>Valider & Transmettre à la STEG</span>
+                      <span>{{ i18n.pick('Valider et transmettre à la STEG', 'تأكيد وإرسال القراءة إلى STEG', 'أكد وابعث القراءة للستاغ') }}</span>
                     </button>
                     <button class="btn-secondary" (click)="resetScanner()">
                       <span class="material-symbols-rounded">refresh</span>
-                      <span>Reprendre</span>
+                      <span>{{ i18n.pick('Reprendre', 'إعادة المحاولة', 'عاود') }}</span>
                     </button>
                   </div>
                 </div>
@@ -281,7 +282,7 @@ export interface MeterReading {
                   <div class="validation-error-alert animate-float">
                     <span class="material-symbols-rounded">warning</span>
                     <div>
-                      <strong>Erreur de Cohérence Détectée :</strong>
+                      <strong>{{ i18n.pick('Incohérence détectée :', 'تم اكتشاف عدم تطابق:', 'تلقى اختلاف:') }}</strong>
                       <p>{{ validationError() }}</p>
                     </div>
                   </div>
@@ -293,35 +294,35 @@ export interface MeterReading {
 
           <!-- Guide pour une bonne photo -->
           <div class="ocr-guide-card glass-card">
-            <h3 class="guide-title">Contrôles de Validité Automatisés</h3>
+            <h3 class="guide-title">{{ i18n.pick('Contrôles automatiques de validité', 'فحوصات آلية للتحقق من صحة القراءة', 'تثبّت آلي من صحة القراءة') }}</h3>
             <div class="rules-list">
               <div class="rule-item">
                 <span class="material-symbols-rounded check-icon text-nature">check_circle</span>
                 <div>
-                  <strong>Contrôle de Monotonie :</strong>
-                  <p>L'index ne peut jamais être inférieur à votre dernier relevé validé ({{ lastValidatedIndex }} kWh).</p>
+                  <strong>{{ i18n.pick('Vérification de progression :', 'التحقق من تسلسل القراءات:', 'التثبت من تدرّج القراءات:') }}</strong>
+                  <p>{{ i18n.pick('L’index ne peut pas être inférieur à votre dernière lecture validée', 'لا يمكن أن يكون المؤشر أقل من آخر قراءة مؤكدة لديك', 'المؤشر ما ينجمش يكون أقل من آخر قراءة متثبت منها') }} ({{ lastValidatedIndex }} kWh).</p>
                 </div>
               </div>
               <div class="rule-item">
                 <span class="material-symbols-rounded check-icon text-nature">check_circle</span>
                 <div>
-                  <strong>Plafond de Vraisemblance :</strong>
-                  <p>Une hausse supérieure à 2 500 kWh en 30 jours déclenche automatiquement une double vérification humaine.</p>
+                  <strong>{{ i18n.pick('Seuil de vraisemblance :', 'حدّ التحقق من المعقولية:', 'حدّ التثبت من المعقولية:') }}</strong>
+                  <p>{{ i18n.pick('Une hausse supérieure à 2 500 kWh en 30 jours déclenche une double vérification.', 'تؤدي زيادة تتجاوز 2,500 kWh خلال 30 يوماً إلى تحقق إضافي.', 'زيادة أكثر من 2,500 kWh في 30 نهار تستوجب تثبت إضافي.') }}</p>
                 </div>
               </div>
               <div class="rule-item">
                 <span class="material-symbols-rounded check-icon text-nature">check_circle</span>
                 <div>
-                  <strong>Horodatage & Métadonnées EXIF :</strong>
-                  <p>La date et l'heure de la prise de vue sont cryptographiquement signées pour éviter toute contestation.</p>
+                  <strong>{{ i18n.pick('Horodatage et métadonnées EXIF :', 'التوقيت وبيانات EXIF:', 'التوقيت ومعطيات EXIF:') }}</strong>
+                  <p>{{ i18n.pick('La date et l’heure de la photo sont enregistrées pour garantir sa traçabilité.', 'يتم تسجيل تاريخ ووقت الصورة لضمان إمكانية التحقق منها.', 'يتسجل تاريخ ووقت التصويرة باش تنجم تتثبت منها.') }}</p>
                 </div>
               </div>
             </div>
 
             <div class="meter-info-card glass-panel">
-              <span class="lbl">Compteur Associé Actif :</span>
-              <strong>MTR-TN-882419 (Électronique Monophasé)</strong>
-              <span>Dernier relevé STEG : <strong>15 Septembre 2025 (48 100 kWh)</strong></span>
+              <span class="lbl">{{ i18n.pick('Compteur actif associé :', 'العداد النشط المرتبط:', 'العداد النشيط المرتبط:') }}</span>
+              <strong>MTR-TN-882419 ({{ i18n.pick('électronique monophasé', 'إلكتروني أحادي الطور', 'إلكتروني أحادي الطور') }})</strong>
+              <span>{{ i18n.pick('Dernière lecture STEG :', 'آخر قراءة من STEG:', 'آخر قراءة من الستاغ:') }} <strong>15 septembre 2025 (48 100 kWh)</strong></span>
             </div>
           </div>
 
@@ -335,12 +336,12 @@ export interface MeterReading {
           <div class="sim-controls-card glass-card">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Simulateur d'Économies Énergétiques « Et si... »</h2>
-                <p class="card-subtitle">Testez en direct l'impact financier de vos changements d'habitudes sur votre prochaine facture STEG.</p>
+                <h2 class="card-title">{{ i18n.pick('Simulateur d’économies « Et si… »', 'محاكي التوفير «ماذا لو؟»', 'محاكي التوفير «كان…»') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick('Estimez l’impact de vos changements d’habitudes sur votre prochaine facture.', 'اختبر أثر تغيير عاداتك على فاتورتك القادمة.', 'جرّب تأثير تبديل عاداتك على فاتورتك الجاية.') }}</p>
               </div>
               <button class="btn-secondary" (click)="resetSimulation()">
                 <span class="material-symbols-rounded">restart_alt</span>
-                <span>Réinitialiser</span>
+                <span>{{ i18n.pick('Réinitialiser', 'إعادة الضبط', 'عاود من الأول') }}</span>
               </button>
             </div>
 
@@ -351,8 +352,8 @@ export interface MeterReading {
                   <div class="icon-label">
                     <span class="material-symbols-rounded text-coral">ac_unit</span>
                     <div>
-                      <strong>Climatisation / Chauffage Réversible</strong>
-                      <span>Température de consigne souhaitée</span>
+                      <strong>{{ i18n.pick('Climatisation / chauffage réversible', 'التكييف / التدفئة العكسية', 'التكييف / التدفئة العكسية') }}</strong>
+                      <span>{{ i18n.pick('Température souhaitée', 'درجة الحرارة المطلوبة', 'الحرارة اللي تحب عليها') }}</span>
                     </div>
                   </div>
                   <strong class="sim-val text-coral">{{ acTemp() }} °C</strong>
@@ -367,9 +368,9 @@ export interface MeterReading {
                   class="range-slider"
                 />
                 <div class="range-labels">
-                  <span>20°C (Gourmand)</span>
-                  <span class="highlight">26°C (Recommandé STEG)</span>
-                  <span>28°C (Éco Max)</span>
+                  <span>20°C ({{ i18n.pick('élevé', 'استهلاك مرتفع', 'استهلاك كبير') }})</span>
+                  <span class="highlight">26°C ({{ i18n.pick('recommandé par STEG', 'موصى به من STEG', 'تنصح بيه الستاغ') }})</span>
+                  <span>28°C ({{ i18n.pick('économie maximale', 'أقصى توفير', 'أقصى توفير') }})</span>
                 </div>
               </div>
 
@@ -379,8 +380,8 @@ export interface MeterReading {
                   <div class="icon-label">
                     <span class="material-symbols-rounded text-sky">local_laundry_service</span>
                     <div>
-                      <strong>Décalage Appareils en Heures Creuses (22h - 06h)</strong>
-                      <span>Part des machines lancées la nuit</span>
+                      <strong>{{ i18n.pick('Utilisation des heures creuses (22 h - 06 h)', 'استعمال أوقات التعريفة المخفضة (22:00 - 06:00)', 'استعمال وقت التعريفة الناقصة (22:00 - 06:00)') }}</strong>
+                      <span>{{ i18n.pick('Part des appareils utilisés la nuit', 'نسبة الأجهزة المستعملة ليلاً', 'قدّاش من جهاز يخدم بالليل') }}</span>
                     </div>
                   </div>
                   <strong class="sim-val text-sky">{{ offPeakShiftPct() }}%</strong>
@@ -402,8 +403,8 @@ export interface MeterReading {
                   <div class="icon-label">
                     <span class="material-symbols-rounded text-sun">lightbulb</span>
                     <div>
-                      <strong>Remplacement Ampoules par des LED</strong>
-                      <span>Nombre d'ampoules changées</span>
+                      <strong>{{ i18n.pick('Remplacer les ampoules par des LED', 'استبدال المصابيح بمصابيح LED', 'بدّل اللمبات بـLED') }}</strong>
+                      <span>{{ i18n.pick('Nombre d’ampoules remplacées', 'عدد المصابيح المستبدلة', 'عدد اللمبات اللي تبدّلت') }}</span>
                     </div>
                   </div>
                   <strong class="sim-val text-sun">{{ ledBulbs() }} ampoules</strong>
@@ -424,8 +425,8 @@ export interface MeterReading {
                 <div class="icon-label">
                   <span class="material-symbols-rounded text-nature">power_settings_new</span>
                   <div>
-                    <strong>Couper les Veilles la Nuit (Multiprises à interrupteur)</strong>
-                    <span>TV, décodeur, box internet, console</span>
+                    <strong>{{ i18n.pick('Éteindre les appareils en veille la nuit', 'إيقاف الأجهزة في وضع الاستعداد ليلاً', 'طفّي الأجهزة اللي تبقى شاعلة بالليل') }}</strong>
+                    <span>TV, {{ i18n.pick('décodeur, routeur internet, console', 'جهاز الاستقبال، موجّه الإنترنت، منصة ألعاب', 'الريسيفر، الراوتر، آلة الألعاب') }}</span>
                   </div>
                 </div>
                 <label class="switch">
@@ -440,38 +441,38 @@ export interface MeterReading {
           <!-- Résultat financier en direct -->
           <div class="sim-result-card glass-card" appTilt3d [maxTilt]="6">
             <div class="result-badge-row">
-              <span class="glass-badge badge-nature">Résultat Modélisé IA</span>
+              <span class="glass-badge badge-nature">{{ i18n.pick('Résultat estimé par IA', 'نتيجة مقدرة بالذكاء الاصطناعي', 'نتيجة محسوبة بالذكاء الاصطناعي') }}</span>
             </div>
             
-            <h3 class="result-title">Vos Économies Mensuelles Estimées :</h3>
+            <h3 class="result-title">{{ i18n.pick('Économies mensuelles estimées :', 'التوفير الشهري المتوقع:', 'التوفير الشهري المتوقع:') }}</h3>
             
             <div class="savings-amount-display">
               <span class="minus">-</span>
               <span class="num">{{ calculateSimSavings() | number:'1.2-2' }}</span>
-              <span class="cur">DT / mois</span>
+              <span class="cur">{{ i18n.pick('DT / mois', 'د.ت / شهر', 'د.ت / شهر') }}</span>
             </div>
 
             <div class="yearly-badge glass-panel">
-              <span>Soit une économie annuelle de :</span>
-              <strong class="text-nature">{{ (calculateSimSavings() * 12) | number:'1.0-0' }} Dinars Tunisiens</strong>
+              <span>{{ i18n.pick('Soit une économie annuelle de :', 'أي توفير سنوي قدره:', 'يعني توفّر في العام قدّو:') }}</span>
+              <strong class="text-nature">{{ (calculateSimSavings() * 12) | number:'1.0-0' }} {{ i18n.pick('dinars tunisiens', 'دينار تونسي', 'دينار تونسي') }}</strong>
             </div>
 
             <div class="impact-metrics-row">
               <div class="i-box">
                 <span class="material-symbols-rounded icon text-sky">bolt</span>
                 <strong>-{{ calculateKwhSaved() }} kWh</strong>
-                <span>Énergie non consommée</span>
+                <span>{{ i18n.pick('Énergie économisée', 'الطاقة التي تم توفيرها', 'الطاقة اللي توفّرت') }}</span>
               </div>
               <div class="i-box">
                 <span class="material-symbols-rounded icon text-nature">forest</span>
                 <strong>-{{ (calculateKwhSaved() * 0.52) | number:'1.0-0' }} kg</strong>
-                <span>Émissions de CO₂ évitées</span>
+                <span>{{ i18n.pick('Émissions de CO₂ évitées', 'انبعاثات CO₂ التي تم تجنبها', 'انبعاثات CO₂ اللي تفاديناها') }}</span>
               </div>
             </div>
 
             <button class="btn-primary btn-apply-tips" (click)="saveSimulationPlan()">
               <span class="material-symbols-rounded">bookmark_added</span>
-              <span>Adopter ce Plan d'Économie dans mon Espace</span>
+              <span>{{ i18n.pick('Adopter ce plan d’économie dans mon espace', 'اعتماد خطة التوفير في مساحتي', 'اعتمد خطة التوفير في فضائي') }}</span>
             </button>
           </div>
 
@@ -483,12 +484,12 @@ export interface MeterReading {
         <div class="tab-content glass-card">
           <div class="table-top-bar">
             <div>
-              <h2 class="card-title">Registre Certifié des Relevés de Compteur</h2>
-              <p class="card-subtitle">Traçabilité complète des index transmis par télérelevé automatique, photo citoyen OCR ou agents STEG.</p>
+              <h2 class="card-title">{{ i18n.pick('Registre certifié des relevés', 'سجل القراءات المعتمدة', 'سجل القراءات المعتمدة') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick('Historique des index transmis par télérelevé, photo OCR ou agent STEG.', 'سجل القراءات المرسلة آلياً أو بالصور أو عبر أعوان STEG.', 'سجل القراءات اللي تبعثت آلياً ولا بالتصويرة ولا من عون الستاغ.') }}</p>
             </div>
             <button class="btn-sky" (click)="exportReadingsCSV()">
               <span class="material-symbols-rounded">download</span>
-              <span>Exporter Historique (CSV)</span>
+              <span>{{ i18n.pick('Exporter l’historique (CSV)', 'تصدير السجل (CSV)', 'صدّر السجل (CSV)') }}</span>
             </button>
           </div>
 
@@ -496,12 +497,12 @@ export interface MeterReading {
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th style="min-width: 130px;">Date de Relève</th>
-                  <th style="min-width: 140px;">Index Cadran</th>
-                  <th style="min-width: 140px;">Consommation</th>
-                  <th style="min-width: 130px;">Facture TTC</th>
-                  <th style="min-width: 160px;">Source de Relève</th>
-                  <th style="min-width: 120px;">Statut STEG</th>
+                  <th style="min-width: 130px;">{{ i18n.pick('Date de lecture', 'تاريخ القراءة', 'تاريخ القراءة') }}</th>
+                  <th style="min-width: 140px;">{{ i18n.pick('Index du compteur', 'مؤشر العداد', 'مؤشر العداد') }}</th>
+                  <th style="min-width: 140px;">{{ i18n.pick('Consommation', 'الاستهلاك', 'الاستهلاك') }}</th>
+                  <th style="min-width: 130px;">{{ i18n.pick('Facture TTC', 'الفاتورة مع الأداءات', 'الفاتورة بالأداءات') }}</th>
+                  <th style="min-width: 160px;">{{ i18n.pick('Source de lecture', 'مصدر القراءة', 'مصدر القراءة') }}</th>
+                  <th style="min-width: 120px;">{{ i18n.pick('Statut STEG', 'حالة STEG', 'حالة الستاغ') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -519,7 +520,7 @@ export interface MeterReading {
                     </td>
                     <td>
                       <span class="glass-badge" [ngClass]="r.status === 'VALIDE' ? 'badge-nature' : 'badge-coral'">
-                        {{ r.status }}
+                        {{ getReadingStatusLabel(r.status) }}
                       </span>
                     </td>
                   </tr>
@@ -1245,6 +1246,7 @@ export class SmartBillingComponent {
   citizenService = inject(CitizenService);
   authService = inject(AuthService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
 
   activeTab = signal<'explainer' | 'ocr' | 'whatif' | 'history'>('explainer');
 
@@ -1273,10 +1275,10 @@ export class SmartBillingComponent {
   getTierBreakdown() {
     const kwh = this.citizenService.consumption()?.monthForecastKwh || 210;
     return [
-      { tierName: 'Tranche 1 (Économique)', unitPrice: 0.181, kwhInTier: Math.min(kwh, 50), maxKwh: 50, costTnd: Math.min(kwh, 50) * 0.181, rangeLabel: '0 à 50 kWh', color: 'green' },
-      { tierName: 'Tranche 2 (Normale)', unitPrice: 0.223, kwhInTier: Math.max(0, Math.min(kwh - 50, 50)), maxKwh: 50, costTnd: Math.max(0, Math.min(kwh - 50, 50)) * 0.223, rangeLabel: '51 à 100 kWh', color: 'sky' },
-      { tierName: 'Tranche 3 (Confort)', unitPrice: 0.338, kwhInTier: Math.max(0, Math.min(kwh - 100, 100)), maxKwh: 100, costTnd: Math.max(0, Math.min(kwh - 100, 100)) * 0.338, rangeLabel: '101 à 200 kWh', color: 'amber' },
-      { tierName: 'Tranche 4 (Forte)', unitPrice: 0.410, kwhInTier: Math.max(0, kwh - 200), maxKwh: 150, costTnd: Math.max(0, kwh - 200) * 0.410, rangeLabel: '> 200 kWh', color: 'coral' }
+      { tierName: 'Tranche 1 (Économique)', tierNameAr: 'الشريحة 1 (اقتصادية)', tierNameDarija: 'الشريحة 1 (اقتصادية)', unitPrice: 0.181, kwhInTier: Math.min(kwh, 50), maxKwh: 50, costTnd: Math.min(kwh, 50) * 0.181, rangeLabel: '0 à 50 kWh', rangeLabelAr: 'من 0 إلى 50 kWh', rangeLabelDarija: 'من 0 لـ50 kWh', color: 'green' },
+      { tierName: 'Tranche 2 (Normale)', tierNameAr: 'الشريحة 2 (عادية)', tierNameDarija: 'الشريحة 2 (عادية)', unitPrice: 0.223, kwhInTier: Math.max(0, Math.min(kwh - 50, 50)), maxKwh: 50, costTnd: Math.max(0, Math.min(kwh - 50, 50)) * 0.223, rangeLabel: '51 à 100 kWh', rangeLabelAr: 'من 51 إلى 100 kWh', rangeLabelDarija: 'من 51 لـ100 kWh', color: 'sky' },
+      { tierName: 'Tranche 3 (Confort)', tierNameAr: 'الشريحة 3 (راحة)', tierNameDarija: 'الشريحة 3 (راحة)', unitPrice: 0.338, kwhInTier: Math.max(0, Math.min(kwh - 100, 100)), maxKwh: 100, costTnd: Math.max(0, Math.min(kwh - 100, 100)) * 0.338, rangeLabel: '101 à 200 kWh', rangeLabelAr: 'من 101 إلى 200 kWh', rangeLabelDarija: 'من 101 لـ200 kWh', color: 'amber' },
+      { tierName: 'Tranche 4 (Forte)', tierNameAr: 'الشريحة 4 (استهلاك مرتفع)', tierNameDarija: 'الشريحة 4 (استهلاك كبير)', unitPrice: 0.410, kwhInTier: Math.max(0, kwh - 200), maxKwh: 150, costTnd: Math.max(0, kwh - 200) * 0.410, rangeLabel: '> 200 kWh', rangeLabelAr: 'أكثر من 200 kWh', rangeLabelDarija: 'أكثر من 200 kWh', color: 'coral' }
     ];
   }
 
@@ -1288,7 +1290,8 @@ export class SmartBillingComponent {
     setTimeout(() => {
       this.isScanning.set(false);
       this.detectedIndex.set(48291);
-      this.notifService.showToast('Index Lu par OCR', 'Index 48 291 kWh extrait avec 98.4% de confiance.', 'INFO');
+      this.notifService.showToast(this.i18n.pick('Index lu par OCR', 'تمت قراءة المؤشر بـOCR', 'تقرا المؤشر بـOCR'), this.i18n.pick('Index 48 291 kWh extrait avec 98,4 % de confiance.', 'تم استخراج المؤشر 48 291 kWh بنسبة ثقة 98.4%.', 'استخرجنا المؤشر 48 291 kWh بنسبة ثقة 98.4%.'),
+        'INFO');
     }, 1400);
   }
 
@@ -1301,21 +1304,21 @@ export class SmartBillingComponent {
     const val = Number(this.detectedIndex());
     const latest = this.readings()[0]?.indexKwh ?? this.lastValidatedIndex;
     if (val < latest) {
-      this.validationError.set(`Index impossible : ${val} kWh est inférieur au relevé précédent (${latest} kWh).`);
-      this.notifService.showToast('Rejet de Cohérence', 'L\'index saisi est inférieur à la relève précédente.', 'ALERT');
+      this.validationError.set(this.i18n.pick(`Index impossible : ${val} kWh est inférieur au relevé précédent (${latest} kWh).`, `قراءة غير ممكنة: ${val} kWh أقل من القراءة السابقة (${latest} kWh).`, `قراءة موش ممكنة: ${val} kWh أقل من القراءة اللي قبل (${latest} kWh).`));
+      this.notifService.showToast(this.i18n.pick('Lecture refusée', 'تم رفض القراءة', 'ترفضت القراءة'), this.i18n.pick('L’index saisi est inférieur à la lecture précédente.', 'المؤشر المدخل أقل من القراءة السابقة.', 'المؤشر اللي دخلتو أقل من القراءة اللي قبل.'), 'ALERT');
       return;
     }
 
     const res = await this.citizenService.submitReading(val, 'OCR_PHOTO');
     if (!res.ok) {
-      this.validationError.set(res.error || 'Erreur lors de l\'enregistrement.');
-      this.notifService.showToast('Erreur Relève', this.validationError() || 'Erreur serveur', 'ALERT');
+      this.validationError.set(res.error || this.i18n.pick('Erreur lors de l’enregistrement.', 'حدث خطأ أثناء الحفظ.', 'صار مشكل وقت التسجيل.'));
+      this.notifService.showToast(this.i18n.pick('Erreur de lecture', 'خطأ في القراءة', 'خطأ في القراءة'), this.validationError() || this.i18n.pick('Erreur serveur', 'خطأ في الخادم', 'مشكل في الخادم'), 'ALERT');
       return;
     }
 
     this.lastValidatedIndex = val;
     this.validationError.set(null);
-    this.notifService.showToast('Relève Certifiée Transmise', `Index ${val} kWh validé et consigné dans votre historique STEG.`, 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Lecture certifiée transmise', 'تم إرسال القراءة المعتمدة', 'تبعثت القراءة المتثبت منها'), `${this.i18n.pick('Index', 'المؤشر', 'المؤشر')} ${val} kWh ${this.i18n.pick('validé et ajouté à votre historique STEG.', 'تم تأكيده وإضافته إلى سجل STEG.', 'تأكد وتزاد لسجل الستاغ.')}`, 'SUCCESS');
   }
 
   calculateSimSavings(): number {
@@ -1346,8 +1349,8 @@ export class SmartBillingComponent {
 
   saveSimulationPlan(): void {
     this.notifService.showToast(
-      'Plan d\'Économie Actif !',
-      `Objectif de -${this.calculateSimSavings()} DT/mois enregistré dans votre tableau de bord citoyen.`,
+      this.i18n.pick('Plan d’économie activé !', 'تم تفعيل خطة التوفير!', 'تفعلت خطة التوفير!'),
+      `${this.i18n.pick('Objectif de', 'هدف توفير', 'هدف توفير')} -${this.calculateSimSavings()} DT/${this.i18n.pick('mois enregistré dans votre espace citoyen.', 'شهرياً تم حفظه في مساحة المواطن.', 'في الشهر تسجل في فضاء المواطن.')}`,
       'SUCCESS'
     );
   }
@@ -1361,7 +1364,7 @@ export class SmartBillingComponent {
     link.href = url;
     link.download = `Releves_Compteur_VoltTN_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
-    this.notifService.showToast('Export Réussi', 'Historique des relevés téléchargé en CSV.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Export réussi', 'تم التصدير بنجاح', 'تصدّر بنجاح'), this.i18n.pick('Historique des relevés téléchargé au format CSV.', 'تم تنزيل سجل القراءات بصيغة CSV.', 'تهبط سجل القراءات بصيغة CSV.'), 'SUCCESS');
   }
 
   getSourceBadge(source: string): string {
@@ -1377,8 +1380,15 @@ export class SmartBillingComponent {
   }
 
   getSourceLabel(source: string): string {
-    if (source === 'OCR_PHOTO') return 'Photo Citoyen OCR';
-    if (source === 'TELERELEVE') return 'Télérelevé Automatique';
-    return 'Contrôleur STEG';
+    if (source === 'OCR_PHOTO') return this.i18n.pick('Photo citoyen OCR', 'صورة المواطن بتقنية OCR', 'تصويرة المواطن بـOCR');
+    if (source === 'TELERELEVE') return this.i18n.pick('Télérelevé automatique', 'قراءة آلية عن بُعد', 'قراءة آلية عن بُعد');
+    return this.i18n.pick('Contrôleur STEG', 'عون مراقبة STEG', 'عون مراقبة الستاغ');
+  }
+
+  getReadingStatusLabel(status: string): string {
+    if (status === 'VALIDE') return this.i18n.pick('Validé', 'مؤكد', 'متثبت منه');
+    if (status === 'REJETE') return this.i18n.pick('Rejeté', 'مرفوض', 'مرفوض');
+    if (status === 'EN_ATTENTE') return this.i18n.pick('En attente', 'قيد الانتظار', 'يستنى');
+    return status;
   }
 }
