@@ -8,10 +8,12 @@ import {
   NgZone, 
   OnChanges, 
   SimpleChanges,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as THREE from 'three';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-solar-3d',
@@ -23,10 +25,10 @@ import * as THREE from 'three';
       <canvas #canvas class="solar-canvas"></canvas>
       <div class="solar-badge-overlay">
         <span class="material-symbols-rounded">solar_power</span>
-        <span>Simulation 3D Toiture & Ensoleillement</span>
+        <span>{{ i18n.pick('Simulation 3D de toiture & ensoleillement', 'محاكاة ثلاثية الأبعاد للطاقة الشمسية على السطح', 'محاكاة 3D للطاقة الشمسية فوق السطح') }}</span>
       </div>
       <div class="solar-hint">
-        Orientation : <strong>{{ orientation }}</strong> • Inclinaison : <strong>30° (Optimale Tunisie)</strong>
+        {{ i18n.pick('Orientation :', 'الاتجاه:', 'الاتجاه:') }} <strong>{{ orientationLabel() }}</strong> • {{ i18n.pick('Inclinaison :', 'زاوية الميل:', 'زاوية الميل:') }} <strong>30° ({{ i18n.pick('Optimale en Tunisie', 'مثالية في تونس', 'هي الأنسب في تونس') }})</strong>
       </div>
     </div>
   `,
@@ -83,6 +85,7 @@ import * as THREE from 'three';
   `]
 })
 export class Solar3dComponent implements OnInit, OnDestroy, OnChanges {
+  i18n = inject(I18nService);
   @Input() surfaceM2 = 36;
   @Input() orientation = 'SUD';
 
@@ -98,6 +101,13 @@ export class Solar3dComponent implements OnInit, OnDestroy, OnChanges {
   private particlesMesh!: THREE.Points;
 
   constructor(private ngZone: NgZone) {}
+
+  orientationLabel(): string {
+    if (this.orientation === 'SUD') return this.i18n.pick('Sud', 'جنوب', 'قبلي');
+    if (this.orientation === 'EST') return this.i18n.pick('Est', 'شرق', 'شرقي');
+    if (this.orientation === 'OUEST') return this.i18n.pick('Ouest', 'غرب', 'غربي');
+    return this.orientation;
+  }
 
   ngOnInit(): void {
     this.initThree();
