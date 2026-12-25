@@ -22,16 +22,17 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">wb_sunny</span>
-              {{ i18n.pick('Transition Énergétique Tunisie 2030', 'الانتقال الطاقي تونس 2030') }}
+              {{ i18n.pick('Transition Énergétique Tunisie 2030', 'الانتقال الطاقي تونس 2030', 'الانتقال الطاقي في تونس 2030') }}
             </span>
-            <span class="glass-badge badge-nature">{{ i18n.pick('Subvention ANME Prosol Éligible', 'مؤهل لمنحة بروسول ANME') }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Subvention ANME Prosol Éligible', 'مؤهل لمنحة بروسول ANME', 'مؤهل لمنحة بروسول من ANME') }}</span>
           </div>
-          <h1 class="header-title">{{ i18n.pick('Simulateur Solaire Photovoltaïque Tunisie', 'محاكي الطاقة الشمسية الفوتوضوئية في تونس') }}</h1>
+          <h1 class="header-title">{{ i18n.pick('Simulateur Solaire Photovoltaïque Tunisie', 'محاكي الطاقة الشمسية الكهروضوئية في تونس', 'احسب إنتاج الطاقة الشمسية في تونس') }}</h1>
        
 <p class="header-desc">
   {{ i18n.pick(
     "Estimez en quelques secondes votre production électrique, vos économies en Dinars et votre période d'amortissement selon l'ensoleillement de votre gouvernorat.",
-    "قدّر إنتاجك الكهربائي وتوفيرك بالدينار التونسي ومدة استرجاع الكلفة حسب إشعاع ولايتك."
+    "قدّر إنتاجك الكهربائي وتوفيرك بالدينار التونسي ومدة استرجاع الكلفة حسب إشعاع ولايتك.",
+    "في ثواني احسب قداش باش تنتج كهرباء وتوفّر فلوس ووقتاش ترجعلك كلفة التركيب، حسب الشمس في ولايتك."
   ) }}
 </p>
 
@@ -42,8 +43,8 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
         
         <!-- Colonne Paramètres & Sliders -->
         <div class="params-column glass-card" appTilt3d [maxTilt]="6">
-          <h2 class="card-title">Paramètres de votre Toiture</h2>
-          <p class="card-sub">Ajustez les curseurs pour recalculer en temps réel</p>
+          <h2 class="card-title">{{ i18n.pick('Paramètres de votre Toiture', 'إعدادات سطح منزلك', 'إعدادات السطح متاعك') }}</h2>
+          <p class="card-sub">{{ i18n.pick('Ajustez les curseurs pour recalculer en temps réel', 'حرّك المؤشرات لإعادة الحساب فورياً', 'بدّل المؤشرات باش نعاودو نحسبو توّا') }}</p>
 
           <!-- Rendu 3D interactif Three.js des panneaux solaires -->
           <app-solar-3d 
@@ -55,7 +56,7 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
             
             <!-- Gouvernorat -->
             <div class="input-group">
-              <label class="input-label">Gouvernorat de résidence :</label>
+              <label class="input-label">{{ i18n.pick('Gouvernorat de résidence :', 'ولاية الإقامة:', 'الولاية متاعك:') }}</label>
               <select class="form-select" [(ngModel)]="selectedGovId" (change)="recalculate()">
                 @for (gov of eleService.governorates(); track gov.id) {
                   <option [value]="gov.id">{{ gov.name }} ({{ gov.nameAr }})</option>
@@ -66,7 +67,7 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
             <!-- Surface Toiture -->
             <div class="input-group">
               <div class="label-row">
-                <span class="input-label">Surface disponible :</span>
+                <span class="input-label">{{ i18n.pick('Surface disponible :', 'المساحة المتاحة:', 'المساحة المتوفرة:') }}</span>
                 <span class="val-highlight">{{ surfaceM2() }} m²</span>
               </div>
               <input 
@@ -78,12 +79,12 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                 [ngModel]="surfaceM2()" 
                 (ngModelChange)="onSurfaceChange($event)"
               />
-              <span class="input-hint">Soit environ {{ Math.round(surfaceM2() / 6.2) }} panneaux de 400 Wc</span>
+              <span class="input-hint">{{ i18n.pick('Soit environ', 'أي ما يعادل حوالي', 'يعني تقريباً') }} {{ Math.round(surfaceM2() / 6.2) }} {{ i18n.pick('panneaux de 400 Wc', 'لوحاً بقدرة 400 Wc', 'لوح بقدرة 400 Wc') }}</span>
             </div>
 
             <!-- Orientation -->
             <div class="input-group">
-              <label class="input-label">Orientation de la toiture :</label>
+              <label class="input-label">{{ i18n.pick('Orientation de la toiture :', 'اتجاه السطح:', 'اتجاه السطح:') }}</label>
               <div class="orientations-pills">
                 @for (opt of orientationOptions; track opt.value) {
                   <button 
@@ -91,7 +92,7 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                     [class.active]="orientation() === opt.value"
                     (click)="setOrientation(opt.value)"
                   >
-                    {{ opt.label }}
+                    {{ orientationLabel(opt.value) }}
                   </button>
                 }
               </div>
@@ -100,7 +101,7 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
             <!-- Facture bimestrielle moyenne -->
             <div class="input-group">
               <div class="label-row">
-                <span class="input-label">Facture STEG actuelle (Mois) :</span>
+                <span class="input-label">{{ i18n.pick('Facture STEG actuelle (Mois) :', 'فاتورة الستاغ الحالية (شهرياً):', 'فاتورة الستاغ الحالية (في الشهر):') }}</span>
                 <span class="val-highlight">{{ monthlyBillTnd() }} DT</span>
               </div>
               <input 
@@ -127,9 +128,9 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                 <span class="material-symbols-rounded">bolt</span>
               </div>
               <div class="res-meta">
-                <span class="r-label">Puissance Crête</span>
+                <span class="r-label">{{ i18n.pick('Puissance Crête', 'القدرة القصوى', 'أقصى قدرة') }}</span>
                 <span class="r-val">{{ simResult().installedPowerKwc }} <small>kWc</small></span>
-                <span class="r-sub">Production : {{ simResult().annualProductionKwh | number }} kWh / an</span>
+                <span class="r-sub">{{ i18n.pick('Production :', 'الإنتاج:', 'الإنتاج:') }} {{ simResult().annualProductionKwh | number }} kWh / {{ i18n.pick('an', 'سنة', 'عام') }}</span>
               </div>
             </div>
 
@@ -138,9 +139,9 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                 <span class="material-symbols-rounded">savings</span>
               </div>
               <div class="res-meta">
-                <span class="r-label">Économies Annuelles</span>
+                <span class="r-label">{{ i18n.pick('Économies Annuelles', 'التوفير السنوي', 'التوفير في العام') }}</span>
                 <span class="r-val text-nature">{{ simResult().annualSavingsTnd | number }} <small>DT / an</small></span>
-                <span class="r-sub">Gain mensuel : ~{{ Math.round(simResult().annualSavingsTnd / 12) }} DT</span>
+                <span class="r-sub">{{ i18n.pick('Gain mensuel : ~', 'التوفير الشهري: حوالي', 'توفّر في الشهر قرابة') }} {{ Math.round(simResult().annualSavingsTnd / 12) }} DT</span>
               </div>
             </div>
 
@@ -149,9 +150,9 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                 <span class="material-symbols-rounded">hourglass_top</span>
               </div>
               <div class="res-meta">
-                <span class="r-label">Retour sur Investissement</span>
-                <span class="r-val text-sky">{{ simResult().roiYears }} <small>ans</small></span>
-                <span class="r-sub">Rentabilité sur 25 ans : +380%</span>
+                <span class="r-label">{{ i18n.pick('Retour sur Investissement', 'مدة استرداد الاستثمار', 'وقتاش ترجعلك كلفة الاستثمار') }}</span>
+                <span class="r-val text-sky">{{ simResult().roiYears }} <small>{{ i18n.pick('ans', 'سنوات', 'سنين') }}</small></span>
+                <span class="r-sub">{{ i18n.pick('Rentabilité sur 25 ans : +380%', 'العائد على مدى 25 سنة: +380%', 'الربح في 25 سنة: +380%') }}</span>
               </div>
             </div>
 
@@ -160,9 +161,9 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
                 <span class="material-symbols-rounded">park</span>
               </div>
               <div class="res-meta">
-                <span class="r-label">Impact Climat</span>
+                <span class="r-label">{{ i18n.pick('Impact Climat', 'الأثر المناخي', 'الأثر على المناخ') }}</span>
                 <span class="r-val">{{ simResult().co2SavedTonsPerYear }} <small>t CO₂ / an</small></span>
-                <span class="r-sub">Équivaut à 120 arbres plantés</span>
+                <span class="r-sub">{{ i18n.pick('Équivaut à 120 arbres plantés', 'يعادل زراعة 120 شجرة', 'كيف كيف كيما تغرس 120 شجرة') }}</span>
               </div>
             </div>
 
@@ -170,26 +171,26 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
 
           <!-- Détail du Financement & Subvention ANME Prosol -->
           <div class="funding-card glass-card">
-            <h3 class="card-title">Plan de Financement Prosol Élec (STEG & ANME)</h3>
+            <h3 class="card-title">{{ i18n.pick('Plan de Financement Prosol Élec (STEG & ANME)', 'خطة تمويل بروسول للكهرباء (STEG وANME)', 'خطة تمويل بروسول للكهرباء (STEG وANME)') }}</h3>
             
             <div class="financial-breakdown">
               <div class="fin-row">
-                <span>Coût clé en main estimé :</span>
+                <span>{{ i18n.pick('Coût clé en main estimé :', 'التكلفة التقديرية الجاهزة:', 'التكلفة التقديرية كاملة:') }}</span>
                 <strong>{{ simResult().systemCostTnd | number }} DT</strong>
               </div>
               <div class="fin-row highlight-sub">
-                <span>Prime ANME FTE (-25%) :</span>
+                <span>{{ i18n.pick('Prime ANME FTE (-25%) :', 'منحة ANME FTE (-25%):', 'منحة ANME FTE (-25%):') }}</span>
                 <strong class="text-nature">- {{ simResult().stegSubsidyTnd | number }} DT</strong>
               </div>
               <div class="fin-row total">
-                <span>Reste à charge net (crédit sur facture STEG) :</span>
+                <span>{{ i18n.pick('Reste à charge net (crédit sur facture STEG) :', 'المبلغ الصافي المتبقي (يُخصم من فاتورة الستاغ):', 'الباقي عليك (يتقصّ من فاتورة الستاغ):') }}</span>
                 <strong class="text-sun">{{ simResult().netCostTnd | number }} DT</strong>
               </div>
             </div>
 
             <!-- Répartition mensuelle -->
             <div class="monthly-chart-box">
-              <span class="chart-caption">Production solaire prévisionnelle sur l'année (kWh/mois) :</span>
+              <span class="chart-caption">{{ i18n.pick('Production solaire prévisionnelle sur l\'année (kWh/mois) :', 'إنتاج الطاقة الشمسية المتوقع خلال السنة (kWh/شهر):', 'إنتاج الطاقة الشمسية المتوقع في العام (kWh/شهر):') }}</span>
               <div class="months-bar-chart">
                 @for (m of simResult().monthlyProductionChart; track m.month) {
                   <div class="m-col">
@@ -210,22 +211,22 @@ import { Solar3dComponent } from '../../../shared/components/solar-3d/solar-3d.c
             <div class="weather-ai-box glass-panel">
               <div class="w-head">
                 <span class="material-symbols-rounded text-sun">wb_sunny</span>
-                <strong>Estimation IA Météo en Direct (Open-Meteo) :</strong>
-                <span class="glass-badge badge-nature">Rendement IA : 98.4%</span>
+                <strong>{{ i18n.pick('Estimation IA Météo en Direct (Open-Meteo) :', 'تقدير الذكاء الاصطناعي للطقس المباشر (Open-Meteo):', 'تقدير الذكاء الاصطناعي للطقس توّا (Open-Meteo):') }}</strong>
+                <span class="glass-badge badge-nature">{{ i18n.pick('Rendement IA : 98.4%', 'دقة الذكاء الاصطناعي: 98.4%', 'دقة الذكاء الاصطناعي: 98.4%') }}</span>
               </div>
               <p class="w-text">
-                Ensoleillement mesuré : <strong>5.8 kWh/m²/jour</strong> • Ciel dégagé optimal pour la production maximale sur toiture.
+                {{ i18n.pick('Ensoleillement mesuré :', 'الإشعاع الشمسي المقاس:', 'قوة الشمس المقاسة:') }} <strong>5.8 kWh/m²/{{ i18n.pick('jour', 'يوم', 'نهار') }}</strong> • {{ i18n.pick('Ciel dégagé optimal pour la production maximale sur toiture.', 'سماء صافية مثالية لتحقيق أقصى إنتاج على السطح.', 'الجو صافي ومناسب باش السطح ينتج أقصى طاقة.') }}
               </p>
             </div>
 
             <div class="actions-buttons-grid">
               <button class="btn-primary btn-cta" (click)="requestQuote()">
                 <span class="material-symbols-rounded">assignment_turned_in</span>
-                <span>Demander un Devis Certifié ANME</span>
+                <span>{{ i18n.pick('Demander un Devis Certifié ANME', 'طلب عرض سعر معتمد من ANME', 'اطلب تقدير سعر معتمد من ANME') }}</span>
               </button>
               <button class="btn-secondary btn-cta" (click)="downloadProsolApplication()">
                 <span class="material-symbols-rounded">download_for_offline</span>
-                <span>Dossier Prosol Prérempli (PDF)</span>
+                <span>{{ i18n.pick('Dossier Prosol Prérempli (PDF)', 'ملف بروسول مُعبّأ مسبقاً (PDF)', 'ملف بروسول معمّر مسبقاً (PDF)') }}</span>
               </button>
             </div>
           </div>
@@ -595,12 +596,12 @@ export class SolarSimulatorComponent {
   orientation = signal<SolarOrientation>('SUD');
   monthlyBillTnd = signal(160);
 
-  orientationOptions: { value: SolarOrientation; label: string }[] = [
-    { value: 'SUD', label: 'Plein Sud (100%)' },
-    { value: 'SUD_EST', label: 'Sud-Est (96%)' },
-    { value: 'SUD_OUEST', label: 'Sud-Ouest (96%)' },
-    { value: 'EST', label: 'Est (86%)' },
-    { value: 'OUEST', label: 'Ouest (85%)' }
+  orientationOptions: { value: SolarOrientation }[] = [
+    { value: 'SUD' },
+    { value: 'SUD_EST' },
+    { value: 'SUD_OUEST' },
+    { value: 'EST' },
+    { value: 'OUEST' }
   ];
 
   simResult = signal(this.calculate());
@@ -613,6 +614,18 @@ export class SolarSimulatorComponent {
   setOrientation(val: SolarOrientation): void {
     this.orientation.set(val);
     this.recalculate();
+  }
+
+  orientationLabel(value: SolarOrientation): string {
+    const labels: Record<SolarOrientation, [string, string, string]> = {
+      SUD: ['Plein Sud (100%)', 'جنوب بالكامل (100%)', 'قبلي بالكل (100%)'],
+      SUD_EST: ['Sud-Est (96%)', 'جنوب شرقي (96%)', 'جنوب شرقي (96%)'],
+      SUD_OUEST: ['Sud-Ouest (96%)', 'جنوب غربي (96%)', 'جنوب غربي (96%)'],
+      EST: ['Est (86%)', 'شرق (86%)', 'شرقي (86%)'],
+      OUEST: ['Ouest (85%)', 'غرب (85%)', 'غربي (85%)']
+    };
+    const [fr, ar, darija] = labels[value];
+    return this.i18n.pick(fr, ar, darija);
   }
 
   recalculate(): void {
@@ -639,8 +652,8 @@ export class SolarSimulatorComponent {
   async requestQuote(): Promise<void> {
     const res = await this.solarService.requestQuote(this.buildParams());
     this.notifService.showToast(
-      'Demande de Devis Enregistrée !',
-      `Dossier ${res.reference} transmis aux installateurs certifiés ANME de votre gouvernorat.`,
+      this.i18n.pick('Demande de Devis Enregistrée !', 'تم تسجيل طلب عرض السعر!', 'تسجّل طلب تقدير السعر!'),
+      this.i18n.pick(`Dossier ${res.reference} transmis aux installateurs certifiés ANME de votre gouvernorat.`, `تم إرسال الملف ${res.reference} إلى الفنيين المعتمدين من ANME في ولايتك.`, `بعثنا الملف ${res.reference} للفنيين المعتمدين من ANME في ولايتك.`),
       'SUCCESS',
       5000
     );
@@ -703,8 +716,8 @@ Cachet & Signature du Demandeur :                         Visa STEG / ANME :
     URL.revokeObjectURL(url);
 
     this.notifService.showToast(
-      'Dossier Prosol Prérempli Téléchargé !',
-      'Le formulaire officiel a été généré avec toutes vos caractéristiques techniques et financières.',
+      this.i18n.pick('Dossier Prosol Prérempli Téléchargé !', 'تم تنزيل ملف بروسول المعبّأ مسبقاً!', 'تحمّل ملف بروسول المعمّر مسبقاً!'),
+      this.i18n.pick('Le formulaire officiel a été généré avec toutes vos caractéristiques techniques et financières.', 'تم إنشاء النموذج الرسمي بجميع المواصفات الفنية والمالية الخاصة بك.', 'حضّرنا الاستمارة الرسمية فيها كل التفاصيل الفنية والمالية متاعك.'),
       'SUCCESS',
       6000
     );
