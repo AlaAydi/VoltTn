@@ -48,6 +48,12 @@ const DICTIONARY: Translations = {
   'nav.data': { fr: 'Données & Imports', ar: 'البيانات والتوريد', darija: 'البيانات والتوريد' },
   'nav.audit': { fr: 'Supervision & Audit', ar: 'المراقبة والتدقيق', darija: 'المراقبة والتدقيق' },
   'nav.demo_generator': { fr: 'Générateur Démo', ar: 'مولد بيانات تجريبية', darija: 'تجربة ديمو' },
+  'nav.badge_live': { fr: 'En direct', ar: 'مباشر', darija: 'مباشر' },
+  'nav.badge_eco_score': { fr: 'Éco-Score', ar: 'مؤشر الاقتصاد', darija: 'مؤشر الاقتصاد' },
+  'nav.badge_eco': { fr: 'Éco', ar: 'بيئي', darija: 'اقتصادي' },
+  'nav.badge_assignments': { fr: 'Affectations', ar: 'التعيينات', darija: 'التعيينات' },
+  'nav.badge_high_voltage_risks': { fr: 'Risques HT', ar: 'مخاطر الجهد العالي', darija: 'مخاطر الجهد العالي' },
+  'nav.badge_automatic': { fr: 'Auto', ar: 'آلي', darija: 'أوتوماتيك' },
 
   // Footer
   'footer.subtitle': {
