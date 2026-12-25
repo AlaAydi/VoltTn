@@ -93,14 +93,14 @@
 /* --- Mobile (≤ 768px) --- */
 @media (max-width: 768px) {
   .app-body { flex-direction: column; }
-  .main-content { padding: 0 10px 80px 10px; }
-  .main-content.full-width { padding: 0 10px 80px 10px; max-width: 100%; }
+  .main-content { padding: 0 10px 24px 10px; }
+  .main-content.full-width { padding: 0 10px 24px 10px; max-width: 100%; }
   .footer-inner { flex-direction: column; text-align: center; gap: 8px; }
   .footer-meta { justify-content: center; flex-wrap: wrap; }
-  .app-footer { margin: 20px 8px 90px 8px; padding: 12px 14px; font-size: 12px; }
+  .app-footer { margin: 20px 8px 16px 8px; padding: 12px 14px; font-size: 12px; }
 }
 
 /* --- Small mobile (≤ 400px) --- */
 @media (max-width: 400px) {
-  .main-content { padding: 0 8px 80px 8px; }
+  .main-content { padding: 0 8px 24px 8px; }
 }
