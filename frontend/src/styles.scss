@@ -1366,3 +1366,168 @@ button:active:not(:disabled),
     overflow-y: auto;
   }
 }
+
+/* Shared layout safeguards for feature pages with their own component styles. */
+app-root,
+app-root > *,
+main,
+router-outlet + * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+canvas,
+table {
+  max-width: 100%;
+}
+
+pre,
+code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] .material-symbols-rounded,
+[dir="rtl"] .material-symbols-outlined,
+[dir="rtl"] .material-icons {
+  direction: ltr;
+}
+
+@media (max-width: 1200px) {
+  .main-grid,
+  .dashboard-grid,
+  .outages-layout,
+  .fraud-layout,
+  .simulator-layout,
+  .supervision-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .metrics-grid,
+  .metrics-row,
+  .kpi-grid,
+  .results-grid,
+  .services-grid,
+  .tasks-grid,
+  .tips-grid,
+  .interventions-grid,
+  .inspections-grid,
+  .cards-grid,
+  .ml-models-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header,
+  .section-title-row,
+  .table-title-row,
+  .actions-row,
+  .detail-actions,
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-tabs-bar,
+  .tabs-nav,
+  .report-tabs-nav,
+  .filter-bar,
+  .sub-filter-row,
+  .chart-tabs,
+  .demo-btns-row {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .metrics-grid,
+  .metrics-row,
+  .kpi-grid,
+  .results-grid,
+  .services-grid,
+  .tasks-grid,
+  .tips-grid,
+  .interventions-grid,
+  .inspections-grid,
+  .cards-grid,
+  .ml-models-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .table-responsive,
+  .cards-scroll-list {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .volttn-table {
+    min-width: 620px;
+  }
+
+  .form-row,
+  .form-grid,
+  .actions-row {
+    gap: 12px;
+  }
+
+  .form-group,
+  .form-control,
+  .form-input,
+  .form-select,
+  .form-textarea {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .glass-card,
+  .glass-panel,
+  [class$="-card"],
+  [class$="-column"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header,
+  .card-header,
+  .welcome-banner,
+  .tech-header,
+  .admin-header,
+  .control-header {
+    padding: 16px !important;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-sky,
+  .btn-nature,
+  .btn-coral {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .actions-row > *,
+  .detail-actions > *,
+  .header-actions > .btn-primary,
+  .header-actions > .btn-secondary {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
