@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CitizenService } from '../../../core/services/citizen.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
 
 export interface MonthlyChallenge {
@@ -30,21 +31,21 @@ export interface MonthlyChallenge {
           <div class="badge-row">
             <span class="glass-badge badge-nature">
               <span class="material-symbols-rounded">eco</span>
-              Coach Virtuel & Éco-Score Citoyen
+              {{ i18n.pick('Coach Virtuel & Éco-Score Citoyen', 'المدرب الافتراضي ومؤشر الاستدامة للمواطن', 'المدرب الافتراضي ومؤشر الاستدامة للمواطن') }}
             </span>
-            <span class="glass-badge badge-sun">Défis Mensuels STEG</span>
-            <span class="glass-badge badge-sky">Optimiseur Heures Creuses</span>
+            <span class="glass-badge badge-sun">{{ i18n.pick('Défis Mensuels STEG', 'تحديات STEG الشهرية', 'تحديات STEG الشهرية') }}</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('Optimiseur Heures Creuses', 'تحسين الاستهلاك خارج أوقات الذروة', 'تحسين الاستهلاك خارج أوقات الذروة') }}</span>
           </div>
-          <h1 class="header-title">Votre Coach Énergie & Éco-Score National</h1>
+          <h1 class="header-title">{{ i18n.pick('Votre Coach Énergie & Éco-Score National', 'مدرب الطاقة ومؤشر الاستدامة الوطني الخاص بك', 'مدرب الطاقة ومؤشر الاستدامة الوطني متاعك') }}</h1>
           <p class="header-desc">
-            Relevez des défis simples pour faire chuter votre facture, comparez votre gouvernorat aux autres régions tunisiennes et lancez vos appareils au moment le plus rentable.
+            {{ i18n.pick('Relevez des défis simples pour faire chuter votre facture, comparez votre gouvernorat aux autres régions tunisiennes et lancez vos appareils au moment le plus rentable.', 'أنجز تحديات بسيطة لخفض فاتورتك، وقارن ولايتك ببقية الجهات التونسية وشغّل أجهزتك في الوقت الأقل كلفة.', 'كمّل تحديات بسيطة باش تنقص فاتورتك، وقارن ولايتك ببقية الجهات وشغّل أجهزتك في الوقت الأقل كلفة.') }}
           </p>
         </div>
         
         <div class="header-actions">
           <button class="btn-primary" (click)="generateMonthlyPdfReport()">
             <span class="material-symbols-rounded">picture_as_pdf</span>
-            <span>Télécharger mon Bilan PDF</span>
+            <span>{{ i18n.pick('Télécharger mon Bilan PDF', 'تنزيل تقريري بصيغة PDF', 'هبّط تقريري PDF') }}</span>
           </button>
         </div>
       </div>
@@ -56,10 +57,10 @@ export interface MonthlyChallenge {
         <div class="score-card glass-card" appTilt3d [maxTilt]="6">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Éco-Score de Votre Foyer</h2>
-              <p class="card-subtitle">Calculé selon votre profil horaire, vos pointes et vos écogestes :</p>
+              <h2 class="card-title">{{ i18n.pick('Éco-Score de Votre Foyer', 'مؤشر الاستدامة لمنزلك', 'مؤشر الاستدامة لداركم') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick('Calculé selon votre profil horaire, vos pointes et vos écogestes :', 'يُحسب وفق أوقات استهلاكك وذروته وسلوكياتك الموفرة للطاقة:', 'يتحسب حسب أوقات استهلاكك وذروته والعادات اللي توفّر الطاقة:') }}</p>
             </div>
-            <span class="glass-badge badge-nature">Niveau A : Exemplaire</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Niveau A : Exemplaire', 'المستوى أ: نموذجي', 'المستوى أ: نموذجي') }}</span>
           </div>
 
           <div class="gauge-wrapper">
@@ -76,28 +77,28 @@ export interface MonthlyChallenge {
             <div class="gauge-center-content">
               <span class="score-num text-nature">{{ ecoScore() }}</span>
               <span class="score-max">/ 100</span>
-              <span class="score-rank">Top 8% Tunisie</span>
+              <span class="score-rank">{{ i18n.pick('Top 8% Tunisie', 'ضمن أفضل 8% في تونس', 'ضمن أفضل 8% في تونس') }}</span>
             </div>
           </div>
 
           <div class="pillars-list">
             <div class="pillar-row">
               <div class="p-meta">
-                <span>Usage en Heures Creuses :</span>
+                <span>{{ i18n.pick('Usage en Heures Creuses :', 'الاستخدام خارج أوقات الذروة:', 'الاستهلاك خارج أوقات الذروة:') }}</span>
                 <strong>88%</strong>
               </div>
               <div class="p-bar"><div class="p-fill" style="width: 88%"></div></div>
             </div>
             <div class="pillar-row">
               <div class="p-meta">
-                <span>Maîtrise des Pointes Estivales :</span>
+                <span>{{ i18n.pick('Maîtrise des Pointes Estivales :', 'إدارة ذروة الاستهلاك الصيفية:', 'التحكم في ذروة الاستهلاك الصيفية:') }}</span>
                 <strong>78%</strong>
               </div>
               <div class="p-bar"><div class="p-fill" style="width: 78%"></div></div>
             </div>
             <div class="pillar-row">
               <div class="p-meta">
-                <span>Régularité des Écogestes :</span>
+                <span>{{ i18n.pick('Régularité des Écogestes :', 'الانتظام في السلوكيات الموفرة للطاقة:', 'المواظبة على العادات الموفرة للطاقة:') }}</span>
                 <strong>92%</strong>
               </div>
               <div class="p-bar"><div class="p-fill" style="width: 92%"></div></div>
@@ -110,32 +111,32 @@ export interface MonthlyChallenge {
         <div class="optimizer-card glass-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Optimiseur d'Heures Creuses (IA)</h2>
-              <p class="card-subtitle">Meilleurs créneaux pour lancer vos appareils au tarif réduit STEG :</p>
+              <h2 class="card-title">{{ i18n.pick('Optimiseur d’Heures Creuses (IA)', 'تحسين أوقات الاستهلاك المنخفض (ذكاء اصطناعي)', 'تحسين أوقات الاستهلاك المنخفض (ذكاء اصطناعي)') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick('Meilleurs créneaux pour lancer vos appareils au tarif réduit STEG :', 'أفضل الأوقات لتشغيل أجهزتك بالتعريفة المخفّضة من STEG:', 'أحسن الأوقات لتشغيل أجهزتك بتعريفة STEG المخفّضة:') }}</p>
             </div>
-            <span class="glass-badge badge-sun">Économie : -32%</span>
+            <span class="glass-badge badge-sun">{{ i18n.pick('Économie : -32%', 'التوفير: ‎-32%', 'التوفير: ‎-32%') }}</span>
           </div>
 
           <div class="schedule-clock-bar glass-panel">
-            <div class="clock-segment green" title="22h - 06h : Tarif Réduit (0.181 DT)">
+            <div class="clock-segment green" [title]="i18n.pick('22h - 06h : Tarif Réduit (0.181 DT)', '22:00 - 06:00: تعريفة مخفّضة (0.181 د.ت)', '22:00 - 06:00: تعريفة مخفّضة (0.181 د.ت)')">
               <span class="seg-time">22h - 06h</span>
-              <strong class="seg-rate">HEURES CREUSES (0.181 DT)</strong>
-              <span class="seg-hint">Idéal pour lave-linge, chauffe-eau, recharge</span>
+              <strong class="seg-rate">{{ i18n.pick('HEURES CREUSES (0.181 DT)', 'خارج أوقات الذروة (0.181 د.ت)', 'خارج أوقات الذروة (0.181 د.ت)') }}</strong>
+              <span class="seg-hint">{{ i18n.pick('Idéal pour lave-linge, chauffe-eau, recharge', 'مثالي للغسالة وسخان الماء وشحن السيارة', 'مناسب للغسالة وسخان الماء وشحن السيارة') }}</span>
             </div>
-            <div class="clock-segment amber" title="06h - 18h : Tarif Normal (0.223 DT)">
+            <div class="clock-segment amber" [title]="i18n.pick('06h - 18h : Tarif Normal (0.223 DT)', '06:00 - 18:00: تعريفة عادية (0.223 د.ت)', '06:00 - 18:00: تعريفة عادية (0.223 د.ت)')">
               <span class="seg-time">06h - 18h</span>
-              <strong class="seg-rate">HEURES NORMALES (0.223 DT)</strong>
-              <span class="seg-hint">Consommation courante modérée</span>
+              <strong class="seg-rate">{{ i18n.pick('HEURES NORMALES (0.223 DT)', 'الأوقات العادية (0.223 د.ت)', 'الأوقات العادية (0.223 د.ت)') }}</strong>
+              <span class="seg-hint">{{ i18n.pick('Consommation courante modérée', 'استهلاك معتدل للأجهزة اليومية', 'استهلاك معتدل للأجهزة اليومية') }}</span>
             </div>
-            <div class="clock-segment red" title="18h - 22h : Pic National (0.410 DT)">
+            <div class="clock-segment red" [title]="i18n.pick('18h - 22h : Pic National (0.410 DT)', '18:00 - 22:00: ذروة الاستهلاك الوطنية (0.410 د.ت)', '18:00 - 22:00: ذروة الاستهلاك الوطنية (0.410 د.ت)')">
               <span class="seg-time">18h - 22h</span>
-              <strong class="seg-rate">HEURE DE POINTE STEG (0.410 DT)</strong>
-              <span class="seg-hint">Évitez les appareils énergivores</span>
+              <strong class="seg-rate">{{ i18n.pick('HEURE DE POINTE STEG (0.410 DT)', 'وقت ذروة الاستهلاك لدى STEG (0.410 د.ت)', 'وقت ذروة الاستهلاك لدى STEG (0.410 د.ت)') }}</strong>
+              <span class="seg-hint">{{ i18n.pick('Évitez les appareils énergivores', 'تجنب تشغيل الأجهزة كثيرة الاستهلاك', 'تجنب تشغيل الأجهزة اللي تستهلك برشة') }}</span>
             </div>
           </div>
 
           <div class="appliance-selector">
-            <span class="sel-label">Simuler le créneau idéal pour :</span>
+            <span class="sel-label">{{ i18n.pick('Simuler le créneau idéal pour :', 'محاكاة الوقت المثالي لتشغيل:', 'احسب الوقت المثالي لتشغيل:') }}</span>
             <div class="appliance-buttons">
               <button 
                 class="app-btn" 
@@ -143,7 +144,7 @@ export interface MonthlyChallenge {
                 (click)="selectedAppliance.set('washing')"
               >
                 <span class="material-symbols-rounded">local_laundry_service</span>
-                <span>Lave-Linge</span>
+                <span>{{ i18n.pick('Lave-Linge', 'الغسالة', 'الغسالة') }}</span>
               </button>
               <button 
                 class="app-btn" 
@@ -151,7 +152,7 @@ export interface MonthlyChallenge {
                 (click)="selectedAppliance.set('water_heater')"
               >
                 <span class="material-symbols-rounded">water_heater</span>
-                <span>Chauffe-eau</span>
+                <span>{{ i18n.pick('Chauffe-eau', 'سخان الماء', 'سخان الماء') }}</span>
               </button>
               <button 
                 class="app-btn" 
@@ -159,15 +160,15 @@ export interface MonthlyChallenge {
                 (click)="selectedAppliance.set('ev')"
               >
                 <span class="material-symbols-rounded">electric_car</span>
-                <span>Recharge Véhicule</span>
+                <span>{{ i18n.pick('Recharge Véhicule', 'شحن السيارة', 'شحن السيارة') }}</span>
               </button>
             </div>
 
             <div class="appliance-advice-box glass-panel animate-float">
               <span class="material-symbols-rounded advice-icon">timer</span>
               <div>
-                <strong>Programmation Recommandée : {{ getApplianceRecommendation().timeSlot }}</strong>
-                <p>{{ getApplianceRecommendation().text }} Économie estimée : <strong class="text-nature">{{ getApplianceRecommendation().savings }}</strong>.</p>
+                <strong>{{ i18n.pick('Programmation Recommandée :', 'البرمجة الموصى بها:', 'البرمجة الموصى بها:') }} {{ getApplianceRecommendation().timeSlot }}</strong>
+                <p>{{ getApplianceRecommendation().text }} {{ i18n.pick('Économie estimée :', 'التوفير المتوقع:', 'التوفير المتوقع:') }} <strong class="text-nature">{{ getApplianceRecommendation().savings }}</strong>.</p>
               </div>
             </div>
           </div>
@@ -183,12 +184,12 @@ export interface MonthlyChallenge {
         <div class="challenges-card glass-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Défis Citoyens du Mois d'Octobre</h2>
-              <p class="card-subtitle">Cumulez des points STEG pour décrocher des réductions et badges écologiques.</p>
+              <h2 class="card-title">{{ i18n.pick('Défis Citoyens du Mois d’Octobre', 'تحديات المواطنين لشهر أكتوبر', 'تحديات المواطنين لشهر أكتوبر') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick('Cumulez des points STEG pour décrocher des réductions et badges écologiques.', 'اجمع نقاط STEG للفوز بتخفيضات وشارات بيئية.', 'لمّ نقاط STEG باش تربح تخفيضات وشارات بيئية.') }}</p>
             </div>
             <span class="total-points-badge">
               <span class="material-symbols-rounded">military_tech</span>
-              <span>420 Points Cumulés</span>
+              <span>{{ i18n.pick('420 Points Cumulés', '420 نقطة مجمّعة', '420 نقطة مجمّعة') }}</span>
             </span>
           </div>
 
@@ -219,7 +220,7 @@ export interface MonthlyChallenge {
                   (click)="validateDayAction(ch)"
                 >
                   <span class="material-symbols-rounded">{{ ch.status === 'VALIDE' ? 'check' : 'add_task' }}</span>
-                  <span>{{ ch.status === 'VALIDE' ? 'Validé !' : 'Valider mon écogeste' }}</span>
+                  <span>{{ ch.status === 'VALIDE' ? i18n.pick('Validé !', 'تم التأكيد!', 'تأكّد!') : i18n.pick('Valider mon écogeste', 'تأكيد سلوكي الموفر للطاقة', 'ثبّت السلوك الموفّر للطاقة') }}</span>
                 </button>
               </div>
             }
@@ -230,20 +231,20 @@ export interface MonthlyChallenge {
         <div class="ranking-card glass-card">
           <div class="card-head">
             <div>
-              <h2 class="card-title">Classement Éco-Score National</h2>
-              <p class="card-subtitle">Moyenne de sobriété énergétique des foyers par gouvernorat :</p>
+              <h2 class="card-title">{{ i18n.pick('Classement Éco-Score National', 'الترتيب الوطني لمؤشر الاستدامة', 'الترتيب الوطني لمؤشر الاستدامة') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick('Moyenne de sobriété énergétique des foyers par gouvernorat :', 'متوسط ترشيد استهلاك الطاقة للأسر حسب الولاية:', 'معدل ترشيد استهلاك الطاقة للعائلات حسب الولاية:') }}</p>
             </div>
-            <span class="glass-badge badge-nature">Podium 24 Régions</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Podium 24 Régions', 'منصة تتويج الجهات الـ24', 'منصة تتويج الجهات الـ24') }}</span>
           </div>
 
           <div class="ranking-table-wrap">
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th>Rang</th>
-                  <th>Gouvernorat</th>
-                  <th>Éco-Score Moyen</th>
-                  <th>Tendance</th>
+                  <th>{{ i18n.pick('Rang', 'الترتيب', 'الترتيب') }}</th>
+                  <th>{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                  <th>{{ i18n.pick('Éco-Score Moyen', 'متوسط مؤشر الاستدامة', 'معدل مؤشر الاستدامة') }}</th>
+                  <th>{{ i18n.pick('Tendance', 'التوجه', 'التوجه') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -257,7 +258,7 @@ export interface MonthlyChallenge {
                     <td>
                       <strong>{{ gov.name }}</strong>
                       @if (gov.name === authService.currentUser()?.governorate) {
-                        <span class="my-gov-tag">Votre Région</span>
+                        <span class="my-gov-tag">{{ i18n.pick('Votre Région', 'جهتك', 'جهتك') }}</span>
                       }
                     </td>
                     <td><strong class="text-nature">{{ gov.avgScore }} / 100</strong></td>
@@ -686,6 +687,7 @@ export interface MonthlyChallenge {
   `]
 })
 export class EcoCoachComponent {
+  i18n = inject(I18nService);
   citizenService = inject(CitizenService);
   authService = inject(AuthService);
   notifService = inject(NotificationService);
@@ -703,21 +705,21 @@ export class EcoCoachComponent {
     switch (this.selectedAppliance()) {
       case 'washing':
         return {
-          timeSlot: 'Entre 22h30 et 05h00',
-          text: 'Décaler votre lave-linge en heure creuse réduit son coût par cycle de 0.850 DT à 0.420 DT.',
-          savings: '-18 DT / mois'
+          timeSlot: this.i18n.pick('Entre 22h30 et 05h00', 'بين 22:30 و05:00', 'بين 22:30 و05:00'),
+          text: this.i18n.pick('Décaler votre lave-linge en heure creuse réduit son coût par cycle de 0.850 DT à 0.420 DT.', 'تشغيل الغسالة خارج أوقات الذروة يخفض كلفة الدورة من 0.850 إلى 0.420 د.ت.', 'تشغيل الغسالة خارج أوقات الذروة ينقص كلفة الدورة من 0.850 لـ0.420 د.ت.'),
+          savings: this.i18n.pick('-18 DT / mois', '-18 د.ت شهريًا', '-18 د.ت في الشهر')
         };
       case 'water_heater':
         return {
-          timeSlot: 'Entre 23h00 et 04h00 (Minuterie)',
-          text: 'Chauffer l\'eau sanitaire la nuit maintient la réserve chaude pour toute la journée au tarif de 0.181 DT.',
-          savings: '-24 DT / mois'
+          timeSlot: this.i18n.pick('Entre 23h00 et 04h00 (Minuterie)', 'بين 23:00 و04:00 (باستخدام المؤقت)', 'بين 23:00 و04:00 (بالمؤقت)'),
+          text: this.i18n.pick('Chauffer l’eau sanitaire la nuit maintient la réserve chaude pour toute la journée au tarif de 0.181 DT.', 'تسخين الماء ليلًا يحافظ على سخونته طوال اليوم بالتعريفة البالغة 0.181 د.ت.', 'تسخين الماء في الليل يخليه سخون النهار الكل بالتعريفة 0.181 د.ت.'),
+          savings: this.i18n.pick('-24 DT / mois', '-24 د.ت شهريًا', '-24 د.ت في الشهر')
         };
       case 'ev':
         return {
-          timeSlot: 'Entre 00h00 et 06h00',
-          text: 'Charge complète à 100% en heures creuses sans aucun impact sur la tranche 3 de votre foyer.',
-          savings: '-45 DT / mois'
+          timeSlot: this.i18n.pick('Entre 00h00 et 06h00', 'بين 00:00 و06:00', 'بين 00:00 و06:00'),
+          text: this.i18n.pick('Charge complète à 100% en heures creuses sans aucun impact sur la tranche 3 de votre foyer.', 'اشحن السيارة بالكامل خلال أوقات الاستهلاك المنخفض دون التأثير في الشريحة الثالثة لمنزلك.', 'اشحن السيارة 100% في أوقات الاستهلاك المنخفض من غير ما تأثر على الشريحة الثالثة متاع داركم.'),
+          savings: this.i18n.pick('-45 DT / mois', '-45 د.ت شهريًا', '-45 د.ت في الشهر')
         };
     }
   }
@@ -728,9 +730,9 @@ export class EcoCoachComponent {
       await this.citizenService.progressEcoChallenge(ch.id);
       const updated = this.challenges().find(item => item.id === ch.id);
       if (updated && updated.status === 'VALIDE' && prevStatus !== 'VALIDE') {
-        this.notifService.showToast('Défi Validé !', `Bravo ! Vous avez remporté +${ch.pointsReward} points STEG.`, 'SUCCESS');
+        this.notifService.showToast(this.i18n.pick('Défi Validé !', 'تم إنجاز التحدي!', 'كمّلت التحدي!'), this.i18n.pick('Bravo ! Vous avez remporté', 'أحسنت! لقد ربحت', 'يعطيك الصحة! ربحت') + ` +${ch.pointsReward} ` + this.i18n.pick('points STEG.', 'نقاط STEG.', 'نقاط STEG.'), 'SUCCESS');
       } else {
-        this.notifService.showToast('Action Enregistrée', `Progression : ${(updated?.currentDays ?? ch.currentDays + 1)}/${ch.targetDays} jours.`, 'INFO');
+        this.notifService.showToast(this.i18n.pick('Action Enregistrée', 'تم تسجيل الإجراء', 'تسجّل الإجراء'), this.i18n.pick('Progression :', 'التقدم:', 'التقدم:') + ` ${(updated?.currentDays ?? ch.currentDays + 1)}/${ch.targetDays} ` + this.i18n.pick('jours.', 'أيام.', 'أيام.'), 'INFO');
       }
     }
   }
