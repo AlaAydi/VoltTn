@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FraudService } from '../../../core/services/fraud.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.model';
 
 @Component({
@@ -18,22 +19,22 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
           <div class="badge-row">
             <span class="glass-badge badge-coral">
               <span class="material-symbols-rounded">policy</span>
-              Module Anti-Fraude & Pertes Non Techniques
+              {{ i18n.pick('Module Anti-Fraude & Pertes Non Techniques', 'وحدة مكافحة الاحتيال والفواقد غير الفنية', 'موديول مكافحة التحيل والضياع غير الفني') }}
             </span>
-            <span class="glass-badge badge-sky">Explicabilité SHAP (XAI)</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('Explicabilité SHAP (XAI)', 'تفسير SHAP (الذكاء الاصطناعي القابل للتفسير)', 'تفسير SHAP (الذكاء الاصطناعي القابل للتفسير)') }}</span>
           </div>
-          <h1 class="header-title">Détection Intelligente des Fraudes & Dérivations</h1>
+          <h1 class="header-title">{{ i18n.pick('Détection Intelligente des Fraudes & Dérivations', 'الكشف الذكي عن الاحتيال والتوصيلات غير القانونية', 'الكشف الذكي على التحيل والتوصيلات غير القانونية') }}</h1>
           <p class="header-desc">
-            Algorithme d'arbres de décision couplé aux valeurs de Shapley pour expliquer mathématiquement chaque suspicion de sous-comptage sur le réseau STEG.
+            {{ i18n.pick("Algorithme d'arbres de décision couplé aux valeurs de Shapley pour expliquer mathématiquement chaque suspicion de sous-comptage sur le réseau STEG.", 'خوارزمية أشجار القرار مع قيم شابلي لتفسير كل اشتباه في نقص تسجيل الاستهلاك على شبكة الشركة التونسية للكهرباء والغاز.', 'خوارزمية أشجار القرار مع قيم شابلي تفسّر كل شبهة نقص في تسجيل الاستهلاك على شبكة الستاغ.') }}
           </p>
         </div>
         <div class="stats-pills-row">
           <div class="pill-stat">
-            <span class="lbl">Alertes Critiques :</span>
+            <span class="lbl">{{ i18n.pick('Alertes Critiques :', 'تنبيهات حرجة:', 'تنبيهات خطيرة:') }}</span>
             <strong class="val text-coral">{{ fraudService.stats().critical }}</strong>
           </div>
           <div class="pill-stat">
-            <span class="lbl">Pertes Estimées :</span>
+            <span class="lbl">{{ i18n.pick('Pertes Estimées :', 'الفواقد المقدّرة:', 'الضياع المقدّر:') }}</span>
             <strong class="val text-sun">{{ fraudService.stats().totalLossTnd | number }} DT</strong>
           </div>
         </div>
@@ -47,25 +48,25 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
             <span class="material-symbols-rounded">search</span>
             <input 
               type="text" 
-              placeholder="Rechercher par compteur (MTR-...), abonné ou gouvernorat..." 
+              [placeholder]="i18n.pick('Rechercher par compteur (MTR-...), abonné ou gouvernorat...', 'ابحث برقم العداد (MTR-...) أو المشترك أو الولاية...', 'لوّج برقم العداد (MTR-...) ولا المشترك ولا الولاية...')"
               [(ngModel)]="searchQuery" 
             />
           </div>
 
           <div class="dropdowns-group">
             <select class="form-select" [(ngModel)]="severityFilter">
-              <option value="ALL">Toutes les Gravités</option>
-              <option value="CRITIQUE">Critique (&gt; 80%)</option>
-              <option value="MOYENNE">Moyenne (65-80%)</option>
-              <option value="FAIBLE">Faible (&lt; 65%)</option>
+              <option value="ALL">{{ i18n.pick('Toutes les Gravités', 'كل درجات الخطورة', 'كل درجات الخطورة') }}</option>
+              <option value="CRITIQUE">{{ i18n.pick('Critique (&gt; 80%)', 'حرج (&gt; 80%)', 'خطير (&gt; 80%)') }}</option>
+              <option value="MOYENNE">{{ i18n.pick('Moyenne (65-80%)', 'متوسط (65-80%)', 'متوسط (65-80%)') }}</option>
+              <option value="FAIBLE">{{ i18n.pick('Faible (&lt; 65%)', 'منخفض (&lt; 65%)', 'ضعيف (&lt; 65%)') }}</option>
             </select>
 
             <select class="form-select" [(ngModel)]="statusFilter">
-              <option value="ALL">Tous les Statuts</option>
-              <option value="NOUVEAU">Nouveau</option>
-              <option value="EN_INSPECTION">En Inspection</option>
-              <option value="VALIDE">Fraude Validée</option>
-              <option value="REJETE">Rejeté (Fausse Alerte)</option>
+              <option value="ALL">{{ i18n.pick('Tous les Statuts', 'كل الحالات', 'كل الحالات') }}</option>
+              <option value="NOUVEAU">{{ i18n.pick('Nouveau', 'جديد', 'جديد') }}</option>
+              <option value="EN_INSPECTION">{{ i18n.pick('En Inspection', 'قيد التفتيش', 'قيد التفقد') }}</option>
+              <option value="VALIDE">{{ i18n.pick('Fraude Validée', 'احتيال مؤكّد', 'تحيل مؤكّد') }}</option>
+              <option value="REJETE">{{ i18n.pick('Rejeté (Fausse Alerte)', 'مرفوض (إنذار خاطئ)', 'مرفوض (إنذار غالط)') }}</option>
             </select>
           </div>
 
@@ -81,13 +82,13 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th>Score SHAP</th>
-                  <th>Compteur</th>
-                  <th>Gouvernorat</th>
-                  <th>Chute kWh</th>
-                  <th>Perte Estimée</th>
-                  <th>Statut</th>
-                  <th>Action</th>
+                  <th>{{ i18n.pick('Score SHAP', 'نتيجة SHAP', 'نتيجة SHAP') }}</th>
+                  <th>{{ i18n.pick('Compteur', 'العداد', 'العداد') }}</th>
+                  <th>{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                  <th>{{ i18n.pick('Chute kWh', 'انخفاض kWh', 'هبوط kWh') }}</th>
+                  <th>{{ i18n.pick('Perte Estimée', 'الفاقد المقدّر', 'الضياع المقدّر') }}</th>
+                  <th>{{ i18n.pick('Statut', 'الحالة', 'الحالة') }}</th>
+                  <th>{{ i18n.pick('Action', 'الإجراء', 'الإجراء') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -112,12 +113,12 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
                     <td><strong>{{ alert.estimatedLossTnd }} DT</strong></td>
                     <td>
                       <span class="glass-badge" [ngClass]="getStatusBadge(alert.status)">
-                        {{ alert.status }}
+                        {{ i18n.pick(alert.status === 'NOUVEAU' ? 'Nouveau' : alert.status === 'EN_INSPECTION' ? 'En Inspection' : alert.status === 'VALIDE' ? 'Fraude Validée' : alert.status === 'REJETE' ? 'Rejeté' : alert.status, alert.status === 'NOUVEAU' ? 'جديد' : alert.status === 'EN_INSPECTION' ? 'قيد التفتيش' : alert.status === 'VALIDE' ? 'احتيال مؤكّد' : alert.status === 'REJETE' ? 'مرفوض' : alert.status, alert.status === 'NOUVEAU' ? 'جديد' : alert.status === 'EN_INSPECTION' ? 'قيد التفقد' : alert.status === 'VALIDE' ? 'تحيل مؤكّد' : alert.status === 'REJETE' ? 'مرفوض' : alert.status) }}
                       </span>
                     </td>
                     <td>
                       <button class="btn-inspect" (click)="selectAlert(alert); $event.stopPropagation()">
-                        Analyser SHAP
+                        {{ i18n.pick('Analyser SHAP', 'تحليل SHAP', 'حلّل SHAP') }}
                       </button>
                     </td>
                   </tr>
@@ -142,15 +143,15 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
               </div>
 
               <div class="anomaly-summary glass-panel">
-                <span class="a-lbl">Type d'Anomalie Modélisée :</span>
+                <span class="a-lbl">{{ i18n.pick("Type d'Anomalie Modélisée :", 'نوع الخلل المكتشف:', 'نوع الخلل المكتشف:') }}</span>
                 <strong class="a-val">{{ item.anomalyType }}</strong>
-                <div class="a-loss">Perte financière prévisionnelle : <strong>{{ item.estimatedLossTnd }} DT</strong></div>
+                <div class="a-loss">{{ i18n.pick('Perte financière prévisionnelle :', 'الخسارة المالية المتوقعة:', 'الخسارة المالية المتوقعة:') }} <strong>{{ item.estimatedLossTnd }} DT</strong></div>
               </div>
 
               <!-- Barres horizontales d'explication SHAP -->
               <div class="shap-bars-section">
-                <h3 class="bars-title">Décomposition des Facteurs SHAP</h3>
-                <p class="bars-sub">Contribution de chaque variable à la décision de l'algorithme :</p>
+                <h3 class="bars-title">{{ i18n.pick('Décomposition des Facteurs SHAP', 'تحليل عوامل SHAP', 'تحليل عوامل SHAP') }}</h3>
+                <p class="bars-sub">{{ i18n.pick("Contribution de chaque variable à la décision de l'algorithme :", 'مساهمة كل متغيّر في قرار الخوارزمية:', 'مساهمة كل متغيّر في قرار الخوارزمية:') }}</p>
 
                 <div class="factors-list">
                   @for (factor of item.shapFactors; track factor.name) {
@@ -166,7 +167,7 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
                         ></div>
                       </div>
                       <div class="f-desc">
-                        <span>Observé : <strong>{{ factor.observedValue }}</strong> (Réf: {{ factor.referenceValue }})</span>
+                        <span>{{ i18n.pick('Observé :', 'الملاحَظ:', 'الملاحَظ:') }} <strong>{{ factor.observedValue }}</strong> ({{ i18n.pick('Réf:', 'المرجع:', 'المرجع:') }} {{ factor.referenceValue }})</span>
                       </div>
                     </div>
                   }
@@ -175,7 +176,7 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
 
               @if (item.inspectorNotes) {
                 <div class="inspector-notes-box">
-                  <span class="n-caption">Note de mission :</span>
+                  <span class="n-caption">{{ i18n.pick('Note de mission :', 'ملاحظة المهمة:', 'ملاحظة المهمة:') }}</span>
                   <p class="n-text">{{ item.inspectorNotes }}</p>
                 </div>
               }
@@ -184,15 +185,15 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
               <div class="shap-actions">
                 <button class="btn-primary" (click)="validateFraud(item.id)">
                   <span class="material-symbols-rounded">gavel</span>
-                  <span>Confirmer la Fraude</span>
+                  <span>{{ i18n.pick('Confirmer la Fraude', 'تأكيد الاحتيال', 'أكّد التحيل') }}</span>
                 </button>
                 <button class="btn-sky" (click)="requestInspection(item.id)">
                   <span class="material-symbols-rounded">build</span>
-                  <span>Dépêcher Contrôleur</span>
+                  <span>{{ i18n.pick('Dépêcher Contrôleur', 'إرسال مراقب', 'ابعث مراقب') }}</span>
                 </button>
                 <button class="btn-secondary" (click)="rejectFraud(item.id)">
                   <span class="material-symbols-rounded">close</span>
-                  <span>Fausse Alerte</span>
+                  <span>{{ i18n.pick('Fausse Alerte', 'إنذار خاطئ', 'إنذار غالط') }}</span>
                 </button>
               </div>
 
@@ -200,8 +201,8 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
           } @else {
             <div class="empty-selection">
               <span class="material-symbols-rounded empty-icon">pie_chart</span>
-              <h3>Sélectionnez une Alerte</h3>
-              <p>Cliquez sur un compteur dans le tableau pour visualiser l'explication factorielle SHAP.</p>
+              <h3>{{ i18n.pick('Sélectionnez une Alerte', 'اختر تنبيهاً', 'اختار تنبيه') }}</h3>
+              <p>{{ i18n.pick("Cliquez sur un compteur dans le tableau pour visualiser l'explication factorielle SHAP.", 'اضغط على عداد في الجدول لعرض تفسير عوامل SHAP.', 'اضغط على عداد في الجدول باش تشوف تفسير عوامل SHAP.') }}</p>
             </div>
           }
         </div>
@@ -507,6 +508,7 @@ import { FraudAlert, FraudSeverity, FraudStatus } from '../../../models/fraud.mo
   `]
 })
 export class FraudComponent {
+  i18n = inject(I18nService);
   fraudService = inject(FraudService);
   notifService = inject(NotificationService);
 
@@ -550,16 +552,16 @@ export class FraudComponent {
 
   validateFraud(id: string): void {
     this.fraudService.validateFraud(id);
-    this.notifService.showToast('Fraude Validée', 'Dossier transmis au contentieux régional.', 'ALERT');
+    this.notifService.showToast(this.i18n.pick('Fraude Validée', 'تم تأكيد الاحتيال', 'تأكّد التحيل'), this.i18n.pick('Dossier transmis au contentieux régional.', 'تمت إحالة الملف إلى الشؤون القانونية الجهوية.', 'تحال الملف للشؤون القانونية الجهوية.'), 'ALERT');
   }
 
   rejectFraud(id: string): void {
     this.fraudService.rejectFraud(id);
-    this.notifService.showToast('Fausse Alerte Classée', 'Le compteur a été rétabli au statut nominal.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Fausse Alerte Classée', 'تم تصنيف التنبيه على أنه خاطئ', 'تصنّف التنبيه غالط'), this.i18n.pick('Le compteur a été rétabli au statut nominal.', 'أُعيد العداد إلى حالته الطبيعية.', 'رجع العداد لحالته العادية.'), 'SUCCESS');
   }
 
   requestInspection(id: string): void {
     this.fraudService.requestInspection(id);
-    this.notifService.showToast('Inspection Demandée', 'Ordre de mission envoyé à l\'équipe régionale.', 'INFO');
+    this.notifService.showToast(this.i18n.pick('Inspection Demandée', 'تم طلب التفتيش', 'تطلب التفقد'), this.i18n.pick("Ordre de mission envoyé à l'équipe régionale.", 'أُرسل أمر المهمة إلى الفريق الجهوي.', 'تبعث أمر المهمة للفريق الجهوي.'), 'INFO');
   }
 }
