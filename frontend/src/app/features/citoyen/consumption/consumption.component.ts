@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CitizenService } from '../../../core/services/citizen.service';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-consumption',
@@ -9,59 +10,59 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
   imports: [CommonModule, Tilt3dDirective],
   template: `
     <div class="consumption-page">
-      
+
       <!-- En-tête Suivi Détaillé & Télérelevé STEG -->
       <div class="cons-header glass-card animate-float">
         <div class="badge-row">
           <span class="glass-badge badge-sky">
             <span class="material-symbols-rounded">monitoring</span>
-            Compteur Télérelevé STEG N° {{ citizenService.consumption().meterId }}
+            {{ i18n.pick('Compteur Télérelevé STEG N°', 'عداد STEG للقراءة عن بُعد رقم', 'عداد STEG للقراءة عن بُعد رقم') }} {{ citizenService.consumption().meterId }}
           </span>
-          <span class="glass-badge badge-sun">Données Quart-Horaires</span>
-          <span class="glass-badge badge-nature">Tarif Basse Tension Bleu</span>
+          <span class="glass-badge badge-sun">{{ i18n.pick('Données Quart-Horaires', 'بيانات كل ربع ساعة', 'بيانات كل ربع ساعة') }}</span>
+          <span class="glass-badge badge-nature">{{ i18n.pick('Tarif Basse Tension Bleu', 'تعريفة الجهد المنخفض الأزرق', 'تعريفة الجهد المنخفض الأزرق') }}</span>
         </div>
-        <h1 class="header-title">Analyse Détaillée de ma Consommation Électrique</h1>
+        <h1 class="header-title">{{ i18n.pick('Analyse Détaillée de ma Consommation Électrique', 'تحليل مفصّل لاستهلاكي للكهرباء', 'تحليل مفصّل لاستهلاكي للكهرباء') }}</h1>
         <p class="header-desc">
-          Suivez votre consommation par heure, par jour et sur 12 mois. Comparez votre profil avec la moyenne des foyers similaires de votre gouvernorat et visualisez l'estimation détaillée de votre facture en Dinars Tunisiens (DT).
+          {{ i18n.pick('Suivez votre consommation par heure, par jour et sur 12 mois. Comparez votre profil avec la moyenne des foyers similaires de votre gouvernorat et visualisez l’estimation détaillée de votre facture en Dinars Tunisiens (DT).', 'تابع استهلاكك بالساعة واليوم وعلى امتداد 12 شهرًا. قارن استهلاكك بمتوسط الأسر المشابهة في ولايتك واطّلع على تقدير مفصّل لفاتورتك بالدينار التونسي.', 'تابع استهلاكك بالساعة وبالنهار وعلى امتداد 12 شهر. قارن استهلاكك بمتوسط العائلات كيفكم في ولايتك وشوف تقدير مفصّل لفاتورتك بالدينار التونسي.') }}
         </p>
       </div>
 
       <!-- Métriques de comparaison et KPIs -->
       <div class="comparisons-grid">
         <div class="comp-card glass-card" appTilt3d [maxTilt]="8">
-          <span class="comp-label">Ma Consommation ce Mois (Projetée)</span>
+          <span class="comp-label">{{ i18n.pick('Ma Consommation ce Mois (Projetée)', 'استهلاكي هذا الشهر (تقديري)', 'استهلاكي الشهر هذا (تقديري)') }}</span>
           <div class="comp-val-row">
             <span class="comp-val">{{ citizenService.consumption().monthForecastKwh }}</span>
             <span class="comp-unit">kWh</span>
           </div>
-          <span class="comp-sub">Facture prévisionnelle : <strong>~{{ citizenService.consumption().estimatedBillTnd }} DT</strong></span>
+          <span class="comp-sub">{{ i18n.pick('Facture prévisionnelle :', 'الفاتورة المتوقعة:', 'الفاتورة المتوقعة:') }} <strong>~{{ citizenService.consumption().estimatedBillTnd }} DT</strong></span>
         </div>
 
         <div class="comp-card glass-card" appTilt3d [maxTilt]="8">
-          <span class="comp-label">Moyenne Régionale (Foyers Similaires)</span>
+          <span class="comp-label">{{ i18n.pick('Moyenne Régionale (Foyers Similaires)', 'المعدل الجهوي (أسر مشابهة)', 'المعدل الجهوي (عائلات كيفكم)') }}</span>
           <div class="comp-val-row">
             <span class="comp-val text-sky">{{ citizenService.consumption().regionalAverageKwh }}</span>
             <span class="comp-unit">kWh</span>
           </div>
-          <span class="comp-sub text-nature font-bold">Écart : +11% (climatisations estivales)</span>
+          <span class="comp-sub text-nature font-bold">{{ i18n.pick('Écart : +11% (climatisations estivales)', 'الفارق: +11% (مكيفات الصيف)', 'الفارق: +11% (مكيفات الصيف)') }}</span>
         </div>
 
         <div class="comp-card glass-card" appTilt3d [maxTilt]="8">
-          <span class="comp-label">Émissions CO₂ Évitées</span>
+          <span class="comp-label">{{ i18n.pick('Émissions CO₂ Évitées', 'انبعاثات ثاني أكسيد الكربون التي تم تجنبها', 'انبعاثات ثاني أكسيد الكربون اللي تفاديناها') }}</span>
           <div class="comp-val-row">
             <span class="comp-val text-nature">{{ citizenService.consumption().co2SavedKg }}</span>
             <span class="comp-unit">kg CO₂</span>
           </div>
-          <span class="comp-sub">Grâce à l'autoproduction solaire (24%)</span>
+          <span class="comp-sub">{{ i18n.pick('Grâce à l’autoproduction solaire (24%)', 'بفضل الإنتاج الذاتي للطاقة الشمسية (24%)', 'بفضل إنتاج الطاقة الشمسية في الدار (24%)') }}</span>
         </div>
 
         <div class="comp-card glass-card" appTilt3d [maxTilt]="8">
-          <span class="comp-label">Coût Journalier Moyen</span>
+          <span class="comp-label">{{ i18n.pick('Coût Journalier Moyen', 'متوسط الكلفة اليومية', 'معدل الكلفة في النهار') }}</span>
           <div class="comp-val-row">
             <span class="comp-val text-sun">{{ (citizenService.consumption().todayKwh * 0.338) | number:'1.2-2' }}</span>
             <span class="comp-unit">DT / jour</span>
           </div>
-          <span class="comp-sub">Soit ~{{ (citizenService.consumption().todayKwh) }} kWh consommés</span>
+          <span class="comp-sub">{{ i18n.pick('Soit environ', 'أي نحو', 'يعني قرابة') }} ~{{ (citizenService.consumption().todayKwh) }} kWh {{ i18n.pick('consommés', 'مستهلكة', 'مستهلكة') }}</span>
         </div>
       </div>
 
@@ -69,31 +70,31 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       <div class="glass-card chart-section">
         <div class="chart-header">
           <div>
-            <h2 class="card-title">Courbes de Charge & Comparaison Temporelle</h2>
-            <p class="card-sub">Visualisez les pics de demande et comparez avec la période précédente</p>
+            <h2 class="card-title">{{ i18n.pick('Courbes de Charge & Comparaison Temporelle', 'منحنيات الحمل ومقارنة زمنية', 'منحنيات الحمل ومقارنة زمنية') }}</h2>
+            <p class="card-sub">{{ i18n.pick('Visualisez les pics de demande et comparez avec la période précédente', 'تابع ذروة الطلب وقارنها بالفترة السابقة', 'شوف أوقات ذروة الاستهلاك وقارنها بالفترة اللي فاتت') }}</p>
           </div>
 
           <div class="chart-tabs">
-            <button 
-              class="tab-btn" 
+            <button
+              class="tab-btn"
               [class.active]="viewMode() === 'hourly'"
               (click)="viewMode.set('hourly')"
             >
-              Par Heure (Aujourd'hui)
+              {{ i18n.pick('Par Heure', 'بالساعة', 'بالساعة') }} ({{ i18n.pick("Aujourd'hui", 'اليوم', 'اليوم') }})
             </button>
-            <button 
-              class="tab-btn" 
+            <button
+              class="tab-btn"
               [class.active]="viewMode() === 'daily'"
               (click)="viewMode.set('daily')"
             >
-              7 Derniers Jours (vs Semaine Préc.)
+              {{ i18n.pick('7 Derniers Jours (vs Semaine Préc.)', 'آخر 7 أيام (مقارنة بالأسبوع السابق)', 'آخر 7 أيام (مقارنة بالأسبوع اللي فات)') }}
             </button>
-            <button 
-              class="tab-btn" 
+            <button
+              class="tab-btn"
               [class.active]="viewMode() === 'monthly'"
               (click)="viewMode.set('monthly')"
             >
-              12 Mois (Factures STEG & Canicule)
+              {{ i18n.pick('12 Mois', '12 شهرًا', '12 شهر') }} ({{ i18n.pick('Factures STEG & Canicule', 'فواتير STEG وموجة الحر', 'فواتير STEG وموجة السخانة') }})
             </button>
           </div>
         </div>
@@ -105,8 +106,8 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 <div class="month-col">
                   <span class="m-val">{{ h.kwh }} <small>kWh</small></span>
                   <div class="m-track">
-                    <div 
-                      class="my-bar" 
+                    <div
+                      class="my-bar"
                       [class.summer-peak]="h.isPeak"
                       [style.height.%]="(h.kwh / 3.5) * 100"
                       [title]="h.hour + ' : ' + h.kwh + ' kWh (~' + h.costTnd + ' DT)'"
@@ -124,19 +125,19 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   <span class="m-val">{{ d.kwh }} <small>kWh</small></span>
                   <div class="m-track">
                     <!-- Barre semaine précédente -->
-                    <div 
-                      class="regional-bar" 
+                    <div
+                      class="regional-bar"
                       [style.height.%]="(d.previousWeekKwh / 22) * 100"
-                      [title]="'Semaine précédente : ' + d.previousWeekKwh + ' kWh'"
+                      [title]="i18n.pick('Semaine précédente :', 'الأسبوع السابق:', 'الأسبوع اللي فات:') + ' ' + d.previousWeekKwh + ' kWh'"
                     ></div>
                     <!-- Barre actuelle -->
-                    <div 
-                      class="my-bar" 
+                    <div
+                      class="my-bar"
                       [style.height.%]="(d.kwh / 22) * 100"
-                      [title]="d.dayName + ' ' + d.date + ' : ' + d.kwh + ' kWh'"
+                      [title]="dayLabel(d.dayName) + ' ' + d.date + ' : ' + d.kwh + ' kWh'"
                     ></div>
                   </div>
-                  <span class="m-name">{{ d.dayName }}</span>
+                  <span class="m-name">{{ dayLabel(d.dayName) }}</span>
                   <span class="m-cost">{{ d.costTnd | number:'1.1-1' }} DT</span>
                 </div>
               }
@@ -148,20 +149,20 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   <span class="m-val">{{ m.kwh }} <small>kWh</small></span>
                   <div class="m-track">
                     <!-- Barre Moyenne Régionale -->
-                    <div 
-                      class="regional-bar" 
+                    <div
+                      class="regional-bar"
                       [style.height.%]="(m.regionalAverageKwh / 700) * 100"
-                      [title]="'Moyenne Régionale : ' + m.regionalAverageKwh + ' kWh'"
+                      [title]="i18n.pick('Moyenne Régionale :', 'المعدل الجهوي:', 'المعدل الجهوي:') + ' ' + m.regionalAverageKwh + ' kWh'"
                     ></div>
                     <!-- Barre Mon Foyer -->
-                    <div 
-                      class="my-bar" 
+                    <div
+                      class="my-bar"
                       [class.summer-peak]="m.month === 'Juil' || m.month === 'Août'"
                       [style.height.%]="(m.kwh / 700) * 100"
-                      [title]="m.month + ' : ' + m.kwh + ' kWh'"
+                      [title]="i18n.pick(m.month, m.monthAr, m.monthAr) + ' : ' + m.kwh + ' kWh'"
                     ></div>
                   </div>
-                  <span class="m-name">{{ m.month }}</span>
+                  <span class="m-name">{{ i18n.pick(m.month, m.monthAr, m.monthAr) }}</span>
                   <span class="m-cost">{{ m.costTnd | number:'1.0-0' }} DT</span>
                 </div>
               }
@@ -170,14 +171,14 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
         </div>
 
         <div class="chart-legend">
-          <div class="l-item"><span class="bullet sun"></span> Ma Consommation Réelle</div>
+          <div class="l-item"><span class="bullet sun"></span> {{ i18n.pick('Ma Consommation Réelle', 'استهلاكي الفعلي', 'استهلاكي الحقيقي') }}</div>
           @if (viewMode() === 'monthly') {
-            <div class="l-item"><span class="bullet coral"></span> Pic Canicule Estivale (Juillet/Août en Tunisie)</div>
-            <div class="l-item"><span class="bullet gray"></span> Moyenne Régionale des Foyers Similaires</div>
+            <div class="l-item"><span class="bullet coral"></span> {{ i18n.pick('Pic Canicule Estivale (Juillet/Août en Tunisie)', 'ذروة موجة الحر الصيفية (جويلية/أوت في تونس)', 'ذروة موجة السخانة في الصيف (جويلية/أوت في تونس)') }}</div>
+            <div class="l-item"><span class="bullet gray"></span> {{ i18n.pick('Moyenne Régionale des Foyers Similaires', 'المعدل الجهوي للأسر المشابهة', 'معدل العائلات كيفكم في الجهة') }}</div>
           } @else if (viewMode() === 'daily') {
-            <div class="l-item"><span class="bullet gray"></span> Même Jour de la Semaine Précédente</div>
+            <div class="l-item"><span class="bullet gray"></span> {{ i18n.pick('Même Jour de la Semaine Précédente', 'اليوم نفسه من الأسبوع السابق', 'نفس نهار الأسبوع اللي فات') }}</div>
           } @else {
-            <div class="l-item"><span class="bullet coral"></span> Heure Pleine (19h - 22h)</div>
+            <div class="l-item"><span class="bullet coral"></span> {{ i18n.pick('Heure Pleine (19h - 22h)', 'ساعات الذروة (19:00 - 22:00)', 'ساعات الذروة (19:00 - 22:00)') }}</div>
           }
         </div>
       </div>
@@ -186,11 +187,11 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       <div class="bill-breakdown-card glass-card">
         <div class="bill-header">
           <div>
-            <h2 class="card-title">Décomposition de la Facture Estimée (Tranches STEG)</h2>
-            <p class="card-sub">Application des tarifs réglementaires de la STEG pour l'électricité basse tension</p>
+            <h2 class="card-title">{{ i18n.pick('Décomposition de la Facture Estimée (Tranches STEG)', 'تفصيل الفاتورة التقديرية (شرائح STEG)', 'تفصيل الفاتورة التقديرية (شرائح STEG)') }}</h2>
+            <p class="card-sub">{{ i18n.pick('Application des tarifs réglementaires de la STEG pour l’électricité basse tension', 'تُطبّق تعريفة STEG الرسمية للكهرباء ذات الجهد المنخفض', 'تتطبّق تعريفة STEG الرسمية للكهرباء ذات الجهد المنخفض') }}</p>
           </div>
           <div class="bill-total-badge">
-            <span class="b-lbl">Total Estimé :</span>
+            <span class="b-lbl">{{ i18n.pick('Total Estimé :', 'المجموع التقديري:', 'المجموع التقديري:') }}</span>
             <span class="b-val">{{ citizenService.consumption().estimatedBillTnd | number:'1.2-2' }} DT</span>
           </div>
         </div>
@@ -198,37 +199,37 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
         <div class="bill-tiers-grid">
           <div class="tier-box glass-panel">
             <div class="t-top">
-              <span class="t-title">Tranche 1 (0 - 50 kWh)</span>
+              <span class="t-title">{{ i18n.pick('Tranche 1 (0 - 50 kWh)', 'الشريحة 1 (0 - 50 kWh)', 'الشريحة 1 (0 - 50 kWh)') }}</span>
               <span class="t-rate">0.181 DT / kWh</span>
             </div>
-            <span class="t-conso">50 kWh consommés</span>
+            <span class="t-conso">{{ i18n.pick('50 kWh consommés', 'استهلاك 50 kWh', '50 kWh مستهلكين') }}</span>
             <strong class="t-cost">9.05 DT</strong>
           </div>
 
           <div class="tier-box glass-panel">
             <div class="t-top">
-              <span class="t-title">Tranche 2 (51 - 100 kWh)</span>
+              <span class="t-title">{{ i18n.pick('Tranche 2 (51 - 100 kWh)', 'الشريحة 2 (51 - 100 kWh)', 'الشريحة 2 (51 - 100 kWh)') }}</span>
               <span class="t-rate">0.223 DT / kWh</span>
             </div>
-            <span class="t-conso">50 kWh consommés</span>
+            <span class="t-conso">{{ i18n.pick('50 kWh consommés', 'استهلاك 50 kWh', '50 kWh مستهلكين') }}</span>
             <strong class="t-cost">11.15 DT</strong>
           </div>
 
           <div class="tier-box glass-panel">
             <div class="t-top">
-              <span class="t-title">Tranche 3 (101 - 200 kWh)</span>
+              <span class="t-title">{{ i18n.pick('Tranche 3 (101 - 200 kWh)', 'الشريحة 3 (101 - 200 kWh)', 'الشريحة 3 (101 - 200 kWh)') }}</span>
               <span class="t-rate">0.338 DT / kWh</span>
             </div>
-            <span class="t-conso">100 kWh consommés</span>
+            <span class="t-conso">{{ i18n.pick('100 kWh consommés', 'استهلاك 100 kWh', '100 kWh مستهلكين') }}</span>
             <strong class="t-cost">33.80 DT</strong>
           </div>
 
           <div class="tier-box glass-panel">
             <div class="t-top">
-              <span class="t-title">Tranche 4 (&gt; 200 kWh)</span>
+              <span class="t-title">{{ i18n.pick('Tranche 4 (&gt; 200 kWh)', 'الشريحة 4 (&gt; 200 kWh)', 'الشريحة 4 (&gt; 200 kWh)') }}</span>
               <span class="t-rate">0.410 DT / kWh</span>
             </div>
-            <span class="t-conso">230 kWh (climatisation)</span>
+            <span class="t-conso">{{ i18n.pick('230 kWh (climatisation)', '230 kWh (التكييف)', '230 kWh (المكيف)') }}</span>
             <strong class="t-cost text-coral">94.30 DT</strong>
           </div>
         </div>
@@ -517,6 +518,30 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
   `]
 })
 export class ConsumptionComponent {
+  i18n = inject(I18nService);
   citizenService = inject(CitizenService);
   viewMode = signal<'hourly' | 'daily' | 'monthly'>('monthly');
+
+  dayLabel(dayName: string): string {
+    const labels: Record<string, [string, string]> = {
+      lun: ['الإثنين', 'الاثنين'],
+      lundi: ['الإثنين', 'الاثنين'],
+      mar: ['الثلاثاء', 'الثلاثاء'],
+      mardi: ['الثلاثاء', 'الثلاثاء'],
+      mer: ['الأربعاء', 'الأربعاء'],
+      mercredi: ['الأربعاء', 'الأربعاء'],
+      jeu: ['الخميس', 'الخميس'],
+      jeudi: ['الخميس', 'الخميس'],
+      ven: ['الجمعة', 'الجمعة'],
+      vendredi: ['الجمعة', 'الجمعة'],
+      sam: ['السبت', 'السبت'],
+      samedi: ['السبت', 'السبت'],
+      dim: ['الأحد', 'الأحد'],
+      dimanche: ['الأحد', 'الأحد']
+    };
+    const translated = labels[dayName.trim().toLowerCase()];
+    return translated
+      ? this.i18n.pick(dayName, translated[0], translated[1])
+      : dayName;
+  }
 }
