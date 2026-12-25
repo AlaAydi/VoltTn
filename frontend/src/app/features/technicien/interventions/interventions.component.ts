@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { OutageService } from '../../../core/services/outage.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { FraudService } from '../../../core/services/fraud.service';
 import { OutageReport, OutageStatus } from '../../../models/outage.model';
 import { FraudAlert } from '../../../models/fraud.model';
@@ -34,32 +35,32 @@ export interface MaintenanceTask {
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">engineering</span>
-              Équipe d'Intervention Rapide STEG
+              {{ i18n.pick('Équipe d’intervention rapide STEG', 'فريق التدخل السريع من STEG', 'فريق التدخّل السريع متاع الستاغ') }}
             </span>
-            <span class="glass-badge badge-sky">District Nord-Est & Grand Tunis</span>
-            <span class="glass-badge badge-nature">Agent Actif : {{ authService.currentUser()?.name }}</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('District Nord-Est & Grand Tunis', 'منطقة الشمال الشرقي وتونس الكبرى', 'منطقة الشمال الشرقي وتونس الكبرى') }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Agent actif :', 'الفني النشط:', 'التقني النشيط:') }} {{ authService.currentUser()?.name }}</span>
           </div>
-          <h1 class="header-title">Console Terrain & Ordres de Mission</h1>
+          <h1 class="header-title">{{ i18n.pick('Console terrain & ordres de mission', 'لوحة الميدان وأوامر المهام', 'لوحة الميدان ومهام التدخل') }}</h1>
           <p class="header-desc">
-            Interventions sur pannes moyenne/basse tension, audits anti-fraude sur compteurs suspects et maintenance préventive.
+            {{ i18n.pick('Interventions sur les pannes, contrôles anti-fraude des compteurs et maintenance préventive.', 'التدخل لإصلاح الأعطال، ومراقبة العدادات المشبوهة، والصيانة الوقائية.', 'التدخل لإصلاح الأعطاب، ومراقبة العدادات المشبوهة، والصيانة الوقائية.') }}
           </p>
         </div>
         <div class="status-counters">
           <div class="count-box coral">
             <span class="c-val">{{ countPending() }}</span>
-            <span class="c-label">À Prendre en Charge</span>
+            <span class="c-label">{{ i18n.pick('À prendre en charge', 'بانتظار التدخل', 'يستنى التدخل') }}</span>
           </div>
           <div class="count-box sun">
             <span class="c-val">{{ countInProgress() }}</span>
-            <span class="c-label">En Cours de Réparation</span>
+            <span class="c-label">{{ i18n.pick('En cours de réparation', 'قيد الإصلاح', 'قاعدة تتصلّح') }}</span>
           </div>
           <div class="count-box sky">
             <span class="c-val">{{ pendingInspections().length }}</span>
-            <span class="c-label">Inspections Compteurs</span>
+            <span class="c-label">{{ i18n.pick('Inspections des compteurs', 'فحص العدادات', 'تفقد العدادات') }}</span>
           </div>
           <div class="count-box nature">
             <span class="c-val">{{ countResolved() }}</span>
-            <span class="c-label">Résolus Aujourd'hui</span>
+            <span class="c-label">{{ i18n.pick('Résolus aujourd’hui', 'تم حلها اليوم', 'تصلحت اليوم') }}</span>
           </div>
         </div>
       </div>
@@ -73,7 +74,7 @@ export interface MaintenanceTask {
             (click)="currentTechTab.set('interventions')"
           >
             <span class="material-symbols-rounded">power_off</span>
-            <span>Missions Dépannage Réseau ({{ myInterventions().length }})</span>
+            <span>{{ i18n.pick('Missions de dépannage réseau', 'مهام إصلاح الشبكة', 'مهام تصليح الشبكة') }} ({{ myInterventions().length }})</span>
           </button>
           <button 
             class="tab-btn" 
@@ -81,7 +82,7 @@ export interface MaintenanceTask {
             (click)="currentTechTab.set('inspections')"
           >
             <span class="material-symbols-rounded">policy</span>
-            <span>Inspections Compteurs Suspects ({{ pendingInspections().length }})</span>
+            <span>{{ i18n.pick('Inspection des compteurs suspects', 'فحص العدادات المشبوهة', 'تفقد العدادات المشبوهة') }} ({{ pendingInspections().length }})</span>
           </button>
           <button 
             class="tab-btn" 
@@ -89,7 +90,7 @@ export interface MaintenanceTask {
             (click)="currentTechTab.set('maintenance')"
           >
             <span class="material-symbols-rounded">build_circle</span>
-            <span>Planning Maintenance Préventive ({{ maintenanceTasks().length }})</span>
+            <span>{{ i18n.pick('Planning de maintenance préventive', 'جدول الصيانة الوقائية', 'برنامج الصيانة الوقائية') }} ({{ maintenanceTasks().length }})</span>
           </button>
         </div>
       </div>
@@ -98,10 +99,10 @@ export interface MaintenanceTask {
       @if (currentTechTab() === 'interventions') {
         <div class="sub-filter-row">
           <div class="pill-group">
-            <button class="pill" [class.active]="activeSubTab() === 'ALL'" (click)="activeSubTab.set('ALL')">Tous ({{ myInterventions().length }})</button>
-            <button class="pill coral" [class.active]="activeSubTab() === 'SIGNALE'" (click)="activeSubTab.set('SIGNALE')">Non Démarrées ({{ countPending() }})</button>
-            <button class="pill sun" [class.active]="activeSubTab() === 'EN_COURS'" (click)="activeSubTab.set('EN_COURS')">En Cours ({{ countInProgress() }})</button>
-            <button class="pill nature" [class.active]="activeSubTab() === 'RESOLU'" (click)="activeSubTab.set('RESOLU')">Résolues ({{ countResolved() }})</button>
+            <button class="pill" [class.active]="activeSubTab() === 'ALL'" (click)="activeSubTab.set('ALL')">{{ i18n.pick('Tous', 'الكل', 'الكل') }} ({{ myInterventions().length }})</button>
+            <button class="pill coral" [class.active]="activeSubTab() === 'SIGNALE'" (click)="activeSubTab.set('SIGNALE')">{{ i18n.pick('Non démarrées', 'لم تبدأ', 'ما بداتش') }} ({{ countPending() }})</button>
+            <button class="pill sun" [class.active]="activeSubTab() === 'EN_COURS'" (click)="activeSubTab.set('EN_COURS')">{{ i18n.pick('En cours', 'قيد التنفيذ', 'قاعدة تتنفذ') }} ({{ countInProgress() }})</button>
+            <button class="pill nature" [class.active]="activeSubTab() === 'RESOLU'" (click)="activeSubTab.set('RESOLU')">{{ i18n.pick('Résolues', 'تم حلها', 'تصلحت') }} ({{ countResolved() }})</button>
           </div>
         </div>
 
@@ -115,7 +116,7 @@ export interface MaintenanceTask {
                   <span class="type-tag">{{ formatType(item.type) }}</span>
                 </div>
                 <span class="glass-badge" [ngClass]="'badge-' + getSeverityColor(item.severity)">
-                  {{ item.severity }}
+                  {{ translateStatus(item.severity) }}
                 </span>
               </div>
 
@@ -129,22 +130,22 @@ export interface MaintenanceTask {
 
               <div class="details-list">
                 <div class="detail-row">
-                  <span class="d-label">Abonnés impactés :</span>
+                  <span class="d-label">{{ i18n.pick('Abonnés touchés :', 'الحرفاء المتضررون:', 'الحرفاء المتضررين:') }}</span>
                   <span class="d-val text-coral font-bold">{{ item.affectedCustomers | number }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="d-label">Signalé le :</span>
+                  <span class="d-label">{{ i18n.pick('Signalé le :', 'تاريخ البلاغ:', 'تاريخ البلاغ:') }}</span>
                   <span class="d-val">{{ item.reportedAt }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="d-label">Rétablissement estimé :</span>
+                  <span class="d-label">{{ i18n.pick('Rétablissement estimé :', 'موعد عودة الكهرباء المتوقع:', 'الوقت المتوقع لرجوع الضو:') }}</span>
                   <span class="d-val highlight">{{ item.estimatedResolution }}</span>
                 </div>
               </div>
 
               <!-- Notes techniques actuelles -->
               <div class="notes-box">
-                <span class="notes-caption">Diagnostic / Notes :</span>
+                <span class="notes-caption">{{ i18n.pick('Diagnostic / Notes :', 'التشخيص / ملاحظات:', 'التشخيص / ملاحظات:') }}</span>
                 <p class="notes-text">{{ item.notes }}</p>
               </div>
 
@@ -154,9 +155,9 @@ export interface MaintenanceTask {
                   <div class="status-action-row">
                     <button class="btn-primary btn-full" (click)="updateStatus(item, 'EN_COURS')">
                       <span class="material-symbols-rounded">play_arrow</span>
-                      <span>Prendre en Charge & Aller sur Site</span>
+                      <span>{{ i18n.pick('Prendre en charge et se rendre sur place', 'تولي المهمة والتوجه إلى الموقع', 'خوذ المهمة وامشي للموقع') }}</span>
                     </button>
-                    <button class="btn-secondary btn-icon-only" (click)="showItinerary(item)" title="Voir itinéraire">
+                    <button class="btn-secondary btn-icon-only" (click)="showItinerary(item)" [title]="i18n.pick('Voir l’itinéraire', 'عرض المسار', 'شوف الطريق')">
                       <span class="material-symbols-rounded">near_me</span>
                     </button>
                   </div>
@@ -164,17 +165,17 @@ export interface MaintenanceTask {
                   <div class="status-action-row">
                     <button class="btn-nature btn-half" (click)="openResolveDialog(item)">
                       <span class="material-symbols-rounded">check_circle</span>
-                      <span>Clôturer (Résolu)</span>
+                      <span>{{ i18n.pick('Clôturer (résolu)', 'إنهاء المهمة (تم الحل)', 'سكّر المهمة (تصلحت)') }}</span>
                     </button>
                     <button class="btn-secondary btn-half" (click)="showItinerary(item)">
                       <span class="material-symbols-rounded">navigation</span>
-                      <span>Itinéraire GPS</span>
+                      <span>{{ i18n.pick('Itinéraire GPS', 'مسار GPS', 'طريق GPS') }}</span>
                     </button>
                   </div>
                 } @else {
                   <div class="resolved-banner">
                     <span class="material-symbols-rounded check-icon">verified</span>
-                    <span>Intervention finalisée • Courant rétabli</span>
+                    <span>{{ i18n.pick('Intervention terminée • courant rétabli', 'انتهى التدخل • عادت الكهرباء', 'وفى التدخل • رجع الضو') }}</span>
                   </div>
                 }
               </div>
@@ -207,8 +208,8 @@ export interface MaintenanceTask {
                 </div>
 
                 <div class="anomaly-box">
-                  <span class="lbl">Suspicion IA :</span>
-                  <strong class="val text-coral">{{ alert.anomalyType }}</strong>
+                  <span class="lbl">{{ i18n.pick('Suspicion IA :', 'اشتباه الذكاء الاصطناعي:', 'اشتباه الذكاء الاصطناعي:') }}</span>
+                  <strong class="val text-coral">{{ translateStatus(alert.anomalyType) }}</strong>
                 </div>
 
                 <div class="shap-mini-tags">
@@ -219,7 +220,7 @@ export interface MaintenanceTask {
 
                 <button class="btn-primary btn-full" (click)="openInspectionForm(alert)">
                   <span class="material-symbols-rounded">fact_check</span>
-                  <span>Saisir le Résultat d'Inspection sur Site</span>
+                  <span>{{ i18n.pick('Saisir le résultat de l’inspection', 'إدخال نتيجة الفحص الميداني', 'دخل نتيجة التفقد الميداني') }}</span>
                 </button>
               </div>
             }
@@ -232,12 +233,12 @@ export interface MaintenanceTask {
         <div class="maintenance-container glass-card">
           <div class="table-title-row">
             <div>
-              <h2 class="card-title">Planning des Interventions de Maintenance</h2>
-              <p class="card-sub">Postes de transformation MT, isolateurs et élagage de protection réseau</p>
+              <h2 class="card-title">{{ i18n.pick('Planning des interventions de maintenance', 'جدول تدخلات الصيانة', 'برنامج تدخلات الصيانة') }}</h2>
+              <p class="card-sub">{{ i18n.pick('Postes de transformation, isolateurs et élagage de protection du réseau.', 'محطات التحويل والعوازل وتشذيب الأشجار لحماية الشبكة.', 'محطات التحويل والعوازل وقصّ الأغصان لحماية الشبكة.') }}</p>
             </div>
-            <button class="btn-primary" (click)="notifService.showToast('Planning Validé', 'Le calendrier de maintenance a été synchronisé.', 'SUCCESS')">
+            <button class="btn-primary" (click)="validateMaintenancePlan()">
               <span class="material-symbols-rounded">check</span>
-              <span>Valider le Planning</span>
+              <span>{{ i18n.pick('Valider le planning', 'تأكيد الجدول', 'أكد البرنامج') }}</span>
             </button>
           </div>
 
@@ -245,13 +246,13 @@ export interface MaintenanceTask {
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th>Équipement</th>
-                  <th>Gouvernorat / District</th>
-                  <th>Date Prévue</th>
-                  <th>Description</th>
-                  <th>Priorité</th>
-                  <th>Statut</th>
-                  <th>Action</th>
+                  <th>{{ i18n.pick('Équipement', 'المعدات', 'المعدات') }}</th>
+                  <th>{{ i18n.pick('Gouvernorat / District', 'الولاية / المنطقة', 'الولاية / المنطقة') }}</th>
+                  <th>{{ i18n.pick('Date prévue', 'التاريخ المقرر', 'التاريخ المبرمج') }}</th>
+                  <th>{{ i18n.pick('Description', 'الوصف', 'الوصف') }}</th>
+                  <th>{{ i18n.pick('Priorité', 'الأولوية', 'الأولوية') }}</th>
+                  <th>{{ i18n.pick('Statut', 'الحالة', 'الحالة') }}</th>
+                  <th>{{ i18n.pick('Action', 'الإجراء', 'الإجراء') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -263,19 +264,19 @@ export interface MaintenanceTask {
                     <td>{{ m.description }}</td>
                     <td>
                       <span class="glass-badge" [ngClass]="m.priority === 'HAUTE' ? 'badge-coral' : (m.priority === 'MOYENNE' ? 'badge-sun' : 'badge-nature')">
-                        {{ m.priority }}
+                        {{ translateStatus(m.priority) }}
                       </span>
                     </td>
                     <td>
                       <span class="glass-badge" [ngClass]="m.status === 'VALIDE' ? 'badge-nature' : (m.status === 'EN_COURS' ? 'badge-sun' : 'badge-sky')">
-                        {{ m.status }}
+                        {{ translateStatus(m.status) }}
                       </span>
                     </td>
                     <td>
                       @if (m.status !== 'VALIDE') {
-                        <button class="btn-mini-action" (click)="markMaintenanceDone(m)">Terminer</button>
+                        <button class="btn-mini-action" (click)="markMaintenanceDone(m)">{{ i18n.pick('Terminer', 'إنهاء', 'وفّي') }}</button>
                       } @else {
-                        <span class="text-nature font-bold">✓ Conforme</span>
+                        <span class="text-nature font-bold">✓ {{ i18n.pick('Conforme', 'مطابق', 'مطابق') }}</span>
                       }
                     </td>
                   </tr>
@@ -291,37 +292,37 @@ export interface MaintenanceTask {
         <div class="modal-backdrop">
           <div class="resolve-modal glass-card animate-float">
             <div class="modal-header">
-              <h2 class="modal-title">Rapport de Clôture d'Intervention</h2>
+              <h2 class="modal-title">{{ i18n.pick('Rapport de clôture d’intervention', 'تقرير إنهاء التدخل', 'تقرير إنهاء التدخل') }}</h2>
               <button class="btn-close" (click)="selectedForResolve.set(null)">✕</button>
             </div>
             <div class="modal-body">
               <p class="modal-sub">
-                Incident : <strong>{{ selectedForResolve()?.reference }}</strong> — {{ selectedForResolve()?.address }}
+                {{ i18n.pick('Incident :', 'العطب:', 'العطب:') }} <strong>{{ selectedForResolve()?.reference }}</strong> — {{ selectedForResolve()?.address }}
               </p>
               <div class="form-group">
-                <label class="form-label">Cause constatée sur site :</label>
+                <label class="form-label">{{ i18n.pick('Cause constatée sur place :', 'سبب العطب في الموقع:', 'سبب العطب في الموقع:') }}</label>
                 <select class="form-select" [(ngModel)]="resolveRootCause">
-                  <option value="FUSIBLE_MT_GRILLE">Fusible Moyenne Tension 30kV grillé</option>
-                  <option value="CABLE_ARRACHE">Câble aérien arraché par vent ou engin</option>
-                  <option value="SURCHAUFFE_TRANSFO">Surchauffe d'enroulement transformateur</option>
-                  <option value="ISOLATEUR_DEGRADE">Isolateur céramique fendu / court-circuit</option>
+                  <option value="FUSIBLE_MT_GRILLE">{{ i18n.pick('Fusible moyenne tension 30 kV grillé', 'احتراق منصهر الجهد المتوسط 30 kV', 'تحرق منصهر الجهد المتوسط 30 kV') }}</option>
+                  <option value="CABLE_ARRACHE">{{ i18n.pick('Câble aérien arraché par le vent ou un engin', 'كابل هوائي مقطوع بسبب الرياح أو آلة', 'كابل هوائي تقطع بالريح ولا بآلة') }}</option>
+                  <option value="SURCHAUFFE_TRANSFO">{{ i18n.pick('Surchauffe de l’enroulement du transformateur', 'ارتفاع حرارة ملف المحول', 'سخانة زايدة في ملف المحول') }}</option>
+                  <option value="ISOLATEUR_DEGRADE">{{ i18n.pick('Isolateur céramique fissuré / court-circuit', 'عازل خزفي متشقق / تماس كهربائي', 'عازل خزفي مشقوق / تماس كهربائي') }}</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">Rapport technique de réparation :</label>
+                <label class="form-label">{{ i18n.pick('Rapport technique de réparation :', 'التقرير الفني للإصلاح:', 'التقرير الفني للتصليح:') }}</label>
                 <textarea 
                   class="form-textarea" 
                   rows="3" 
                   [(ngModel)]="resolutionNotes"
-                  placeholder="Ex : Remplacement fusible MT 100A, nettoyage des bornes du transformateur et remise sous tension sans anomalie."
+                  [placeholder]="i18n.pick('Ex : Remplacement du fusible MT 100 A, nettoyage du transformateur et remise sous tension.', 'مثال: استبدال منصهر 100A وتنظيف المحول وإعادة تشغيله.', 'مثال: تبديل منصهر 100A، تنظيف المحول وإرجاع التيار.')"
                 ></textarea>
               </div>
             </div>
             <div class="modal-footer">
-              <button class="btn-secondary" (click)="selectedForResolve.set(null)">Annuler</button>
+              <button class="btn-secondary" (click)="selectedForResolve.set(null)">{{ i18n.pick('Annuler', 'إلغاء', 'بطّل') }}</button>
               <button class="btn-nature" (click)="confirmResolution()">
                 <span class="material-symbols-rounded">check</span>
-                <span>Valider et Rétablir le Courant</span>
+                <span>{{ i18n.pick('Valider et rétablir le courant', 'تأكيد وإعادة الكهرباء', 'أكد ورجّع الضو') }}</span>
               </button>
             </div>
           </div>
@@ -333,44 +334,44 @@ export interface MaintenanceTask {
         <div class="modal-backdrop">
           <div class="resolve-modal glass-card animate-float">
             <div class="modal-header">
-              <h2 class="modal-title">Constat d'Inspection Compteur STEG</h2>
+              <h2 class="modal-title">{{ i18n.pick('Rapport d’inspection du compteur STEG', 'تقرير فحص عداد STEG', 'تقرير تفقد عداد الستاغ') }}</h2>
               <button class="btn-close" (click)="selectedForInspection.set(null)">✕</button>
             </div>
             <div class="modal-body">
               <p class="modal-sub">
-                Compteur : <strong>{{ selectedForInspection()?.meterId }}</strong> — {{ selectedForInspection()?.customerName }}
+                {{ i18n.pick('Compteur :', 'العداد:', 'العداد:') }} <strong>{{ selectedForInspection()?.meterId }}</strong> — {{ selectedForInspection()?.customerName }}
               </p>
 
               <div class="form-group">
-                <label class="form-label">Index Réel Relevé au Compteur (kWh) :</label>
-                <input type="number" class="form-input" [(ngModel)]="inspectionIndex" placeholder="Ex: 48920" />
+                <label class="form-label">{{ i18n.pick('Index relevé sur le compteur (kWh) :', 'القراءة الفعلية للعداد (kWh):', 'القراءة الفعلية للعداد (kWh):') }}</label>
+                <input type="number" class="form-input" [(ngModel)]="inspectionIndex" [placeholder]="i18n.pick('Ex : 48920', 'مثال: 48920', 'مثال: 48920')" />
               </div>
 
               <div class="form-group">
-                <label class="form-label">Résultat de l'Inspection Physique :</label>
+                <label class="form-label">{{ i18n.pick('Résultat de l’inspection physique :', 'نتيجة الفحص الميداني:', 'نتيجة التفقد الميداني:') }}</label>
                 <select class="form-select" [(ngModel)]="inspectionResult">
-                  <option value="FRAUDE_DERIVATION">Fraude Avérée : Shunt / Dérivation clandestine</option>
-                  <option value="FRAUDE_AIMANT">Fraude Avérée : Perturbation par aimant puissant</option>
-                  <option value="COMPTEUR_DEFECTUEUX">Non-fraude : Bloc de mesure défectueux (à remplacer)</option>
-                  <option value="CONFORME">Conforme : Aucune anomalie constatée (bâtiment inoccupé)</option>
+                  <option value="FRAUDE_DERIVATION">{{ i18n.pick('Fraude confirmée : dérivation clandestine', 'احتيال مؤكد: توصيل غير قانوني', 'تحيل مؤكد: توصيل غير قانوني') }}</option>
+                  <option value="FRAUDE_AIMANT">{{ i18n.pick('Fraude confirmée : perturbation par aimant', 'احتيال مؤكد: تلاعب بمغناطيس', 'تحيل مؤكد: تلاعب بمغناطيس') }}</option>
+                  <option value="COMPTEUR_DEFECTUEUX">{{ i18n.pick('Pas de fraude : compteur défectueux à remplacer', 'لا يوجد احتيال: العداد معطل ويجب استبداله', 'ما فماش تحيل: العداد معطوب ولازم يتبدل') }}</option>
+                  <option value="CONFORME">{{ i18n.pick('Conforme : aucune anomalie constatée', 'مطابق: لم يتم رصد أي خلل', 'مطابق: ما تلقى حتى خلل') }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Observations de l'Agent Terrain :</label>
-                <textarea class="form-textarea" rows="2" [(ngModel)]="inspectionNotes" placeholder="Détails du scellé et de l'installation..."></textarea>
+                <label class="form-label">{{ i18n.pick('Observations de l’agent de terrain :', 'ملاحظات الفني الميداني:', 'ملاحظات التقني الميداني:') }}</label>
+                <textarea class="form-textarea" rows="2" [(ngModel)]="inspectionNotes" [placeholder]="i18n.pick('Détails du scellé et de l’installation…', 'تفاصيل الختم والتركيب…', 'تفاصيل الختم والتركيب…')"></textarea>
               </div>
 
               <div class="photo-mock-row">
                 <span class="material-symbols-rounded text-sky">photo_camera</span>
-                <span>Photo du scellé et du disjoncteur attachée (Capture mobile)</span>
+                <span>{{ i18n.pick('Photo du scellé et du disjoncteur (capture mobile)', 'صورة للختم وقاطع الدائرة (التقاط بالهاتف)', 'تصويرة للختم والقاطع (بالتليفون)') }}</span>
               </div>
             </div>
             <div class="modal-footer">
-              <button class="btn-secondary" (click)="selectedForInspection.set(null)">Annuler</button>
+              <button class="btn-secondary" (click)="selectedForInspection.set(null)">{{ i18n.pick('Annuler', 'إلغاء', 'بطّل') }}</button>
               <button class="btn-primary" (click)="confirmInspection()">
                 <span class="material-symbols-rounded">verified</span>
-                <span>Transmettre le Rapport à la STEG</span>
+                <span>{{ i18n.pick('Transmettre le rapport à la STEG', 'إرسال التقرير إلى STEG', 'ابعث التقرير للستاغ') }}</span>
               </button>
             </div>
           </div>
@@ -800,6 +801,7 @@ export class TechnicienInterventionsComponent {
   outageService = inject(OutageService);
   authService = inject(AuthService);
   notifService = inject(NotificationService);
+  i18n = inject(I18nService);
   fraudService = inject(FraudService);
 
   currentTechTab = signal<'interventions' | 'inspections' | 'maintenance'>('interventions');
@@ -847,14 +849,14 @@ export class TechnicienInterventionsComponent {
   }
 
   updateStatus(item: OutageReport, newStatus: OutageStatus): void {
-    this.outageService.updateOutageStatus(item.id, newStatus, 'Technicien sur site avec véhicule d\'intervention rapide STEG.');
-    this.notifService.showToast('Ordre de mission démarré', `Prise en charge de ${item.reference} confirmée. En route.`, 'INFO');
+    this.outageService.updateOutageStatus(item.id, newStatus, this.i18n.pick('Technicien sur site avec véhicule d’intervention rapide STEG.', 'الفني في الموقع على متن سيارة التدخل السريع التابعة لـSTEG.', 'التقني في الموقع مع سيارة التدخل السريع متاع الستاغ.'));
+    this.notifService.showToast(this.i18n.pick('Ordre de mission démarré', 'بدأت المهمة الميدانية', 'بدات المهمة الميدانية'), `${this.i18n.pick('Prise en charge de', 'تم تولي البلاغ', 'تولى المهمة')} ${item.reference}. ${this.i18n.pick('En route.', 'الفريق في الطريق.', 'الفريق في الطريق.')}`, 'INFO');
   }
 
   showItinerary(item: OutageReport): void {
     this.notifService.showToast(
-      'Itinéraire Calculé',
-      `Distance: 4.2 km (~8 min) vers ${item.address}. Coordonnées GPS synchronisées.`,
+      this.i18n.pick('Itinéraire calculé', 'تم حساب المسار', 'تحسب الطريق'),
+      `${this.i18n.pick('Distance :', 'المسافة:', 'المسافة:')} 4,2 km (~8 ${this.i18n.pick('min vers', 'دقائق إلى', 'دقايق لـ')}) ${item.address}. ${this.i18n.pick('Coordonnées GPS synchronisées.', 'تمت مزامنة إحداثيات GPS.', 'تزامنت إحداثيات GPS.')}`,
       'INFO'
     );
   }
@@ -869,8 +871,8 @@ export class TechnicienInterventionsComponent {
 
     this.outageService.updateOutageStatus(item.id, 'RESOLU', `${this.resolutionNotes} [Cause: ${this.resolveRootCause}]`);
     this.notifService.showToast(
-      'Panne Résolue avec Succès !',
-      `Le courant a été rétabli pour ${item.affectedCustomers} abonnés à ${item.address}. Notifications diffusées.`,
+      this.i18n.pick('Panne résolue avec succès !', 'تم إصلاح العطب بنجاح!', 'تصلّح العطب بنجاح!'),
+      `${this.i18n.pick('Le courant a été rétabli pour', 'عادت الكهرباء إلى', 'رجع الضو لـ')} ${item.affectedCustomers} ${this.i18n.pick('abonnés à', 'مشتركاً في', 'حريف في')} ${item.address}. ${this.i18n.pick('Notifications envoyées.', 'تم إرسال الإشعارات.', 'تبعثت الإشعارات.')}`,
       'SUCCESS'
     );
     this.selectedForResolve.set(null);
@@ -886,10 +888,10 @@ export class TechnicienInterventionsComponent {
 
     if (this.inspectionResult.startsWith('FRAUDE')) {
       this.fraudService.validateFraud(alert.id);
-      this.notifService.showToast('Fraude Confirmée', `Rapport transmis avec constatation physique pour le compteur ${alert.meterId}.`, 'WARNING');
+      this.notifService.showToast(this.i18n.pick('Fraude confirmée', 'تم تأكيد الاحتيال', 'تأكد التحيل'), `${this.i18n.pick('Rapport transmis pour le compteur', 'تم إرسال التقرير للعداد', 'تبعث التقرير للعداد')} ${alert.meterId}.`, 'WARNING');
     } else {
       this.fraudService.rejectFraud(alert.id);
-      this.notifService.showToast('Compteur Validé', `Inspection terminée sans anomalie pour le compteur ${alert.meterId}.`, 'SUCCESS');
+      this.notifService.showToast(this.i18n.pick('Compteur conforme', 'العداد مطابق', 'العداد مطابق'), `${this.i18n.pick('Inspection terminée sans anomalie pour le compteur', 'انتهى الفحص دون خلل للعداد', 'وفى التفقد وما تلقى حتى خلل للعداد')} ${alert.meterId}.`, 'SUCCESS');
     }
 
     this.selectedForInspection.set(null);
@@ -897,17 +899,49 @@ export class TechnicienInterventionsComponent {
 
   markMaintenanceDone(task: { id: string; equipment: string }): void {
     this.outageService.completeIntervention(task.id);
-    this.notifService.showToast('Maintenance Terminée', `${task.equipment} vérifié et conforme aux normes STEG.`, 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Maintenance terminée', 'اكتملت الصيانة', 'كملت الصيانة'), `${task.equipment} ${this.i18n.pick('vérifié et conforme aux normes STEG.', 'تم التحقق منه وهو مطابق لمعايير STEG.', 'تثبتنا فيه ومطابق لمعايير الستاغ.')}`, 'SUCCESS');
+  }
+
+  validateMaintenancePlan(): void {
+    this.notifService.showToast(
+      this.i18n.pick('Planning validé', 'تم تأكيد الجدول', 'تأكد البرنامج'),
+      this.i18n.pick('Le calendrier de maintenance a été synchronisé.', 'تمت مزامنة جدول الصيانة.', 'تزامن برنامج الصيانة.'),
+      'SUCCESS'
+    );
+  }
+
+  translateStatus(status: string): string {
+    const labels: Record<string, [string, string, string]> = {
+      SIGNALE: ['Signalé', 'تم التبليغ', 'تبلّغ'],
+      EN_COURS: ['En cours', 'قيد التنفيذ', 'قاعدة تتنفذ'],
+      RESOLU: ['Résolu', 'تم الحل', 'تصلّح'],
+      VALIDE: ['Validé', 'مؤكد', 'متثبت منه'],
+      PLANIFIE: ['Planifié', 'مبرمج', 'مبرمج'],
+      PLANIFIEE: ['Planifiée', 'مبرمجة', 'مبرمجة'],
+      HAUTE: ['Haute', 'مرتفعة', 'مرتفعة'],
+      MOYENNE: ['Moyenne', 'متوسطة', 'متوسطة'],
+      BASSE: ['Basse', 'منخفضة', 'منخفضة'],
+      FAIBLE: ['Faible', 'ضعيفة', 'ضعيفة'],
+      MINEURE: ['Mineure', 'طفيف', 'طفيف'],
+      MAJEURE: ['Majeure', 'كبير', 'كبير'],
+      CRITIQUE: ['Critique', 'حرج', 'خطير'],
+      FRAUDE_DERIVATION: ['Dérivation clandestine', 'توصيل غير قانوني', 'توصيل غير قانوني'],
+      FRAUDE_AIMANT: ['Perturbation par aimant', 'تلاعب بمغناطيس', 'تلاعب بمغناطيس'],
+      CONFORME: ['Conforme', 'مطابق', 'مطابق'],
+      COMPTEUR_DEFECTUEUX: ['Compteur défectueux', 'عداد معطل', 'عداد معطوب']
+    };
+    const label = labels[status];
+    return label ? this.i18n.pick(label[0], label[1], label[2]) : status;
   }
 
   formatType(type: string): string {
     switch (type) {
-      case 'PANNE_TRANSFORMATEUR': return 'Transformateur';
-      case 'LIGNE_COUPEE': return 'Câble / Ligne';
-      case 'SURCHARGE_RESEAU': return 'Surcharge Réseau';
-      case 'MAINTENANCE_PREVENTIVE': return 'Maintenance';
-      case 'INTEMPERIES': return 'Intempéries / Sirocco';
-      default: return 'Incident Technique';
+      case 'PANNE_TRANSFORMATEUR': return this.i18n.pick('Transformateur', 'محول كهربائي', 'محوّل كهربائي');
+      case 'LIGNE_COUPEE': return this.i18n.pick('Câble / Ligne', 'كابل / خط كهربائي', 'كابل / خط كهربائي');
+      case 'SURCHARGE_RESEAU': return this.i18n.pick('Surcharge réseau', 'حمولة زائدة على الشبكة', 'ضغط زايد على الشبكة');
+      case 'MAINTENANCE_PREVENTIVE': return this.i18n.pick('Maintenance', 'صيانة', 'صيانة');
+      case 'INTEMPERIES': return this.i18n.pick('Intempéries / Sirocco', 'طقس سيئ / شهيلي', 'طقس خايب / شهيلي');
+      default: return this.i18n.pick('Incident technique', 'عطب فني', 'عطب فني');
     }
   }
 
