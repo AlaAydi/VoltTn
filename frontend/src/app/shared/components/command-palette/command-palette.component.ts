@@ -44,14 +44,14 @@ export interface CommandItem {
               #searchInput
               type="text" 
               class="cmd-input" 
-              [placeholder]="i18n.currentLang() === 'ar' ? 'ابحث عن فضاء، ميزة أو دور...' : 'Rechercher un espace, rôle, gouvernorat...'" 
+              [placeholder]="i18n.pick('Rechercher un espace, une fonctionnalité ou un rôle…', 'ابحث عن فضاء أو ميزة أو دور…', 'لوّج على فضاء ولا خدمة ولا دور…')"
               [ngModel]="query()" 
               (ngModelChange)="onQueryChange($event)"
               (keydown)="onKeydown($event)"
               autocomplete="off"
               spellcheck="false"
             />
-            <button class="cmd-esc-badge" (click)="close()" title="Fermer (Échap)">
+            <button class="cmd-esc-badge" (click)="close()" [title]="i18n.pick('Fermer (Échap)', 'إغلاق (Esc)', 'سكّر (Esc)')">
               <span>Échap</span>
             </button>
           </div>
@@ -61,7 +61,7 @@ export interface CommandItem {
             @if (filteredItems().length === 0) {
               <div class="cmd-empty">
                 <span class="material-symbols-rounded">search_off</span>
-                <span>{{ i18n.currentLang() === 'ar' ? 'لم يتم العثور على نتائج' : 'Aucun résultat trouvé' }}</span>
+                <span>{{ i18n.pick('Aucun résultat trouvé', 'لم يتم العثور على نتائج', 'ما لقيناش نتائج') }}</span>
               </div>
             } @else {
               @for (item of filteredItems(); track item.id; let idx = $index) {
@@ -77,7 +77,7 @@ export interface CommandItem {
                     </div>
                     <div class="cmd-item-meta">
                       <span class="cmd-item-title">
-                        {{ i18n.currentLang() === 'ar' ? item.titleAr : item.title }}
+                        {{ i18n.isRtl() ? item.titleAr : item.title }}
                       </span>
                       <span class="cmd-item-cat">{{ getCategoryLabel(item.category) }}</span>
                     </div>
@@ -88,7 +88,7 @@ export interface CommandItem {
                       <span class="cmd-badge">{{ item.badge }}</span>
                     }
                     @if (idx === selectedIndex()) {
-                      <span class="cmd-enter-hint">↵ Entrée</span>
+                      <span class="cmd-enter-hint">↵ {{ i18n.pick('Entrée', 'إدخال', 'تأكيد') }}</span>
                     }
                   </div>
                 </div>
@@ -99,9 +99,9 @@ export interface CommandItem {
           <!-- Pied de la palette de commandes -->
           <div class="cmd-footer">
             <div class="cmd-shortcuts">
-              <span class="shortcut-pill"><kbd>↑</kbd><kbd>↓</kbd> Naviguer</span>
-              <span class="shortcut-pill"><kbd>↵</kbd> Ouvrir</span>
-              <span class="shortcut-pill"><kbd>Échap</kbd> Quitter</span>
+              <span class="shortcut-pill"><kbd>↑</kbd><kbd>↓</kbd> {{ i18n.pick('Naviguer', 'تنقل', 'تنقل') }}</span>
+              <span class="shortcut-pill"><kbd>↵</kbd> {{ i18n.pick('Ouvrir', 'فتح', 'حلّ') }}</span>
+              <span class="shortcut-pill"><kbd>Échap</kbd> {{ i18n.pick('Quitter', 'خروج', 'اخرج') }}</span>
             </div>
             <div class="cmd-brand-sub">
               <span>Volt<strong>TN</strong> QuickSwitch</span>
@@ -616,11 +616,10 @@ export class CommandPaletteComponent {
   }
 
   getCategoryLabel(category: string): string {
-    const isAr = this.i18n.currentLang() === 'ar';
     switch (category) {
-      case 'navigation': return isAr ? 'فضاء أو خدمة' : 'Navigation';
-      case 'demo': return isAr ? 'حساب تجريبي' : 'Compte Démo';
-      case 'system': return isAr ? 'إعدادات النظام' : 'Système';
+      case 'navigation': return this.i18n.pick('Navigation', 'فضاء أو خدمة', 'فضاء ولا خدمة');
+      case 'demo': return this.i18n.pick('Compte démo', 'حساب تجريبي', 'حساب تجربة');
+      case 'system': return this.i18n.pick('Système', 'النظام', 'المنظومة');
       default: return category;
     }
   }
