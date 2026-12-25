@@ -50,6 +50,47 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
         </div>
       </div>
 
+      <section class="glass-card anomaly-score-card" aria-labelledby="anomaly-score-title">
+        <div class="anomaly-score-heading">
+          <div class="anomaly-score-icon">
+            <span class="material-symbols-rounded">shield</span>
+          </div>
+          <div>
+            <h2 id="anomaly-score-title">{{ i18n.pick('Indicateur expérimental de consommation', 'مؤشر تجريبي للاستهلاك', 'مؤشر تجريبي للاستهلاك') }}</h2>
+            <p>{{ i18n.pick('Calculé uniquement depuis l’historique associé à votre compte.', 'يُحتسب فقط من سجل الاستهلاك المرتبط بحسابك.', 'يتحسب كان من سجل الاستهلاك المرتبط بحسابك.') }}</p>
+          </div>
+          <span class="anomaly-experimental-badge">{{ i18n.pick('Expérimental', 'تجريبي', 'تجريبي') }}</span>
+        </div>
+
+        @if (citizenService.personalAnomalyLoading()) {
+          <p class="anomaly-score-message" role="status">{{ i18n.pick('Calcul de votre indicateur…', 'جارٍ حساب مؤشرك…', 'قاعدين نحسبوا المؤشر متاعك…') }}</p>
+        } @else {
+          @if (citizenService.personalAnomalyError()) {
+            <p class="anomaly-score-message anomaly-score-error" role="alert">{{ citizenService.personalAnomalyError() }}</p>
+          } @else {
+            @if (citizenService.personalAnomalyScore(); as score) {
+              @if (score.status === 'insufficient_data') {
+                <p class="anomaly-score-message">
+                  {{ i18n.pick('Historique insuffisant :', 'سجل الاستهلاك غير كافٍ:', 'سجل الاستهلاك موش كافي:') }}
+                  {{ score.observed_periods }}/{{ score.required_periods }}
+                  {{ i18n.pick('périodes, sur', 'فترات، خلال', 'فترات، على') }}
+                  {{ score.history_span_days }}/{{ score.required_history_days }} {{ i18n.pick('jours requis.', 'يومًا مطلوبًا.', 'نهار مطلوب.') }}
+                </p>
+              } @else {
+                <div class="anomaly-score-value">
+                  <strong>{{ score.risk_score_100 | number:'1.0-2' }}</strong><span>/100</span>
+                </div>
+                <p class="anomaly-score-message">{{ i18n.pick('Indice produit par le modèle, à interpréter avec prudence.', 'مؤشر من النموذج ويجب تفسيره بحذر.', 'مؤشر من النموذج، يلزم يتفسر بحذر.') }}</p>
+              }
+            }
+          }
+        }
+
+        <p class="anomaly-score-disclaimer">
+          {{ i18n.pick('Cet indice ne confirme pas une fraude et ne remplace pas une vérification humaine. Le modèle reste expérimental et n’est pas encore validé sur des clients VoltTn.', 'هذا المؤشر لا يؤكد وجود احتيال ولا يعوض المراجعة البشرية. ما زال النموذج تجريبيًا ولم يتم التحقق منه بعد على عملاء VoltTn.', 'المؤشر هذا ما يأكدش احتيال وما يعوضش التثبت البشري. النموذج مازال تجريبي وما تثبتش على حرفاء VoltTn.') }}
+        </p>
+      </section>
+
       <!-- Alerte de Seuil Personnel / Surconsommation si dépassement -->
       @if (isOverThreshold()) {
         <div class="alert-banner alert-over-threshold glass-card animate-float">
@@ -513,6 +554,74 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
       gap: 24px;
       padding-bottom: 40px;
     }
+
+    .anomaly-score-card {
+      padding: 20px 24px;
+      border: 1px solid rgba(32, 90, 72, 0.18);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .anomaly-score-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .anomaly-score-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(32, 90, 72, 0.1);
+      color: var(--nature-green);
+    }
+
+    .anomaly-score-heading h2 {
+      margin: 0;
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .anomaly-score-heading p,
+    .anomaly-score-message,
+    .anomaly-score-disclaimer {
+      margin: 5px 0 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .anomaly-experimental-badge {
+      margin-left: auto;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 183, 3, 0.16);
+      color: #805800;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .anomaly-score-value {
+      margin-top: 16px;
+      color: var(--nature-green);
+    }
+
+    .anomaly-score-value strong {
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    .anomaly-score-value span {
+      margin-left: 5px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .anomaly-score-error { color: #b42318; }
+    .anomaly-score-disclaimer { margin-top: 14px; }
 
     .welcome-banner {
       display: flex;

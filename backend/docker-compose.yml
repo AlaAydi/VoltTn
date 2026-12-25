@@ -43,9 +43,12 @@ services:
       DB_NAME: volttn_energy
       DB_HOST: postgres
       DB_PORT: "5432"
+      ANOMALY_MODEL_PATH: /app/ml/artifacts/volttn_anomaly_model.joblib
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - ../ml/artifacts/volttn_anomaly_model.joblib:/app/ml/artifacts/volttn_anomaly_model.joblib:ro
     ports:
       - "8002:8000"
     restart: unless-stopped

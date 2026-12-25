@@ -35,6 +35,15 @@ export interface GovernorateEcoRank {
   gainPts: number;
 }
 
+export interface PersonalAnomalyScore {
+  status: 'scored' | 'insufficient_data';
+  risk_score_100: number | null;
+  observed_periods: number;
+  required_periods: number;
+  history_span_days: number;
+  required_history_days: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -67,6 +76,10 @@ export class CitizenService implements OnDestroy {
   private challengesSignal = signal<EcoChallengeItem[]>([]);
   private rankingSignal = signal<GovernorateEcoRank[]>([]);
   private tipsSignal = signal<EnergyTip[]>([]);
+  private personalAnomalyScoreSignal = signal<PersonalAnomalyScore | null>(null);
+  private personalAnomalyLoadingSignal = signal(false);
+  private personalAnomalyErrorSignal = signal<string | null>(null);
+  private personalAnomalyRequestId = 0;
 
   readonly consumption = computed(() => this.consumptionSignal());
   readonly currentPowerKw = computed(() => this.currentPowerKwSignal());
@@ -75,6 +88,9 @@ export class CitizenService implements OnDestroy {
   readonly ecoScore = computed(() => this.ecoScoreSignal());
   readonly challenges = computed(() => this.challengesSignal());
   readonly governoratesRanking = computed(() => this.rankingSignal());
+  readonly personalAnomalyScore = computed(() => this.personalAnomalyScoreSignal());
+  readonly personalAnomalyLoading = computed(() => this.personalAnomalyLoadingSignal());
+  readonly personalAnomalyError = computed(() => this.personalAnomalyErrorSignal());
 
   constructor() {
     this.timerId = setInterval(() => {
@@ -92,6 +108,12 @@ export class CitizenService implements OnDestroy {
       if (user) {
         this.loadDashboardFromBackend();
         this.loadEcoCoachFromBackend();
+        this.loadPersonalAnomalyScore();
+      } else {
+        this.personalAnomalyRequestId += 1;
+        this.personalAnomalyScoreSignal.set(null);
+        this.personalAnomalyErrorSignal.set(null);
+        this.personalAnomalyLoadingSignal.set(false);
       }
     });
   }
@@ -163,6 +185,27 @@ export class CitizenService implements OnDestroy {
         if (Array.isArray(data.governoratesRanking)) this.rankingSignal.set(data.governoratesRanking);
       },
       error: () => {}
+    });
+  }
+
+  loadPersonalAnomalyScore(): void {
+    const requestId = ++this.personalAnomalyRequestId;
+    this.personalAnomalyScoreSignal.set(null);
+    this.personalAnomalyLoadingSignal.set(true);
+    this.personalAnomalyErrorSignal.set(null);
+    this.http.get<PersonalAnomalyScore>(`${API_CONFIG.baseUrl}/energy/my-anomaly-score/`).subscribe({
+      next: (score) => {
+        if (requestId !== this.personalAnomalyRequestId) return;
+        this.personalAnomalyScoreSignal.set(score);
+        this.personalAnomalyLoadingSignal.set(false);
+      },
+      error: (error) => {
+        if (requestId !== this.personalAnomalyRequestId) return;
+        this.personalAnomalyErrorSignal.set(
+          error?.error?.detail || 'Impossible de charger l’indicateur expérimental.'
+        );
+        this.personalAnomalyLoadingSignal.set(false);
+      }
     });
   }
 

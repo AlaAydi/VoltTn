@@ -1,0 +1,34 @@
+{
+  "training_rows": 135493,
+  "training_positive_rate": 0.05584052312665599,
+  "feature_columns": [
+    "period_count",
+    "meter_count",
+    "period_months_mean",
+    "period_months_max",
+    "total_consumption_sum",
+    "total_consumption_mean",
+    "total_consumption_std",
+    "total_consumption_max",
+    "history_span_days"
+  ],
+  "validation": {
+    "rows": 27099,
+    "positive_rate": 0.05583231853573933,
+    "pr_auc": 0.1950605661306382,
+    "roc_auc": 0.8001493763448482,
+    "brier_score": 0.048355766727497376,
+    "log_loss": 0.18216583506992726
+  },
+  "baseline_pr_auc": 0.05583231853573933,
+  "versions": {
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0",
+    "xgboost": "3.5.0"
+  },
+  "limitations": [
+    "Validation is on STEG Kaggle customers, not VoltTn users.",
+    "VoltTn user scores are experimental and require validation on authorized local labels."
+  ],
+  "model_file": "ml\\artifacts\\volttn_anomaly_model.joblib"
+}

@@ -1,0 +1,155 @@
+{
+  "validation": {
+    "rows": 27099,
+    "positive_clients": 1513,
+    "positive_rate": 0.05583231853573933,
+    "pr_auc": 0.3456465287821921,
+    "roc_auc": 0.872479341989787,
+    "brier_score": 0.042976832971523986,
+    "log_loss": 0.15653896696616873,
+    "thresholds": {
+      "0.02": {
+        "precision": 0.11102299762093576,
+        "recall": 0.9253139458030403,
+        "f1": 0.198258160447497,
+        "alerts": 12610,
+        "alert_rate": 0.46533082401564635
+      },
+      "0.05": {
+        "precision": 0.17752514210756448,
+        "recall": 0.8050231328486451,
+        "f1": 0.2909004060186291,
+        "alerts": 6861,
+        "alert_rate": 0.2531827742721134
+      },
+      "0.1": {
+        "precision": 0.25162533108596197,
+        "recall": 0.6906807666886979,
+        "f1": 0.3688669255206495,
+        "alerts": 4153,
+        "alert_rate": 0.15325288756042657
+      },
+      "0.15": {
+        "precision": 0.307638646668992,
+        "recall": 0.5829477858559154,
+        "f1": 0.40273972602739727,
+        "alerts": 2867,
+        "alert_rate": 0.10579726189158271
+      },
+      "0.2": {
+        "precision": 0.3522727272727273,
+        "recall": 0.4712491738268341,
+        "f1": 0.4031665253039299,
+        "alerts": 2024,
+        "alert_rate": 0.0746891029189269
+      },
+      "0.25": {
+        "precision": 0.39643347050754457,
+        "recall": 0.38202247191011235,
+        "f1": 0.3890945809491754,
+        "alerts": 1458,
+        "alert_rate": 0.053802723347725005
+      },
+      "0.3": {
+        "precision": 0.43272023233301066,
+        "recall": 0.29543952412425645,
+        "f1": 0.3511390416339356,
+        "alerts": 1033,
+        "alert_rate": 0.03811948780397801
+      },
+      "0.4": {
+        "precision": 0.5019455252918288,
+        "recall": 0.17052214144084601,
+        "f1": 0.25456339417858903,
+        "alerts": 514,
+        "alert_rate": 0.01896748957526108
+      },
+      "0.5": {
+        "precision": 0.5898617511520737,
+        "recall": 0.08460013218770654,
+        "f1": 0.14797687861271677,
+        "alerts": 217,
+        "alert_rate": 0.008007675559983763
+      }
+    }
+  },
+  "operational_threshold_candidate": {
+    "threshold": 0.3,
+    "max_alerts_per_validation_batch": 1033,
+    "selection_rule": "F1 maximal parmi les seuils testés respectant la capacité.",
+    "precision": 0.43272023233301066,
+    "recall": 0.29543952412425645,
+    "f1": 0.3511390416339356,
+    "alerts": 1033,
+    "alert_rate": 0.03811948780397801
+  },
+  "uncalibrated_model_on_validation": {
+    "pr_auc": 0.3456465303365994,
+    "roc_auc": 0.872479341989787,
+    "brier_score": 0.1202717199921608,
+    "log_loss": 0.3767847716808319
+  },
+  "baseline": {
+    "name": "DummyClassifier(strategy='prior')",
+    "pr_auc": 0.05583231853573933,
+    "roc_auc": 0.5
+  },
+  "training": {
+    "rows": 92134,
+    "positive_clients": 5145,
+    "negative_clients": 86989,
+    "scale_pos_weight": 16.907482993197277,
+    "random_state": 42,
+    "feature_count": 34,
+    "categorical_features": [
+      "district",
+      "client_catg",
+      "region",
+      "counter_statue_mode",
+      "tarif_type_mode",
+      "counter_code_mode",
+      "reading_remarque_mode",
+      "counter_type_mode"
+    ],
+    "numeric_features": [
+      "client_creation_year",
+      "client_creation_month",
+      "invoice_count",
+      "counter_count",
+      "months_number_mean",
+      "months_number_max",
+      "counter_coefficient_mean",
+      "counter_coefficient_max",
+      "total_consumption_sum",
+      "total_consumption_mean",
+      "total_consumption_std",
+      "total_consumption_max",
+      "consommation_level_1_sum",
+      "consommation_level_1_mean",
+      "consommation_level_2_sum",
+      "consommation_level_2_mean",
+      "consommation_level_3_sum",
+      "consommation_level_3_mean",
+      "consommation_level_4_sum",
+      "consommation_level_4_mean",
+      "counter_statue_unique_count",
+      "tarif_type_unique_count",
+      "counter_code_unique_count",
+      "reading_remarque_unique_count",
+      "counter_type_unique_count",
+      "invoice_span_days"
+    ]
+  },
+  "calibration": {
+    "method": "sigmoid",
+    "rows": 16260,
+    "positive_clients": 908,
+    "note": "Le calibrateur est ajusté uniquement sur le jeu calibration."
+  },
+  "versions": {
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0",
+    "xgboost": "3.5.0"
+  },
+  "note": "La calibration sigmoid est evaluee sur un jeu validation reserve. Les seuils sont des candidats a choisir selon la capacite d'inspection; aucun seuil de production n'est selectionne automatiquement."
+}

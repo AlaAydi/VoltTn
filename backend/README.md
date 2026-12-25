@@ -28,6 +28,14 @@ backend/
 
 ## Démarrage Rapide (Docker Compose)
 
+Le jeu Kaggle sert uniquement à entraîner le modèle ; ses scores de test ne sont pas exposés dans les dashboards ni dans l'API Operations. Entraînez le modèle personnel avant de démarrer Energy.
+
+```powershell
+ml\.venv\Scripts\python.exe ml\src\train_volttn_model.py
+```
+
+Puis démarrez le backend :
+
 ```powershell
 cd backend
 Copy-Item .env.example .env
@@ -67,6 +75,7 @@ Au démarrage, chaque conteneur exécute automatiquement :
 - `GET/POST /api/energy/scenario/`, `POST /api/energy/scenario/reset/`, `POST /api/energy/demo/<heatwave|storm|reset>/`
 - `GET /api/energy/ml-models/`, `POST /api/energy/ml-models/<id>/activate|retrain/`
 - `GET /api/energy/dashboard/`, `POST /api/energy/meters/associate/`, `POST /api/energy/readings/import/`, `GET /api/energy/tips/`
+- `GET /api/energy/my-anomaly-score/` (citoyen authentifié, score basé uniquement sur ses propres factures/relevés)
 - `GET /api/energy/eco-coach/`, `POST /api/energy/eco-coach/challenges/<id>/progress/`
 - CRUD `meters/`, `readings/`, lecture `invoices/`
 
@@ -82,6 +91,14 @@ Au démarrage, chaque conteneur exécute automatiquement :
 ## Tests Unitaires Locaux
 
 ```powershell
+
+## Indicateur personnel expérimental
+
+`GET /api/energy/my-anomaly-score/` déduit le propriétaire depuis le JWT : le client ne peut pas fournir l'identifiant d'un autre utilisateur. Le service Energy n'utilise que les factures/relevés valides associés à ce propriétaire et n'utilise jamais les valeurs de démonstration du dashboard comme historique de score. Il retourne `status: insufficient_data` tant qu'il n'y a pas au moins 6 périodes couvrant 180 jours.
+
+Le modèle se trouve dans `ml/src/train_volttn_model.py`. Il apprend uniquement les variables communes aux données STEG et au schéma VoltTn; l'artefact local `ml/artifacts/volttn_anomaly_model.joblib` est monté en lecture seule dans Energy par Compose. Si l'artefact est absent ou incompatible, l'API retourne `503` au lieu d'inventer un score.
+
+Cet indicateur est une expérimentation, pas une décision ni une preuve de fraude : la validation disponible est faite sur des clients Kaggle, pas sur des clients VoltTn. Le jeu Kaggle a une licence indiquée comme inconnue dans l'analyse précédente ; vérifiez les droits d'utilisation avant tout déploiement réel et validez le modèle sur des données locales autorisées et étiquetées.powershell
 $env:USE_SQLITE="1"
 python identity-service/manage.py test
 python energy-service/manage.py test

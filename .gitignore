@@ -21,6 +21,10 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 mlruns/
+ml/data/
+ml/artifacts/
+ml/reports/validation_predictions.csv
+ml/reports/client_test_scores.csv
 
 # Secrets et configuration locale
 .env

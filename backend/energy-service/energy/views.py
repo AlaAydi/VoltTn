@@ -1,3 +1,4 @@
+import logging
 import math
 from django.db.models import Sum
 from django.utils import timezone
@@ -21,6 +22,7 @@ from .models import (
     TunisianHoliday,
     UserEcoProgress,
 )
+from .fraud_scoring import AnomalyModelUnavailable, score_personal_anomaly
 from .serializers import (
     EnergyTipSerializer,
     GovernorateSerializer,
@@ -33,6 +35,7 @@ from .serializers import (
 
 STAFF = {"ADMIN", "OPERATEUR", "TECHNICIEN"}
 ADMIN_OR_OP = {"ADMIN", "OPERATEUR"}
+logger = logging.getLogger(__name__)
 
 SOLAR_YIELD_MAP = {
     "gov-tunis": 1680,
@@ -287,6 +290,16 @@ class DashboardView(APIView):
                 "monthlyHistory": monthly_history,
             }
         )
+
+
+class MyAnomalyScoreView(APIView):
+    def get(self, request):
+        try:
+            result = score_personal_anomaly(str(request.user.id))
+        except AnomalyModelUnavailable as exc:
+            logger.error("Personal anomaly model unavailable: %s", exc)
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response(result)
 
 
 class GovernorateListView(APIView):
