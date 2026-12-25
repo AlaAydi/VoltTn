@@ -7,6 +7,7 @@ import { filter } from 'rxjs/operators';
 import { AdminService } from '../../../core/services/admin.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { SystemSchedulerService } from '../../../core/services/system-scheduler.service';
 import { ElectricityService } from '../../../core/services/electricity.service';
 import { User, UserRole } from '../../../models/user.model';
@@ -33,32 +34,32 @@ export interface ServiceHealth {
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">admin_panel_settings</span>
-              Supervision Système & Sécurité
+              {{ i18n.pick('Supervision Système & Sécurité', 'الإشراف على النظام وأمنه', 'مراقبة النظام وأمنه') }}
             </span>
             <span class="glass-badge badge-nature">VoltTN Production v2.4</span>
-            <span class="glass-badge badge-sky">{{ activeUsersCount }} Utilisateurs Connectés en Direct</span>
+            <span class="glass-badge badge-sky">{{ activeUsersCount }} {{ i18n.pick('Utilisateurs Connectés en Direct', 'مستخدم متصل الآن', 'مستعمل متصل توّا') }}</span>
           </div>
-          <h1 class="header-title">Centre de Gestion & Gouvernance VoltTN</h1>
+          <h1 class="header-title">{{ i18n.pick('Centre de Gestion & Gouvernance VoltTN', 'مركز إدارة وحوكمة VoltTN', 'مركز إدارة وحوكمة VoltTN') }}</h1>
           <p class="header-desc">
-            Gestion complète des utilisateurs et rôles, registre des modèles IA prédictifs, import de jeux de données, supervision des microservices et générateur de démonstration.
+            {{ i18n.pick('Gestion complète des utilisateurs et rôles, registre des modèles IA prédictifs, import de jeux de données, supervision des microservices et générateur de démonstration.', 'إدارة كاملة للمستخدمين والأدوار، وسجل نماذج الذكاء الاصطناعي التنبؤية، واستيراد البيانات، ومراقبة الخدمات المصغرة، ومولد العروض التجريبية.', 'إدارة كاملة للمستخدمين والأدوار، ونماذج الذكاء الاصطناعي، واستيراد البيانات، ومراقبة الخدمات، ومولد العروض التجريبية.') }}
           </p>
         </div>
         
         <!-- Boîte Générateur Démo 1-Clic -->
         <div class="demo-generator-box">
-          <span class="gen-title">Générateur Démo 1-Clic :</span>
+          <span class="gen-title">{{ i18n.pick('Générateur Démo 1-Clic :', 'مولد عرض تجريبي بنقرة واحدة:', 'مولد تجربة بنقرة وحدة:') }}</span>
           <div class="gen-buttons">
             <button class="btn-primary" (click)="adminService.simulateHeatwavePeak()">
               <span class="material-symbols-rounded">local_fire_department</span>
-              <span>Canicule (+6°C)</span>
+              <span>{{ i18n.pick('Canicule (+6°C)', 'موجة حر (+6°C)', 'موجة سخانة (+6°C)') }}</span>
             </button>
             <button class="btn-sky" (click)="adminService.simulateStorm()">
               <span class="material-symbols-rounded">thunderstorm</span>
-              <span>Tempête Nord</span>
+              <span>{{ i18n.pick('Tempête Nord', 'عاصفة شمالية', 'عاصفة شمالية') }}</span>
             </button>
             <button class="btn-secondary" (click)="adminService.resetDemoData()">
               <span class="material-symbols-rounded">restart_alt</span>
-              <span>Réinitialiser</span>
+              <span>{{ i18n.pick('Réinitialiser', 'إعادة ضبط', 'عاود ضبط') }}</span>
             </button>
           </div>
         </div>
@@ -72,7 +73,7 @@ export interface ServiceHealth {
           (click)="setTab('users')"
         >
           <span class="material-symbols-rounded">group</span>
-          <span>Utilisateurs & Rôles ({{ adminService.users().length }})</span>
+          <span>{{ i18n.pick('Utilisateurs & Rôles', 'المستخدمون والأدوار', 'المستعملين والأدوار') }} ({{ adminService.users().length }})</span>
         </button>
         <button 
           class="tab-link" 
@@ -80,7 +81,7 @@ export interface ServiceHealth {
           (click)="setTab('ml')"
         >
           <span class="material-symbols-rounded">model_training</span>
-          <span>Modèles IA & Réentraînement</span>
+          <span>{{ i18n.pick('Modèles IA & Réentraînement', 'نماذج الذكاء الاصطناعي وإعادة التدريب', 'موديلات الذكاء الاصطناعي وإعادة التدريب') }}</span>
         </button>
         <button 
           class="tab-link" 
@@ -88,7 +89,7 @@ export interface ServiceHealth {
           (click)="setTab('regions')"
         >
           <span class="material-symbols-rounded">tune</span>
-          <span>Régions & Seuils d'Alerte (24)</span>
+          <span>{{ i18n.pick("Régions & Seuils d'Alerte", 'الولايات وعتبات التنبيه', 'الولايات وحدود التنبيه') }} (24)</span>
         </button>
         <button 
           class="tab-link" 
@@ -96,7 +97,7 @@ export interface ServiceHealth {
           (click)="setTab('data')"
         >
           <span class="material-symbols-rounded">upload_file</span>
-          <span>Données & Imports CSV</span>
+          <span>{{ i18n.pick('Données & Imports CSV', 'البيانات واستيراد CSV', 'البيانات واستيراد CSV') }}</span>
         </button>
         <button 
           class="tab-link" 
@@ -104,7 +105,7 @@ export interface ServiceHealth {
           (click)="setTab('supervision')"
         >
           <span class="material-symbols-rounded">dns</span>
-          <span>Supervision Services & Audit</span>
+          <span>{{ i18n.pick('Supervision Services & Audit', 'مراقبة الخدمات والتدقيق', 'مراقبة الخدمات والتدقيق') }}</span>
         </button>
       </div>
 
@@ -119,7 +120,7 @@ export interface ServiceHealth {
                 <input 
                   type="text" 
                   class="search-input" 
-                  placeholder="Rechercher par nom, email ou gouvernorat..." 
+                  [placeholder]="i18n.pick('Rechercher par nom, email ou gouvernorat...', 'ابحث بالاسم أو البريد الإلكتروني أو الولاية...', 'لوّج بالاسم ولا بالبريد الإلكتروني ولا بالولاية...')"
                   [(ngModel)]="userSearch"
                 />
                 @if (userSearch) {
@@ -136,42 +137,42 @@ export interface ServiceHealth {
                   [class.active]="roleFilter() === 'ALL'" 
                   (click)="roleFilter.set('ALL')"
                 >
-                  Tous ({{ adminService.users().length }})
+                  {{ i18n.pick('Tous', 'الكل', 'الكل') }} ({{ adminService.users().length }})
                 </button>
                 <button 
                   class="filter-chip chip-citizen" 
                   [class.active]="roleFilter() === 'CITOYEN'" 
                   (click)="roleFilter.set('CITOYEN')"
                 >
-                  Citoyens
+                  {{ i18n.pick('Citoyens', 'مواطنون', 'مواطنين') }}
                 </button>
                 <button 
                   class="filter-chip chip-op" 
                   [class.active]="roleFilter() === 'OPERATEUR'" 
                   (click)="roleFilter.set('OPERATEUR')"
                 >
-                  Opérateurs
+                  {{ i18n.pick('Opérateurs', 'مشغلون', 'مشغلين') }}
                 </button>
                 <button 
                   class="filter-chip chip-tech" 
                   [class.active]="roleFilter() === 'TECHNICIEN'" 
                   (click)="roleFilter.set('TECHNICIEN')"
                 >
-                  Techniciens
+                  {{ i18n.pick('Techniciens', 'فنيون', 'فنيين') }}
                 </button>
                 <button 
                   class="filter-chip chip-admin" 
                   [class.active]="roleFilter() === 'ADMIN'" 
                   (click)="roleFilter.set('ADMIN')"
                 >
-                  Admins
+                  {{ i18n.pick('Admins', 'مديرون', 'مديرين') }}
                 </button>
               </div>
             </div>
 
             <button class="btn-primary" (click)="openAddUserModal()">
               <span class="material-symbols-rounded">person_add</span>
-              <span>Ajouter Utilisateur</span>
+              <span>{{ i18n.pick('Ajouter Utilisateur', 'إضافة مستخدم', 'زيد مستعمل') }}</span>
             </button>
           </div>
 
@@ -179,12 +180,12 @@ export interface ServiceHealth {
             <table class="volttn-table">
               <thead>
                 <tr>
-                  <th style="min-width: 250px;">Utilisateur</th>
-                  <th style="min-width: 190px;">Rôle Actuel</th>
-                  <th style="min-width: 150px;">Gouvernorat</th>
-                  <th style="min-width: 170px;">Compteur Associé</th>
-                  <th style="min-width: 130px;">Statut</th>
-                  <th style="min-width: 160px; text-align: right;">Actions</th>
+                  <th style="min-width: 250px;">{{ i18n.pick('Utilisateur', 'المستخدم', 'المستعمل') }}</th>
+                  <th style="min-width: 190px;">{{ i18n.pick('Rôle Actuel', 'الدور الحالي', 'الدور الحالي') }}</th>
+                  <th style="min-width: 150px;">{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                  <th style="min-width: 170px;">{{ i18n.pick('Compteur Associé', 'العداد المرتبط', 'العداد المربوط') }}</th>
+                  <th style="min-width: 130px;">{{ i18n.pick('Statut', 'الحالة', 'الحالة') }}</th>
+                  <th style="min-width: 160px; text-align: right;">{{ i18n.pick('Actions', 'الإجراءات', 'الإجراءات') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -209,10 +210,10 @@ export interface ServiceHealth {
                           [ngModel]="u.role" 
                           (ngModelChange)="onRoleChange(u, $event)"
                         >
-                          <option value="CITOYEN">👤 Citoyen</option>
-                          <option value="OPERATEUR">⚡ Opérateur STEG</option>
-                          <option value="TECHNICIEN">🛠️ Technicien</option>
-                          <option value="ADMIN">🛡️ Administrateur</option>
+                          <option value="CITOYEN">👤 {{ i18n.pick('Citoyen', 'مواطن', 'مواطن') }}</option>
+                          <option value="OPERATEUR">⚡ {{ i18n.pick('Opérateur STEG', 'مشغل الشبكة', 'مشغل الستاغ') }}</option>
+                          <option value="TECHNICIEN">🛠️ {{ i18n.pick('Technicien', 'فني', 'تقني') }}</option>
+                          <option value="ADMIN">🛡️ {{ i18n.pick('Administrateur', 'مدير النظام', 'مدير المنظومة') }}</option>
                         </select>
                         <span class="material-symbols-rounded select-arrow">expand_more</span>
                       </div>
@@ -232,14 +233,14 @@ export interface ServiceHealth {
                       } @else {
                         <span class="meter-empty">
                           <span class="material-symbols-rounded">link_off</span>
-                          <span>Non associé</span>
+                          <span>{{ i18n.pick('Non associé', 'غير مرتبط', 'موش مربوط') }}</span>
                         </span>
                       }
                     </td>
                     <td>
                       <div class="status-badge" [class.badge-active]="u.status === 'ACTIF'" [class.badge-blocked]="u.status !== 'ACTIF'">
                         <span class="status-radar"></span>
-                        <span class="status-label">{{ u.status === 'ACTIF' ? 'ACTIF' : 'BLOQUÉ' }}</span>
+                        <span class="status-label">{{ u.status === 'ACTIF' ? i18n.pick('ACTIF', 'نشط', 'يخدم') : i18n.pick('BLOQUÉ', 'محظور', 'محظور') }}</span>
                       </div>
                     </td>
                     <td>
@@ -249,16 +250,16 @@ export interface ServiceHealth {
                           [class.btn-block]="u.status === 'ACTIF'"
                           [class.btn-unblock]="u.status !== 'ACTIF'"
                           (click)="adminService.toggleUserStatus(u.id)"
-                          [title]="u.status === 'ACTIF' ? 'Bloquer ce compte' : 'Débloquer ce compte'"
+                          [title]="u.status === 'ACTIF' ? i18n.pick('Bloquer ce compte', 'حظر هذا الحساب', 'احظر الحساب هذا') : i18n.pick('Débloquer ce compte', 'إلغاء حظر هذا الحساب', 'حلّ الحظر على الحساب هذا')"
                         >
                           <span class="material-symbols-rounded btn-icon">
                             {{ u.status === 'ACTIF' ? 'lock' : 'lock_open' }}
                           </span>
-                          <span>{{ u.status === 'ACTIF' ? 'Bloquer' : 'Débloquer' }}</span>
+                          <span>{{ u.status === 'ACTIF' ? i18n.pick('Bloquer', 'حظر', 'احظر') : i18n.pick('Débloquer', 'إلغاء الحظر', 'حلّ الحظر') }}</span>
                         </button>
                         <button 
                           class="action-btn-delete" 
-                          title="Supprimer définitivement ce compte"
+                          [title]="i18n.pick('Supprimer définitivement ce compte', 'حذف هذا الحساب نهائياً', 'امسح الحساب هذا نهائياً')"
                           (click)="adminService.deleteUser(u.id)"
                         >
                           <span class="material-symbols-rounded">delete</span>
@@ -285,7 +286,7 @@ export interface ServiceHealth {
                   <span class="model-algo">{{ model.algorithm }}</span>
                 </div>
                 <span class="glass-badge" [ngClass]="model.status === 'ACTIF' ? 'badge-nature' : 'badge-sky'">
-                  {{ model.status === 'ACTIF' ? 'EN PRODUCTION' : model.status }}
+                  {{ model.status === 'ACTIF' ? i18n.pick('EN PRODUCTION', 'قيد الإنتاج', 'في الخدمة') : model.status }}
                 </span>
               </div>
 
@@ -294,7 +295,7 @@ export interface ServiceHealth {
               <div class="metrics-comparison">
                 <div class="metric-box">
                   <span class="val highlight">{{ model.mapePercent }}%</span>
-                  <span class="lbl">MAPE (Erreur)</span>
+                  <span class="lbl">{{ i18n.pick('MAPE (Erreur)', 'MAPE (الخطأ)', 'MAPE (الخطأ)') }}</span>
                 </div>
                 <div class="metric-box">
                   <span class="val">{{ model.maeMw }} MW</span>
@@ -306,22 +307,22 @@ export interface ServiceHealth {
                 </div>
                 <div class="metric-box">
                   <span class="val">{{ model.featuresCount }}</span>
-                  <span class="lbl">Variables IA</span>
+                  <span class="lbl">{{ i18n.pick('Variables IA', 'متغيرات الذكاء الاصطناعي', 'متغيرات الذكاء الاصطناعي') }}</span>
                 </div>
               </div>
 
               <div class="model-footer">
-                <span class="train-date">Dernier entraînement : {{ model.trainedAt }}</span>
+                <span class="train-date">{{ i18n.pick('Dernier entraînement :', 'آخر تدريب:', 'آخر تدريب:') }} {{ model.trainedAt }}</span>
                 <div class="model-btn-row">
                   @if (model.status !== 'ACTIF') {
                     <button class="btn-primary" (click)="adminService.activateModel(model.id)">
                       <span class="material-symbols-rounded">check_circle</span>
-                      <span>Activer</span>
+                      <span>{{ i18n.pick('Activer', 'تفعيل', 'فعّل') }}</span>
                     </button>
                   }
                   <button class="btn-sky" (click)="triggerRetraining(model.id)">
                     <span class="material-symbols-rounded">autorenew</span>
-                    <span>Réentraîner</span>
+                    <span>{{ i18n.pick('Réentraîner', 'إعادة التدريب', 'عاود درّب') }}</span>
                   </button>
                 </div>
               </div>
@@ -335,10 +336,10 @@ export interface ServiceHealth {
         <div class="tab-content glass-card">
           <div class="section-title-row">
             <div>
-              <h2 class="card-title">Paramétrage des Seuils de Surcharge Réseau</h2>
-              <p class="card-subtitle">Ajustez la capacité maximale en MW et le seuil d'alerte pour chaque gouvernorat tunisien.</p>
+              <h2 class="card-title">{{ i18n.pick('Paramétrage des Seuils de Surcharge Réseau', 'ضبط عتبات الحمل الزائد للشبكة', 'ضبط عتبات الحمل الزايد للشبكة') }}</h2>
+              <p class="card-subtitle">{{ i18n.pick("Ajustez la capacité maximale en MW et le seuil d'alerte pour chaque gouvernorat tunisien.", 'عدّل السعة القصوى بالميغاواط وعتبة التنبيه لكل ولاية تونسية.', 'عدّل السعة القصوى بالميغاواط وحد التنبيه لكل ولاية تونسية.') }}</p>
             </div>
-            <span class="glass-badge badge-sun">24 Gouvernorats STEG Actifs</span>
+            <span class="glass-badge badge-sun">{{ i18n.pick('24 Gouvernorats STEG Actifs', '24 ولاية نشطة بالشركة التونسية للكهرباء والغاز', '24 ولاية ناشطة مع الستاغ') }}</span>
           </div>
 
           <div class="thresholds-grid">
@@ -353,7 +354,7 @@ export interface ServiceHealth {
                 </div>
 
                 <div class="th-info">
-                  <span>Charge actuelle : <strong>{{ gov.currentLoadMw }} MW</strong></span>
+                  <span>{{ i18n.pick('Charge actuelle :', 'الحمل الحالي:', 'الحمل الحالي:') }} <strong>{{ gov.currentLoadMw }} MW</strong></span>
                   <span class="glass-badge" [ngClass]="gov.status === 'SURCHARGE' ? 'badge-coral' : (gov.status === 'ELEVEE' ? 'badge-sun' : 'badge-nature')">
                     {{ Math.round((gov.currentLoadMw / gov.capacityMw) * 100) }}%
                   </span>
@@ -381,20 +382,20 @@ export interface ServiceHealth {
         <div class="tab-content data-mgmt-layout">
           
           <div class="data-box glass-card">
-            <h2 class="card-title">Importation des Données SCADA & Météo</h2>
-            <p class="card-subtitle">Téléversez des fichiers CSV ou Excel contenant les séries de télémesures STEG pour le réentraînement des modèles.</p>
+            <h2 class="card-title">{{ i18n.pick('Importation des Données SCADA & Météo', 'استيراد بيانات SCADA والطقس', 'استيراد بيانات SCADA والطقس') }}</h2>
+            <p class="card-subtitle">{{ i18n.pick('Téléversez des fichiers CSV ou Excel contenant les séries de télémesures STEG pour le réentraînement des modèles.', 'ارفع ملفات CSV أو Excel التي تحتوي على قياسات الشركة لإعادة تدريب النماذج.', 'ارفع ملفات CSV ولا Excel فيها قياسات الستاغ باش تعاود تدرّب النماذج.') }}</p>
 
             <div class="drop-zone" (click)="simulateFileSelect()">
               <span class="material-symbols-rounded drop-icon">cloud_upload</span>
-              <span class="drop-text">Glissez-déposez votre fichier de télémesure (.csv, .xlsx)</span>
-              <span class="drop-sub">Format accepté : Horodatage, Code_Poste, Puissance_MW, Tension_kV, Température_C</span>
+              <span class="drop-text">{{ i18n.pick('Glissez-déposez votre fichier de télémesure (.csv, .xlsx)', 'اسحب وأفلت ملف القياسات (.csv, .xlsx)', 'جرّ وحط ملف القياسات (.csv, .xlsx)') }}</span>
+              <span class="drop-sub">{{ i18n.pick('Format accepté : Horodatage, Code_Poste, Puissance_MW, Tension_kV, Température_C', 'الصيغة المقبولة: الطابع الزمني، رمز المحطة، القدرة، الجهد، الحرارة', 'الصيغة المقبولة: الوقت، رمز المحطة، القدرة، الجهد، الحرارة') }}</span>
             </div>
 
             @if (selectedFileName()) {
               <div class="csv-preview-box glass-panel">
                 <div class="preview-header">
-                  <span>Fichier sélectionné : <strong>{{ selectedFileName() }}</strong></span>
-                  <span class="glass-badge badge-nature">Format Valide</span>
+                  <span>{{ i18n.pick('Fichier sélectionné :', 'الملف المحدد:', 'الملف المختار:') }} <strong>{{ selectedFileName() }}</strong></span>
+                  <span class="glass-badge badge-nature">{{ i18n.pick('Format Valide', 'صيغة صالحة', 'صيغة صحيحة') }}</span>
                 </div>
                 <div class="csv-code">
                   timestamp,post_code,load_mw,temp_c<br>
@@ -404,15 +405,15 @@ export interface ServiceHealth {
                 </div>
                 <button class="btn-primary" (click)="confirmImport()">
                   <span class="material-symbols-rounded">publish</span>
-                  <span>Intégrer dans la Base STEG</span>
+                  <span>{{ i18n.pick('Intégrer dans la Base STEG', 'إدراج في قاعدة بيانات الشركة', 'دخّل في قاعدة بيانات الستاغ') }}</span>
                 </button>
               </div>
             }
           </div>
 
           <div class="holidays-box glass-card">
-            <h2 class="card-title">Calendrier des Jours Fériés Tunisiens</h2>
-            <p class="card-subtitle">Facteurs d'ajustement du profil de consommation industrielle pour l'algorithme LightGBM.</p>
+            <h2 class="card-title">{{ i18n.pick('Calendrier des Jours Fériés Tunisiens', 'تقويم الأعياد التونسية', 'تقويم الأعياد التونسية') }}</h2>
+            <p class="card-subtitle">{{ i18n.pick("Facteurs d'ajustement du profil de consommation industrielle pour l'algorithme LightGBM.", 'عوامل تعديل نمط الاستهلاك الصناعي لخوارزمية LightGBM.', 'عوامل تعديل استهلاك الصناعة لخوارزمية LightGBM.') }}</p>
 
             <div class="holidays-list">
               @for (h of tunisianHolidays; track h.name) {
@@ -423,9 +424,9 @@ export interface ServiceHealth {
                   </div>
                   <div class="h-info">
                     <strong class="h-name">{{ h.name }}</strong>
-                    <span class="h-impact">Impact moyen sur la charge : <strong class="text-coral">{{ h.impactMw }} MW</strong></span>
+                    <span class="h-impact">{{ i18n.pick('Impact moyen sur la charge :', 'متوسط التأثير على الحمل:', 'متوسط التأثير على الحمل:') }} <strong class="text-coral">{{ h.impactMw }} MW</strong></span>
                   </div>
-                  <span class="glass-badge badge-sun">Modélisé</span>
+                  <span class="glass-badge badge-sun">{{ i18n.pick('Modélisé', 'مُمثّل في النموذج', 'داخل في النموذج') }}</span>
                 </div>
               }
             </div>
@@ -435,10 +436,10 @@ export interface ServiceHealth {
           <div class="export-box glass-card">
             <div class="section-title-row">
               <div>
-                <h2 class="card-title">Centre d'Exportation Multi-Formats des Données STEG</h2>
-                <p class="card-subtitle">Exportez l'intégralité des configurations réseau, profils utilisateurs, seuils et modèles ML sous le format de votre choix.</p>
+                <h2 class="card-title">{{ i18n.pick("Centre d'Exportation Multi-Formats des Données STEG", 'مركز تصدير بيانات الشركة بصيغ متعددة', 'مركز تصدير بيانات الستاغ بصيغ مختلفة') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick("Exportez l'intégralité des configurations réseau, profils utilisateurs, seuils et modèles ML sous le format de votre choix.", 'صدّر جميع إعدادات الشبكة وملفات المستخدمين والعتبات ونماذج التعلم الآلي بالصيغة التي تختارها.', 'صدّر إعدادات الشبكة وملفات المستخدمين والحدود وموديلات التعلم الآلي بالصيغة اللي تختارها.') }}</p>
               </div>
-              <span class="glass-badge badge-sky">Conforme STEG & ANME</span>
+              <span class="glass-badge badge-sky">{{ i18n.pick('Conforme STEG & ANME', 'متوافق مع الشركة وANME', 'مطابق للستاغ وANME') }}</span>
             </div>
 
             <div class="export-buttons-grid">
@@ -447,8 +448,8 @@ export interface ServiceHealth {
                   <span class="material-symbols-rounded">csv</span>
                 </div>
                 <div class="exp-info">
-                  <strong>Export CSV (.csv)</strong>
-                  <span>Données brutes de télémesure SCADA</span>
+                  <strong>{{ i18n.pick('Export CSV (.csv)', 'تصدير CSV (.csv)', 'تصدير CSV (.csv)') }}</strong>
+                  <span>{{ i18n.pick('Données brutes de télémesure SCADA', 'بيانات القياس الخام من SCADA', 'بيانات القياس الخام من SCADA') }}</span>
                 </div>
                 <span class="material-symbols-rounded exp-arrow">download</span>
               </button>
@@ -458,8 +459,8 @@ export interface ServiceHealth {
                   <span class="material-symbols-rounded">table_view</span>
                 </div>
                 <div class="exp-info">
-                  <strong>Export Excel (.xlsx)</strong>
-                  <span>Tableur consolidé des 24 gouvernorats</span>
+                  <strong>{{ i18n.pick('Export Excel (.xlsx)', 'تصدير Excel (.xlsx)', 'تصدير Excel (.xlsx)') }}</strong>
+                  <span>{{ i18n.pick('Tableur consolidé des 24 gouvernorats', 'جدول موحد للولايات الـ24', 'جدول موحد للـ24 ولاية') }}</span>
                 </div>
                 <span class="material-symbols-rounded exp-arrow">download</span>
               </button>
@@ -469,8 +470,8 @@ export interface ServiceHealth {
                   <span class="material-symbols-rounded">data_object</span>
                 </div>
                 <div class="exp-info">
-                  <strong>Export JSON (.json)</strong>
-                  <span>Snapshot API complet du système</span>
+                  <strong>{{ i18n.pick('Export JSON (.json)', 'تصدير JSON (.json)', 'تصدير JSON (.json)') }}</strong>
+                  <span>{{ i18n.pick('Snapshot API complet du système', 'نسخة كاملة من واجهة النظام البرمجية', 'نسخة كاملة من API متاع النظام') }}</span>
                 </div>
                 <span class="material-symbols-rounded exp-arrow">download</span>
               </button>
@@ -480,8 +481,8 @@ export interface ServiceHealth {
                   <span class="material-symbols-rounded">picture_as_pdf</span>
                 </div>
                 <div class="exp-info">
-                  <strong>Export PDF (.pdf)</strong>
-                  <span>Rapport d'audit exécutif mensuel</span>
+                  <strong>{{ i18n.pick('Export PDF (.pdf)', 'تصدير PDF (.pdf)', 'تصدير PDF (.pdf)') }}</strong>
+                  <span>{{ i18n.pick("Rapport d'audit exécutif mensuel", 'تقرير التدقيق التنفيذي الشهري', 'تقرير التدقيق التنفيذي الشهري') }}</span>
                 </div>
                 <span class="material-symbols-rounded exp-arrow">download</span>
               </button>
@@ -496,8 +497,8 @@ export interface ServiceHealth {
         <div class="tab-content supervision-layout">
           
           <div class="services-box glass-card">
-            <h2 class="card-title">État des Microservices VoltTN</h2>
-            <p class="card-subtitle">Surveillance télémétrique et disponibilité des serveurs de prédiction et d'ingestion.</p>
+            <h2 class="card-title">{{ i18n.pick('État des Microservices VoltTN', 'حالة الخدمات المصغرة في VoltTN', 'حالة الخدمات المصغرة في VoltTN') }}</h2>
+            <p class="card-subtitle">{{ i18n.pick("Surveillance télémétrique et disponibilité des serveurs de prédiction et d'ingestion.", 'مراقبة القياسات وتوفر خوادم التنبؤ واستقبال البيانات.', 'مراقبة القياسات وتوفر خوادم التوقع واستقبال البيانات.') }}</p>
 
             <div class="services-grid">
               @for (srv of microservices(); track srv.name) {
@@ -508,8 +509,8 @@ export interface ServiceHealth {
                   </div>
                   <span class="s-cat">{{ srv.category }}</span>
                   <div class="s-metrics">
-                    <span>Disponibilité : <strong>{{ srv.uptimePct }}%</strong></span>
-                    <span>Latence : <strong>{{ srv.latencyMs }} ms</strong></span>
+                    <span>{{ i18n.pick('Disponibilité :', 'التوفر:', 'التوفر:') }} <strong>{{ srv.uptimePct }}%</strong></span>
+                    <span>{{ i18n.pick('Latence :', 'زمن الاستجابة:', 'وقت الاستجابة:') }} <strong>{{ srv.latencyMs }} ms</strong></span>
                   </div>
                 </div>
               }
@@ -519,12 +520,12 @@ export interface ServiceHealth {
           <div class="audit-box glass-card">
             <div class="section-title-row">
               <div>
-                <h2 class="card-title">Journal d'Audit & Sécurité</h2>
-                <p class="card-subtitle">Traçabilité complète des actions effectuées par les opérateurs et administrateurs.</p>
+                <h2 class="card-title">{{ i18n.pick("Journal d'Audit & Sécurité", 'سجل التدقيق والأمن', 'سجل التدقيق والأمن') }}</h2>
+                <p class="card-subtitle">{{ i18n.pick('Traçabilité complète des actions effectuées par les opérateurs et administrateurs.', 'تتبع كامل للإجراءات التي ينفذها المشغلون والمديرون.', 'تتبع كامل للإجراءات اللي يعملوها المشغلين والمديرين.') }}</p>
               </div>
               <button class="btn-secondary" (click)="exportAuditLogs()">
                 <span class="material-symbols-rounded">download</span>
-                <span>Exporter CSV</span>
+                <span>{{ i18n.pick('Exporter CSV', 'تصدير CSV', 'صدّر CSV') }}</span>
               </button>
             </div>
 
@@ -539,7 +540,7 @@ export interface ServiceHealth {
                       <span class="log-time">{{ log.timestamp }}</span>
                     </div>
                     <div class="audit-meta">
-                      <span>Utilisateur : <strong>{{ log.userEmail }}</strong> ({{ log.userRole }})</span>
+                      <span>{{ i18n.pick('Utilisateur :', 'المستخدم:', 'المستعمل:') }} <strong>{{ log.userEmail }}</strong> ({{ log.userRole }})</span>
                     </div>
                     <p class="audit-details">{{ log.details }}</p>
                   </div>
@@ -1322,6 +1323,7 @@ export interface ServiceHealth {
   `]
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {
+  i18n = inject(I18nService);
   adminService = inject(AdminService);
   authService = inject(AuthService);
   eleService = inject(ElectricityService);
