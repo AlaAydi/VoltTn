@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CitizenService } from '../../../core/services/citizen.service';
 import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-tips',
@@ -15,13 +16,13 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
         <div class="badge-row">
           <span class="glass-badge badge-nature">
             <span class="material-symbols-rounded">energy_savings_leaf</span>
-            Sobriété Énergétique Tunisie
+            {{ i18n.pick('Sobriété Énergétique Tunisie', 'ترشيد استهلاك الطاقة في تونس', 'ترشيد استهلاك الطاقة في تونس') }}
           </span>
-          <span class="glass-badge badge-sun">Économies Estimées : ~210 DT / an</span>
+          <span class="glass-badge badge-sun">{{ i18n.pick('Économies Estimées : ~210 DT / an', 'التوفير المتوقع: نحو 210 د.ت سنويًا', 'التوفير المتوقع: قرابة 210 د.ت في العام') }}</span>
         </div>
-        <h1 class="header-title">Conseils & Éco-Gestes Adaptés à la Tunisie</h1>
+        <h1 class="header-title">{{ i18n.pick('Conseils & Éco-Gestes Adaptés à la Tunisie', 'نصائح وسلوكيات صديقة للبيئة تناسب تونس', 'نصائح وعادات اقتصادية تناسب تونس') }}</h1>
         <p class="header-desc">
-          En Tunisie, la climatisation estivale et les heures de pointe (19h-22h) pèsent lourd sur la facture. Découvrez nos conseils pratiques validés par l'ANME pour réduire vos dépenses sans sacrifier votre confort.
+          {{ i18n.pick('En Tunisie, la climatisation estivale et les heures de pointe (19h-22h) pèsent lourd sur la facture. Découvrez nos conseils pratiques validés par l’ANME pour réduire vos dépenses sans sacrifier votre confort.', 'في تونس، يرفع استعمال المكيفات صيفًا وساعات الذروة (19:00-22:00) قيمة الفاتورة. اكتشف نصائحنا العملية المعتمدة من الوكالة الوطنية للتحكم في الطاقة لتقليل المصاريف دون المساس براحتك.', 'في تونس، المكيفات في الصيف وساعات الذروة (19:00-22:00) يغلّيو الفاتورة. اكتشف نصايح عملية مصادق عليها من الوكالة الوطنية للتحكم في الطاقة باش تنقص مصاريفك من غير ما تتنازل على راحتك.') }}
         </p>
       </div>
 
@@ -32,15 +33,15 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
               <div class="tip-icon-box">
                 <span class="material-symbols-rounded">{{ tip.icon }}</span>
               </div>
-              <span class="gain-badge">-{{ tip.savingsTndPerMonth }} DT / mois</span>
+              <span class="gain-badge">-{{ tip.savingsTndPerMonth }} DT {{ i18n.pick('/ mois', '/ شهريًا', 'في الشهر') }}</span>
             </div>
             
-            <h2 class="tip-title">{{ tip.title }}</h2>
-            <p class="tip-text">{{ tip.description }}</p>
+            <h2 class="tip-title">{{ i18n.pick(tip.title, tip.titleAr, tip.titleAr) }}</h2>
+            <p class="tip-text">{{ i18n.pick(tip.description, tip.descriptionAr, tip.descriptionAr) }}</p>
 
             <div class="tip-bottom">
-              <span class="glass-badge badge-sky">{{ tip.category }}</span>
-              <span class="glass-badge badge-nature">{{ tip.difficulty }}</span>
+              <span class="glass-badge badge-sky">{{ categoryLabel(tip.category) }}</span>
+              <span class="glass-badge badge-nature">{{ difficultyLabel(tip.difficulty) }}</span>
             </div>
           </div>
         }
@@ -147,5 +148,34 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
   `]
 })
 export class TipsComponent {
+  i18n = inject(I18nService);
   citizenService = inject(CitizenService);
+
+  categoryLabel(category: string): string {
+    switch (category) {
+      case 'CHAUFFAGE_CLIM':
+        return this.i18n.pick('Chauffage & climatisation', 'التدفئة والتكييف', 'التدفئة والتكييف');
+      case 'ECLAIRAGE':
+        return this.i18n.pick('Éclairage', 'الإضاءة', 'الضو');
+      case 'ELECTROMENAGER':
+        return this.i18n.pick('Électroménager', 'الأجهزة المنزلية', 'الأجهزة المنزلية');
+      case 'SOLAIRE':
+        return this.i18n.pick('Solaire', 'الطاقة الشمسية', 'الطاقة الشمسية');
+      default:
+        return category;
+    }
+  }
+
+  difficultyLabel(difficulty: string): string {
+    switch (difficulty) {
+      case 'FACILE':
+        return this.i18n.pick('Facile', 'سهل', 'ساهل');
+      case 'MOYEN':
+        return this.i18n.pick('Moyen', 'متوسط', 'متوسط');
+      case 'AVANCE':
+        return this.i18n.pick('Avancé', 'متقدم', 'متقدم');
+      default:
+        return difficulty;
+    }
+  }
 }
