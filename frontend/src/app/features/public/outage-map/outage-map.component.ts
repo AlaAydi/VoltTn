@@ -21,20 +21,20 @@ import { I18nService } from '../../../core/services/i18n.service';
           <div class="badge-row">
             <span class="glass-badge badge-coral">
               <span class="material-symbols-rounded">power_off</span>
-              {{ i18n.pick('Observatoire Cartographique des Pannes', 'مرصد خريطة الأعطاب والانقطاعات') }}
+              {{ i18n.pick('Observatoire Cartographique des Pannes', 'مرصد خريطة الأعطاب والانقطاعات', 'مرصد خريطة الأعطاب وقصّان الضو') }}
             </span>
-            <span class="glass-badge badge-sky">{{ i18n.pick('SIG Temps Réel Tunisie', 'نظم المعلومات الجغرافية تونس') }}</span>
-            <span class="glass-badge badge-nature">{{ i18n.pick('Fréquence Réseau : 50.02 Hz', 'تردد الشبكة : 50.02 هرتز') }}</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('SIG Temps Réel Tunisie', 'نظم المعلومات الجغرافية تونس', 'الخريطة الرقمية المباشرة لتونس') }}</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Fréquence Réseau : 50.02 Hz', 'تردد الشبكة : 50.02 هرتز', 'تردّد الشبكة: 50.02 هرتز') }}</span>
           </div>
-          <h1 class="header-title">{{ i18n.pick('Carte des Coupures & Interventions Réseau en Tunisie', 'خريطة الانقطاعات والتدخلات الميدانية في تونس') }}</h1>
+          <h1 class="header-title">{{ i18n.pick('Carte des Coupures & Interventions Réseau en Tunisie', 'خريطة الانقطاعات والتدخلات الميدانية في تونس', 'خريطة قصّان الضو والتدخلات في تونس') }}</h1>
           <p class="header-desc">
-            {{ i18n.pick('Visualisation interactive des incidents moyenne et basse tension, temps moyen de rétablissement (MTTR) calculé par IA et mobilisation des équipes STEG.', 'متابعة تفاعلية للأعطاب الكهربائية ووقت الإصلاح المقدر وتوزيع الفرق الميدانية.') }}
+            {{ i18n.pick('Visualisation interactive des incidents moyenne et basse tension, temps moyen de rétablissement (MTTR) calculé par IA et mobilisation des équipes STEG.', 'متابعة تفاعلية للأعطاب الكهربائية ووقت الإصلاح المقدر وتوزيع الفرق الميدانية.', 'تابع الأعطاب متاع الضو والوقت المتوقع للإصلاح وتحرّك فرق الستاغ على الخريطة.') }}
           </p>
         </div>
         <div class="header-actions">
           <a routerLink="/citoyen/report-outage" class="btn-primary">
             <span class="material-symbols-rounded">add_alert</span>
-            <span>{{ i18n.pick('Signaler une Panne dans mon Quartier', 'الإبلاغ عن عطب في حيّي') }}</span>
+            <span>{{ i18n.pick('Signaler une Panne dans mon Quartier', 'الإبلاغ عن عطب في حيّي', 'بلّغ على عطب في حومتك') }}</span>
           </a>
         </div>
       </div>
@@ -47,7 +47,7 @@ import { I18nService } from '../../../core/services/i18n.service';
           </div>
           <div class="kpi-meta">
             <span class="kpi-val text-coral">{{ outageService.stats().active }}</span>
-            <span class="kpi-lbl">Coupures Actives en Cours</span>
+            <span class="kpi-lbl">{{ i18n.pick('Coupures Actives en Cours', 'الانقطاعات النشطة حالياً', 'قصّان الضو توّا') }}</span>
           </div>
         </div>
 
@@ -57,7 +57,7 @@ import { I18nService } from '../../../core/services/i18n.service';
           </div>
           <div class="kpi-meta">
             <span class="kpi-val text-nature">{{ outageService.stats().resolved }}</span>
-            <span class="kpi-lbl">Incidents Rétablis Aujourd'hui</span>
+            <span class="kpi-lbl">{{ i18n.pick('Incidents Rétablis Aujourd\'hui', 'الأعطاب التي تم إصلاحها اليوم', 'الأعطاب اللي تصلّحت اليوم') }}</span>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ import { I18nService } from '../../../core/services/i18n.service';
           </div>
           <div class="kpi-meta">
             <span class="kpi-val text-sun">{{ outageService.stats().totalAffected | number }}</span>
-            <span class="kpi-lbl">Abonnés Touchés Actuellement</span>
+            <span class="kpi-lbl">{{ i18n.pick('Abonnés Touchés Actuellement', 'المشتركون المتأثرون حالياً', 'المشتركين اللي تضرّوا توّا') }}</span>
           </div>
         </div>
 
@@ -77,7 +77,7 @@ import { I18nService } from '../../../core/services/i18n.service';
           </div>
           <div class="kpi-meta">
             <span class="kpi-val text-sky">2h 15m</span>
-            <span class="kpi-lbl">Délai Moyen de Réparation (MTTR)</span>
+            <span class="kpi-lbl">{{ i18n.pick('Délai Moyen de Réparation (MTTR)', 'متوسط مدة الإصلاح (MTTR)', 'متوسط وقت التصليح (MTTR)') }}</span>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@ import { I18nService } from '../../../core/services/i18n.service';
                 <span class="rf-badge">{{ cluster.count }}</span>
                 <div>
                   <strong class="rf-title">{{ cluster.name }} ({{ cluster.nameAr }})</strong>
-                  <span class="rf-sub">{{ cluster.activeCount }} en cours • {{ cluster.resolvedCount }} résolus</span>
+                  <span class="rf-sub">{{ cluster.activeCount }} {{ i18n.pick('en cours', 'قيد التنفيذ', 'قاعدين يتصلّحوا') }} • {{ cluster.resolvedCount }} {{ i18n.pick('résolus', 'تم إصلاحها', 'تصلّحوا') }}</span>
                 </div>
               </div>
               <button class="btn-mini-close" (click)="clearClusterFilter()" title="Voir toute la Tunisie">
@@ -121,30 +121,30 @@ import { I18nService } from '../../../core/services/i18n.service';
                   <span class="detail-gov">{{ current.district }}, {{ current.governorate }}</span>
                 </div>
                 <span class="glass-badge" [ngClass]="current.status === 'RESOLU' ? 'badge-nature' : (current.status === 'EN_COURS' ? 'badge-sun' : 'badge-coral')">
-                  {{ current.status === 'RESOLU' ? 'Rétabli' : (current.status === 'EN_COURS' ? 'En réparation' : 'Signalé') }}
+                  {{ current.status === 'RESOLU' ? i18n.pick('Rétabli', 'تم الإصلاح', 'تصلّح') : (current.status === 'EN_COURS' ? i18n.pick('En réparation', 'قيد الإصلاح', 'قاعد يتصلّح') : i18n.pick('Signalé', 'تم التبليغ', 'تبلّغ عليه')) }}
                 </span>
               </div>
 
               <div class="detail-body">
                 <div class="d-item">
-                  <span class="d-lbl">Abonnés touchés :</span>
+                  <span class="d-lbl">{{ i18n.pick('Abonnés touchés :', 'المشتركون المتأثرون:', 'المشتركين المتضرّرين:') }}</span>
                   <strong class="d-val text-coral">{{ current.affectedCustomers | number }}</strong>
                 </div>
                 <div class="d-item">
-                  <span class="d-lbl">Type d'incident :</span>
+                  <span class="d-lbl">{{ i18n.pick('Type d\'incident :', 'نوع العطب:', 'نوع العطب:') }}</span>
                   <span class="d-val">{{ current.type }}</span>
                 </div>
                 <div class="d-item">
-                  <span class="d-lbl">Heure de signalement :</span>
+                  <span class="d-lbl">{{ i18n.pick('Heure de signalement :', 'وقت التبليغ:', 'وقت التبليغ:') }}</span>
                   <span class="d-val">{{ current.reportedAt }}</span>
                 </div>
                 <div class="d-item">
-                  <span class="d-lbl">Rétablissement estimé :</span>
+                  <span class="d-lbl">{{ i18n.pick('Rétablissement estimé :', 'وقت الإصلاح المتوقع:', 'وقتاش يرجع الضو تقريباً:') }}</span>
                   <strong class="d-val highlight">{{ current.estimatedResolution }}</strong>
                 </div>
                 <div class="d-item">
-                  <span class="d-lbl">Équipe technique STEG :</span>
-                  <span class="d-val">{{ current.assignedTechnician || 'Équipe d\\'intervention rapide' }}</span>
+                  <span class="d-lbl">{{ i18n.pick('Équipe technique STEG :', 'الفريق الفني للستاغ:', 'فريق الستاغ الفني:') }}</span>
+                  <span class="d-val">{{ current.assignedTechnician || i18n.pick('Équipe d\'intervention rapide', 'فريق التدخل السريع', 'فريق التدخل السريع') }}</span>
                 </div>
               </div>
 
@@ -152,7 +152,7 @@ import { I18nService } from '../../../core/services/i18n.service';
 
               <div class="detail-actions">
                 <button class="btn-secondary btn-full" (click)="selectedItem.set(null)">
-                  Fermer la fiche
+                  {{ i18n.pick('Fermer la fiche', 'إغلاق البطاقة', 'سكّر البطاقة') }}
                 </button>
               </div>
             </div>
@@ -160,8 +160,8 @@ import { I18nService } from '../../../core/services/i18n.service';
 
           <div class="cards-scroll-list">
             <div class="list-title-row">
-              <span class="l-title">{{ selectedCluster() ? 'Incidents dans la zone sélectionnée' : 'Tous les Incidents Signalés' }}</span>
-              <span class="l-count">{{ displayedOutages().length }} incidents</span>
+              <span class="l-title">{{ selectedCluster() ? i18n.pick('Incidents dans la zone sélectionnée', 'الأعطاب في المنطقة المحددة', 'الأعطاب في المنطقة هاذي') : i18n.pick('Tous les Incidents Signalés', 'جميع الأعطاب المبلّغ عنها', 'كل الأعطاب المبلّغ عليها') }}</span>
+              <span class="l-count">{{ displayedOutages().length }} {{ i18n.pick('incidents', 'أعطاب', 'أعطاب') }}</span>
             </div>
 
             @for (outage of displayedOutages(); track outage.id) {
@@ -178,8 +178,8 @@ import { I18nService } from '../../../core/services/i18n.service';
                   </div>
                   <div class="item-address">{{ outage.address }}</div>
                   <div class="item-bottom">
-                    <span class="item-affected">{{ outage.affectedCustomers | number }} abonnés</span>
-                    <span class="item-time">Rétablissement : {{ outage.estimatedResolution }}</span>
+                    <span class="item-affected">{{ outage.affectedCustomers | number }} {{ i18n.pick('abonnés', 'مشترك', 'مشترك') }}</span>
+                    <span class="item-time">{{ i18n.pick('Rétablissement :', 'عودة التيار:', 'يرجع الضو:') }} {{ outage.estimatedResolution }}</span>
                   </div>
                 </div>
               </div>
