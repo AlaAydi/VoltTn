@@ -21,6 +21,7 @@ import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { OutageReport } from '../../../models/outage.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { I18nService } from '../../../core/services/i18n.service';
 
 export interface GridInfrastructure {
   id: string;
@@ -83,8 +84,8 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
       <!-- Bouton flottant "Mon Espace" (Conforme exactement à la capture d'écran) -->
       @if (showMonEspaceButton) {
         <a class="mon-espace-floating-btn" (click)="goToMySpace()" title="Accéder à Mon Espace VoltTN">
-          <span class="btn-line-1">Mon</span>
-          <span class="btn-line-2">Espace</span>
+          <span class="btn-line-1">{{ i18n.pick('Mon', 'فضائي', 'فضائي') }}</span>
+          <span class="btn-line-2">{{ i18n.pick('Espace', 'الخاص', 'الخاص') }}</span>
         </a>
       }
 
@@ -96,7 +97,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
           <input 
             type="text" 
             class="search-input" 
-            placeholder="Rechercher une ville, région ou gouvernorat (ex: Tunis, Sfax, Sousse, Béja)..." 
+            [placeholder]="i18n.pick('Rechercher une ville, région ou gouvernorat (ex. : Tunis, Sfax, Sousse, Béja)...', 'ابحث عن مدينة أو منطقة أو ولاية (مثال: تونس، صفاقس، سوسة، باجة)...', 'لوّج على مدينة ولا جهة ولا ولاية (مثال: تونس، صفاقس، سوسة، باجة)...')"
             [(ngModel)]="searchQuery" 
             (input)="onSearchChange()"
           />
@@ -113,20 +114,20 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             class="pill" 
             [class.active]="viewMode() === 'clusters'" 
             (click)="setViewMode('clusters')"
-            title="Vue d'ensemble par région (Capture d'écran)"
+            [title]="i18n.pick('Vue d’ensemble par région', 'عرض حسب المنطقة', 'شوف حسب الجهة')"
           >
             <span class="material-symbols-rounded icon-mini">bubble_chart</span>
-            Vue Régions
+            {{ i18n.pick('Vue Régions', 'عرض المناطق', 'الجهات') }}
           </button>
 
           <button 
             class="pill" 
             [class.active]="viewMode() === 'incidents'" 
             (click)="setViewMode('incidents')"
-            title="Vue détaillée au niveau des rues"
+            [title]="i18n.pick('Vue détaillée au niveau des rues', 'عرض تفصيلي على مستوى الشوارع', 'عرض مفصّل على مستوى الشوارع')"
           >
             <span class="material-symbols-rounded icon-mini">pin_drop</span>
-            Vue Rues
+            {{ i18n.pick('Vue Rues', 'عرض الشوارع', 'الشوارع') }}
           </button>
 
           <div class="pill-divider"></div>
@@ -137,7 +138,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             (click)="setFilter('ACTIVE')"
           >
             <span class="dot-indicator bg-coral"></span>
-            Coupures Actives ({{ countActive() }})
+            {{ i18n.pick('Coupures Actives', 'الانقطاعات النشطة', 'قصّان الضو توّا') }} ({{ countActive() }})
           </button>
           
           <button 
@@ -146,7 +147,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             (click)="setFilter('RESOLU')"
           >
             <span class="dot-indicator bg-nature"></span>
-            Rétablis
+            {{ i18n.pick('Rétablis', 'تم الإصلاح', 'تصلّحوا') }}
           </button>
 
           <button 
@@ -155,7 +156,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             (click)="toggleInfrastructures()"
           >
             <span class="material-symbols-rounded icon-mini">bolt</span>
-            Centrales STEG
+            {{ i18n.pick('Centrales STEG', 'محطات توليد الكهرباء', 'محطات الستاغ') }}
           </button>
         </div>
 
@@ -170,47 +171,47 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             class="layer-btn" 
             [class.active]="currentLayer() === 'voyager'" 
             (click)="switchLayer('voyager')"
-            title="Carte Officielle Tunisie (OSM)"
+            [title]="i18n.pick('Carte officielle de Tunisie (OSM)', 'الخريطة الرسمية لتونس (OSM)', 'الخريطة الرسمية متاع تونس (OSM)')"
           >
             <span class="material-symbols-rounded">map</span>
-            <span>Plan</span>
+            <span>{{ i18n.pick('Plan', 'خريطة', 'خريطة') }}</span>
           </button>
           <button 
             class="layer-btn" 
             [class.active]="currentLayer() === 'satellite'" 
             (click)="switchLayer('satellite')"
-            title="Vue Satellite Haute Résolution"
+            [title]="i18n.pick('Vue satellite haute résolution', 'عرض القمر الصناعي عالي الدقة', 'عرض القمر الصناعي بدقّة عالية')"
           >
             <span class="material-symbols-rounded">satellite_alt</span>
-            <span>Satellite</span>
+            <span>{{ i18n.pick('Satellite', 'القمر الصناعي', 'ساتيليت') }}</span>
           </button>
           <button 
             class="layer-btn" 
             [class.active]="currentLayer() === 'dark'" 
             (click)="switchLayer('dark')"
-            title="Vue Relief & Topographie"
+            [title]="i18n.pick('Vue Relief & Topographie', 'عرض التضاريس والطبوغرافيا', 'عرض التضاريس')"
           >
             <span class="material-symbols-rounded">terrain</span>
-            <span>Relief</span>
+            <span>{{ i18n.pick('Relief', 'التضاريس', 'التضاريس') }}</span>
           </button>
         </div>
 
         <!-- Boutons Zoom & Actions rapides -->
         <div class="zoom-controls glass-panel">
-          <button class="ctrl-btn" (click)="zoomIn()" title="Zoom avant">
+          <button class="ctrl-btn" (click)="zoomIn()" [title]="i18n.pick('Zoom avant', 'تكبير', 'كبّر')">
             <span class="material-symbols-rounded">add</span>
           </button>
-          <button class="ctrl-btn" (click)="zoomOut()" title="Zoom arrière">
+          <button class="ctrl-btn" (click)="zoomOut()" [title]="i18n.pick('Zoom arrière', 'تصغير', 'صغّر')">
             <span class="material-symbols-rounded">remove</span>
           </button>
           <div class="sep-line"></div>
-          <button class="ctrl-btn" (click)="recenterTunisia()" title="Recentrer sur la Tunisie entière">
+          <button class="ctrl-btn" (click)="recenterTunisia()" [title]="i18n.pick('Recentrer sur la Tunisie entière', 'إعادة التوسيط على كامل تونس', 'رجّع الخريطة لتونس الكل')">
             <span class="material-symbols-rounded">center_focus_strong</span>
           </button>
-          <button class="ctrl-btn" (click)="locateUser()" title="Détecter ma position réelle">
+          <button class="ctrl-btn" (click)="locateUser()" [title]="i18n.pick('Détecter ma position réelle', 'تحديد موقعي الحالي', 'حدّد بلاصتي توّا')">
             <span class="material-symbols-rounded">my_location</span>
           </button>
-          <button class="ctrl-btn" (click)="toggleFullscreen()" title="Plein écran">
+          <button class="ctrl-btn" (click)="toggleFullscreen()" [title]="i18n.pick('Plein écran', 'ملء الشاشة', 'كامل الشاشة')">
             <span class="material-symbols-rounded">{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</span>
           </button>
         </div>
@@ -219,18 +220,18 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
 
       <!-- Légende Google Maps en bas à gauche -->
       <div class="map-legend-card glass-panel">
-        <div class="legend-title">Observatoire Réseau Tunisie</div>
+        <div class="legend-title">{{ i18n.pick('Observatoire Réseau Tunisie', 'مرصد الشبكة التونسية', 'مرصد شبكة تونس') }}</div>
         <div class="legend-row">
           <span class="cluster-legend-dot yellow">20</span>
-          <span>Foyer de coupures élevé (&gt; 10)</span>
+          <span>{{ i18n.pick('Foyer de coupures élevé (> 10)', 'منطقة ذات انقطاعات كثيرة (> 10)', 'جهة فيها قصّان ضو برشة (> 10)') }}</span>
         </div>
         <div class="legend-row">
           <span class="cluster-legend-dot green">8</span>
-          <span>Incidents modérés (1-9)</span>
+          <span>{{ i18n.pick('Incidents modérés (1-9)', 'أعطاب متوسطة (1-9)', 'أعطاب متوسطة (1-9)') }}</span>
         </div>
         <div class="legend-row">
           <span class="cluster-legend-pin teal"></span>
-          <span>Intervention ponctuelle</span>
+          <span>{{ i18n.pick('Intervention ponctuelle', 'تدخل ميداني', 'تدخل ميداني') }}</span>
         </div>
       </div>
 
@@ -255,17 +256,17 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
 
           <div class="cluster-stats-grid">
             <div class="cs-item">
-              <span class="cs-lbl">Coupures en cours :</span>
-              <strong class="cs-val text-coral">{{ cluster.activeCount }} pannes</strong>
+              <span class="cs-lbl">{{ i18n.pick('Coupures en cours :', 'الانقطاعات الحالية:', 'قصّان الضو توّا:') }}</span>
+              <strong class="cs-val text-coral">{{ cluster.activeCount }} {{ i18n.pick('pannes', 'انقطاعات', 'انقطاعات') }}</strong>
             </div>
             <div class="cs-item">
-              <span class="cs-lbl">Courant rétabli :</span>
-              <strong class="cs-val text-nature">{{ cluster.resolvedCount }} résolus</strong>
+              <span class="cs-lbl">{{ i18n.pick('Courant rétabli :', 'تمت إعادة التيار:', 'رجع الضو:') }}</span>
+              <strong class="cs-val text-nature">{{ cluster.resolvedCount }} {{ i18n.pick('résolus', 'تم إصلاحها', 'تصلّحوا') }}</strong>
             </div>
           </div>
 
           <div class="cluster-districts-list">
-            <span class="cd-title">Secteurs & Quartiers concernés :</span>
+            <span class="cd-title">{{ i18n.pick('Secteurs & Quartiers concernés :', 'المناطق والأحياء المعنية:', 'المناطق والحومات المعنيّة:') }}</span>
             <div class="districts-tags">
               @for (d of cluster.districts; track d) {
                 <span class="d-tag">{{ d }}</span>
@@ -276,11 +277,11 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
           <div class="cluster-actions">
             <button class="btn-primary" (click)="exploreCluster(cluster)">
               <span class="material-symbols-rounded">zoom_in</span>
-              <span>Explorer les rues de cette zone</span>
+              <span>{{ i18n.pick('Explorer les rues de cette zone', 'استكشاف شوارع هذه المنطقة', 'استكشف شوارع الجهة هاذي') }}</span>
             </button>
             <button class="btn-secondary" (click)="recenterTunisia()">
               <span class="material-symbols-rounded">restart_alt</span>
-              <span>Vue Tunisie</span>
+              <span>{{ i18n.pick('Vue Tunisie', 'عرض تونس', 'خريطة تونس') }}</span>
             </button>
           </div>
         </div>
@@ -293,7 +294,7 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
             <div class="ref-badge-row">
               <span class="ref-text">{{ item.reference }}</span>
               <span class="badge" [ngClass]="item.status === 'RESOLU' ? 'badge-nature' : (item.status === 'EN_COURS' ? 'badge-sun' : 'badge-coral')">
-                {{ item.status === 'RESOLU' ? 'Rétabli' : (item.status === 'EN_COURS' ? 'En cours' : 'Signalé') }}
+                {{ item.status === 'RESOLU' ? i18n.pick('Rétabli', 'تم الإصلاح', 'تصلّح') : (item.status === 'EN_COURS' ? i18n.pick('En cours', 'قيد التنفيذ', 'قاعد يتصلّح') : i18n.pick('Signalé', 'تم التبليغ', 'تبلّغ عليه')) }}
               </span>
             </div>
             <button class="close-card-btn" (click)="selectedOutage.set(null)">
@@ -306,20 +307,20 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
 
           <div class="incident-meta-grid">
             <div class="meta-item">
-              <span class="lbl">Abonnés touchés</span>
+              <span class="lbl">{{ i18n.pick('Abonnés touchés', 'المشتركون المتأثرون', 'المشتركين المتضرّرين') }}</span>
               <strong class="val text-coral">{{ item.affectedCustomers | number }}</strong>
             </div>
             <div class="meta-item">
-              <span class="lbl">Rétablissement estimé</span>
+              <span class="lbl">{{ i18n.pick('Rétablissement estimé', 'وقت الإصلاح المتوقع', 'وقتاش يرجع الضو تقريباً') }}</span>
               <strong class="val highlight">{{ item.estimatedResolution }}</strong>
             </div>
             <div class="meta-item">
-              <span class="lbl">Type de panne</span>
+              <span class="lbl">{{ i18n.pick('Type de panne', 'نوع العطب', 'نوع العطب') }}</span>
               <span class="val">{{ item.type }}</span>
             </div>
             <div class="meta-item">
-              <span class="lbl">Technicien STEG</span>
-              <span class="val">{{ item.assignedTechnician || 'Équipe de garde régionale' }}</span>
+              <span class="lbl">{{ i18n.pick('Technicien STEG', 'فني الستاغ', 'تقني الستاغ') }}</span>
+              <span class="val">{{ item.assignedTechnician || i18n.pick('Équipe de garde régionale', 'فريق التدخل الجهوي', 'فريق التدخل الجهوي') }}</span>
             </div>
           </div>
 
@@ -328,11 +329,11 @@ export const TUNISIA_REGIONAL_CLUSTERS: RegionalOutageCluster[] = [
           <div class="card-action-buttons">
             <button class="btn-primary" (click)="flyToIncident(item)">
               <span class="material-symbols-rounded">near_me</span>
-              <span>Itinéraire & Localiser</span>
+              <span>{{ i18n.pick('Itinéraire & Localiser', 'الاتجاهات وتحديد الموقع', 'الطريق وتحديد البلاصة') }}</span>
             </button>
             <button class="btn-secondary" (click)="onInspectClick(item)">
               <span class="material-symbols-rounded">info</span>
-              <span>Fiche Complète</span>
+              <span>{{ i18n.pick('Fiche Complète', 'البطاقة الكاملة', 'التفاصيل الكل') }}</span>
             </button>
           </div>
         </div>
@@ -944,6 +945,7 @@ export class TunisiaLeafletMapComponent implements OnInit, AfterViewInit, OnDest
 
   private router = inject(Router);
   private authService = inject(AuthService);
+  i18n = inject(I18nService);
   private ngZone = inject(NgZone);
   private cdr = inject(ChangeDetectorRef);
 
@@ -1328,9 +1330,9 @@ export class TunisiaLeafletMapComponent implements OnInit, AfterViewInit, OnDest
       marker.bindPopup(`
         <div style="font-family: inherit; font-size: 13px; line-height: 1.4;">
           <strong style="color: #1D3557; font-size: 14px;">${infra.name}</strong><br>
-          <span style="color: #FB8500; font-weight: bold;">Capacité : ${infra.capacityMw} MW</span><br>
-          <span style="color: #5C708A;">Gouvernorat : ${infra.governorate}</span><br>
-          <span style="color: #52B788; font-weight: 600;">Statut : ${infra.status}</span>
+          <span style="color: #FB8500; font-weight: bold;">${this.i18n.pick('Capacité :', 'القدرة:', 'القدرة:')} ${infra.capacityMw} MW</span><br>
+          <span style="color: #5C708A;">${this.i18n.pick('Gouvernorat :', 'الولاية:', 'الولاية:')} ${infra.governorate}</span><br>
+          <span style="color: #52B788; font-weight: 600;">${this.i18n.pick('Statut :', 'الحالة:', 'الحالة:')} ${infra.status === 'OPTIMAL' ? this.i18n.pick('Optimal', 'مثالي', 'لاباس') : this.i18n.pick('Surveillance', 'تحت المراقبة', 'تحت المراقبة')}</span>
         </div>
       `);
 
