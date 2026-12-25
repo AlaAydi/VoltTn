@@ -10,7 +10,7 @@
 flowchart LR
     FE["Frontend Angular 19<br/>http://localhost:4200"] -->|"HTTP REST + Bearer JWT"| GW["Nginx API Gateway<br/>http://localhost:8080"]
     GW -->|"/api/auth/*"| ID["identity-service (:8001)<br/>Auth JWT, Rôles, Audit"]
-    GW -->|"/api/energy/*"| EN["energy-service (:8002)<br/>Réseau 24 Gouv., Prévision, Solaire, ML"]
+    GW -->|"/api/energy/*"| EN["energy-service (:8002)<br/>Réseau 24 Gouv., Prévision, Solaire, score personnel ML"]
     GW -->|"/api/operations/*"| OP["operations-service (:8003)<br/>Coupures, Fraude SHAP, Météo, Tâches"]
     ID --> PG[("PostgreSQL 16 + PostGIS<br/>volttn_identity / volttn_energy / volttn_operations")]
     EN --> PG
@@ -43,6 +43,13 @@ VoltTn/
 │   ├── energy-service/                    # 24 gouvernorats, prévisions J+1/J+7, solaire, compteurs, modèles ML + seed_energy
 │   └── operations-service/                # Coupures, interventions, alertes fraude SHAP, météo, scheduler + seed_operations
 │
+├── ml/                                    # Préparation des données, entraînement et rapports ML
+│   ├── requirements.txt
+│   └── src/
+│       ├── prepare_data.py
+│       ├── train_model.py
+│       └── train_volttn_model.py
+│
 ├── README.md                              # Documentation principale Full-Stack
 ├── FRONTEND_BACKEND_MAPPING.md            # Correspondance des 21 pages frontend ↔ endpoints API
 ├── PROJECT_REPORT.md                      # Rapport technique du projet
@@ -56,9 +63,23 @@ VoltTn/
 ### Prérequis
 - **Docker Desktop** (pour PostgreSQL/PostGIS, les 3 microservices Django et Nginx)
 - **Node.js** v18+ ou v22+ & **npm** v10+ (pour le frontend Angular)
-- **Python** 3.12+ (optionnel, pour exécuter les tests unitaires Django en local sans Docker)
+- **Python** 3.12+ (pour entraîner le modèle ML ; facultatif pour lancer les tests Django localement)
 
-### Étape 1 — Lancer le Backend (`http://localhost:8080`)
+### Étape 1 — Entraîner le modèle utilisé pour le score personnel
+
+Depuis la racine du dépôt, créez l'environnement Python et entraînez le modèle. L'artefact généré est ignoré par Git puis monté en lecture seule dans le service Energy.
+Téléchargez les CSV du dataset STEG/Kaggle et placez-les dans `ml\data\raw\steg\` sous les noms `client_train.csv`, `client_test.csv`, `invoice_train.csv` et `invoice_test.csv`. Ces données brutes ne sont pas versionnées dans Git.
+
+```powershell
+python -m venv ml\.venv
+ml\.venv\Scripts\python.exe -m pip install -r ml\requirements.txt
+ml\.venv\Scripts\python.exe ml\src\prepare_data.py
+ml\.venv\Scripts\python.exe ml\src\train_volttn_model.py
+```
+
+Le dataset STEG/Kaggle sert à l'entraînement ; les scores de clients Kaggle ne sont pas affichés ni servis par l'application.
+
+### Étape 2 — Lancer le Backend (`http://localhost:8080`)
 
 ```powershell
 cd backend
@@ -76,7 +97,7 @@ Au démarrage de chaque conteneur, Django exécute automatiquement `makemigratio
   - Energy : `http://localhost:8002/api/docs/`
   - Operations : `http://localhost:8003/api/docs/`
 
-### Étape 2 — Lancer le Frontend Angular (`http://localhost:4200`)
+### Étape 3 — Lancer le Frontend Angular (`http://localhost:4200`)
 
 Dans un **second terminal** :
 
@@ -110,7 +131,7 @@ Le frontend utilise [api.config.ts](frontend/src/app/core/config/api.config.ts) 
 | Microservice | Endpoints principaux (via `:8080`) | Rôle fonctionnel |
 | :--- | :--- | :--- |
 | **Identity** (`/api/auth/`) | `POST token/`, `POST login/`, `POST register/`, `POST token/refresh/`, `GET/PATCH me/`, `GET/POST users/`, `DELETE users/<id>/`, `PATCH users/<id>/role/`, `PATCH users/<id>/status/`, `GET/POST audit-logs/` | Authentification JWT HS256, profils, administration des comptes et journal d'audit |
-| **Energy** (`/api/energy/`) | `GET/PATCH governorates/`, `GET grid-status/`, `GET forecast/`, `POST solar/simulate/`, `GET/POST scenario/`, `POST demo/<heatwave\|storm\|reset>/`, `GET ml-models/`, `POST ml-models/<id>/activate\|retrain/`, `GET dashboard/`, `POST meters/associate/`, `GET tips/`, CRUD `meters/`, `readings/`, `invoices/` | Supervision des 24 gouvernorats, prévisions de charge, simulation solaire ANME Prosol, compteurs et factures |
+| **Energy** (`/api/energy/`) | `GET/PATCH governorates/`, `GET grid-status/`, `GET forecast/`, `POST solar/simulate/`, `GET/POST scenario/`, `POST demo/<heatwave\|storm\|reset>/`, `GET ml-models/`, `POST ml-models/<id>/activate\|retrain/`, `GET dashboard/`, `GET my-anomaly-score/`, `POST meters/associate/`, `GET tips/`, CRUD `meters/`, `readings/`, `invoices/` | Supervision des 24 gouvernorats, prévisions de charge, simulation solaire ANME Prosol, compteurs, factures et score personnel |
 | **Operations** (`/api/operations/`) | CRUD `outages/`, `PATCH outages/<id>/status/`, `POST outages/<id>/assign/`, CRUD `interventions/`, `GET/POST fraud-alerts/`, `PATCH fraud-alerts/<id>/status/`, `GET tasks/`, `POST tasks/<id>/run/`, `GET weather/`, `POST weather/refresh/` | Cartographie et gestion des coupures, interventions terrain, 50 alertes fraude avec facteurs SHAP, météo et scheduler |
 
 ---
@@ -128,10 +149,16 @@ Le frontend utilise [api.config.ts](frontend/src/app/core/config/api.config.ts) 
 ## 6. Fonctionnalités Clés par Espace 🌟
 
 - **Espace Public** : carte nationale des coupures (Leaflet), simulateur solaire ANME Prosol (ROI & subventions), connexion & inscription multi-rôles.
-- **Espace Citoyen** : compteur 3D connecté, suivi horaire/journalier/12 mois (pic estival), facture intelligente STEG, signalement de panne géolocalisé, Éco-Coach et astuces.
+- **Espace Citoyen** : compteur 3D connecté, suivi horaire/journalier/12 mois (pic estival), facture intelligente STEG, score expérimental calculé uniquement depuis l'historique du compte connecté, signalement de panne géolocalisé, Éco-Coach et astuces.
 - **Espace Opérateur STEG** : carte 3D des 24 gouvernorats, prévisions IA J+1/J+7 avec bande de confiance à 95%, simulateur de scénarios, diagramme Sankey, détection de fraude avec facteurs SHAP, planificateur système et exports CSV/JSON/PDF.
 - **Espace Technicien** : ordres de mission, workflow de résolution des pannes (`SIGNALE` → `EN_COURS` → `RESOLU`), inspections fraude et maintenance préventive.
 - **Espace Administrateur** : CRUD utilisateurs/rôles/statuts, seuils d'alerte par gouvernorat, registre et réentraînement des modèles ML, journal d'audit et simulateur démo 1-clic.
+
+### Score individuel expérimental
+
+Le dashboard citoyen appelle `GET /api/energy/my-anomaly-score/`. Le backend déduit le propriétaire depuis le JWT et utilise uniquement ses propres relevés et factures ; le client ne peut pas demander le score d'un autre compte. Les scores du jeu Kaggle ne sont ni montrés dans le dashboard ni exposés par l'API Operations : Kaggle sert uniquement à entraîner le modèle.
+
+Un score n'est retourné qu'avec au moins **6 périodes sur 180 jours** ; sinon l'interface indique que l'historique est insuffisant. Cet indicateur est expérimental, ne confirme pas une fraude et doit être validé sur des données VoltTn autorisées avant tout usage opérationnel. Vérifiez également les droits d'utilisation du dataset Kaggle avant un déploiement réel.
 
 ---
 
