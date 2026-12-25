@@ -24,9 +24,9 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             <div class="brand-badge">
               <span class="material-symbols-rounded">person_add</span>
             </div>
-            <h1 class="register-title">{{ i18n.pick('Créer mon Compte VoltTN', 'إنشاء حساب فولت-تونس') }}</h1>
+            <h1 class="register-title">{{ i18n.pick('Créer mon Compte VoltTN', 'إنشاء حساب فولت-تونس', 'اعمل حساب VoltTN') }}</h1>
             <p class="register-sub">
-              {{ i18n.pick('Rejoignez la plateforme intelligente de l\'électricité en Tunisie selon votre profil.', 'انضم إلى المنصة الذكية للكهرباء في تونس حسب دورك.') }}
+              {{ i18n.pick('Rejoignez la plateforme intelligente de l\'électricité en Tunisie selon votre profil.', 'انضم إلى المنصة الذكية للكهرباء في تونس حسب دورك.', 'انضم للمنصة الذكية متاع الضو في تونس حسب دورك.') }}
             </p>
           </div>
 
@@ -40,7 +40,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <form (ngSubmit)="goToValidationStep()" class="register-form">
             
             <div class="form-group">
-              <label class="form-label">{{ i18n.pick('Sélectionnez votre Rôle / Profil :', 'اختر الدور / الصفة :') }}</label>
+              <label class="form-label">{{ i18n.pick('Sélectionnez votre Rôle / Profil :', 'اختر الدور / الصفة :', 'اختار دورك / صفتك:') }}</label>
               <div class="roles-selection-grid">
                 
                 <div 
@@ -50,7 +50,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 >
                   <span class="material-symbols-rounded r-icon sun">person</span>
                   <span class="r-title">{{ i18n.translate('role.citoyen') }}</span>
-                  <small class="r-desc">{{ i18n.pick('Compteur 3D & Solaire', 'عداد ذكي وطاقة شمسية') }}</small>
+                  <small class="r-desc">{{ i18n.pick('Compteur 3D & Solaire', 'عداد ذكي وطاقة شمسية', 'عداد ذكي وطاقة شمسية') }}</small>
                 </div>
 
                 <div 
@@ -60,7 +60,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 >
                   <span class="material-symbols-rounded r-icon sky">monitoring</span>
                   <span class="r-title">{{ i18n.translate('role.operateur') }}</span>
-                  <small class="r-desc">{{ i18n.pick('Carte 3D & Prévision IA', 'خريطة 3D وتوقع الأحمال') }}</small>
+                  <small class="r-desc">{{ i18n.pick('Carte 3D & Prévision IA', 'خريطة 3D وتوقع الأحمال', 'خريطة 3D وتوقّعات الضو') }}</small>
                 </div>
 
                 <div 
@@ -70,7 +70,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 >
                   <span class="material-symbols-rounded r-icon nature">build</span>
                   <span class="r-title">{{ i18n.translate('role.technicien') }}</span>
-                  <small class="r-desc">{{ i18n.pick('Interventions Terrain', 'التدخلات الميدانية') }}</small>
+                  <small class="r-desc">{{ i18n.pick('Interventions Terrain', 'التدخلات الميدانية', 'التدخلات الميدانية') }}</small>
                 </div>
 
                 <div 
@@ -80,7 +80,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                 >
                   <span class="material-symbols-rounded r-icon admin">admin_panel_settings</span>
                   <span class="r-title">{{ i18n.translate('role.admin') }}</span>
-                  <small class="r-desc">{{ i18n.pick('Gestion Système', 'إدارة المنظومة') }}</small>
+                  <small class="r-desc">{{ i18n.pick('Gestion Système', 'إدارة المنظومة', 'إدارة المنظومة') }}</small>
                 </div>
 
               </div>
@@ -94,7 +94,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
                   class="form-input" 
                   [(ngModel)]="name" 
                   name="name" 
-                  placeholder="Ex: Mohamed Trabelsi" 
+                  [placeholder]="i18n.pick('Ex. : Mohamed Trabelsi', 'مثال: Mohamed Trabelsi', 'مثال: Mohamed Trabelsi')"
                   required 
                 />
               </div>
@@ -189,7 +189,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
             </div>
             <h1 class="register-title">Validation de votre Email</h1>
             <p class="register-sub">
-              Un code de confirmation sécurisé a été envoyé à <strong>{{ email }}</strong>.
+              {{ i18n.pick('Un code de confirmation sécurisé a été envoyé à', 'تم إرسال رمز تأكيد آمن إلى', 'بعثنالك كود تأكيد آمن على') }} <strong>{{ email }}</strong>.
             </p>
           </div>
 
@@ -197,14 +197,14 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="otp-simulation-box glass-panel animate-float">
             <div class="sim-header">
               <span class="material-symbols-rounded text-sun">bolt</span>
-              <span>Simulation VoltTN Démo :</span>
+              <span>{{ i18n.pick('Simulation VoltTN Démo :', 'محاكاة VoltTN التجريبية:', 'تجربة VoltTN:') }}</span>
             </div>
             <p class="sim-text">
-              Code généré par le serveur : <strong class="sim-code">{{ generatedOtp }}</strong>
+              {{ i18n.pick('Code généré par le serveur :', 'الرمز الذي أنشأه الخادم:', 'الكود اللي عملو السيرفر:') }} <strong class="sim-code">{{ generatedOtp }}</strong>
             </p>
             <button type="button" class="btn-text fill-btn" (click)="otpInput = generatedOtp">
               <span class="material-symbols-rounded">auto_fix_high</span>
-              <span>Remplir automatiquement le code</span>
+              <span>{{ i18n.pick('Remplir automatiquement le code', 'ملء الرمز تلقائياً', 'عمّر الكود وحدو') }}</span>
             </button>
           </div>
 
@@ -216,7 +216,7 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           }
 
           <div class="otp-input-section">
-            <label class="form-label text-center">Entrez le code à 6 chiffres :</label>
+            <label class="form-label text-center">{{ i18n.pick('Entrez le code à 6 chiffres :', 'أدخل الرمز المكوّن من 6 أرقام:', 'اكتب الكود متاع 6 أرقام:') }}</label>
             <input 
               type="text" 
               class="otp-digit-field" 
@@ -230,19 +230,19 @@ import { Tilt3dDirective } from '../../../shared/directives/tilt-3d.directive';
           <div class="otp-actions-group">
             <button type="button" class="btn-primary btn-submit" (click)="validateOtpAndRegister()">
               <span class="material-symbols-rounded">verified</span>
-              <span>Valider mon Compte & Accéder à VoltTN</span>
+              <span>{{ i18n.pick('Valider mon Compte & Accéder à VoltTN', 'تأكيد حسابي والدخول إلى VoltTN', 'أكّد حسابي وادخل لـ VoltTN') }}</span>
             </button>
 
             <button type="button" class="btn-secondary" (click)="currentStep.set(1)">
               <span class="material-symbols-rounded">arrow_back</span>
-              <span>Modifier mes informations</span>
+              <span>{{ i18n.pick('Modifier mes informations', 'تعديل معلوماتي', 'بدّل معلوماتي') }}</span>
             </button>
           </div>
         }
 
         <div class="card-footer">
-          <span>Vous avez déjà un compte ?</span>
-          <a routerLink="/login" class="login-link">Se connecter</a>
+          <span>{{ i18n.pick('Vous avez déjà un compte ?', 'هل لديك حساب بالفعل؟', 'عندك حساب ديجا؟') }}</span>
+          <a routerLink="/login" class="login-link">{{ i18n.pick('Se connecter', 'تسجيل الدخول', 'ادخل') }}</a>
         </div>
 
       </div>
@@ -567,25 +567,25 @@ export class RegisterComponent {
     this.errorMessage = '';
 
     if (!this.name.trim() || !this.email.trim() || !this.password.trim()) {
-      this.errorMessage = 'Veuillez remplir tous les champs obligatoires.';
+      this.errorMessage = this.i18n.pick('Veuillez remplir tous les champs obligatoires.', 'يرجى ملء جميع الحقول المطلوبة.', 'عمّر الخانات الكل اللازمة.');
       return;
     }
 
     if (this.password.length < 4) {
-      this.errorMessage = 'Le mot de passe doit comporter au moins 4 caractères.';
+      this.errorMessage = this.i18n.pick('Le mot de passe doit comporter au moins 4 caractères.', 'يجب أن تتكون كلمة المرور من 4 أحرف على الأقل.', 'كلمة السر لازمها تكون فيها 4 حروف على الأقل.');
       return;
     }
 
     if (this.password !== this.confirmPassword) {
-      this.errorMessage = 'Les mots de passe ne correspondent pas.';
+      this.errorMessage = this.i18n.pick('Les mots de passe ne correspondent pas.', 'كلمتا المرور غير متطابقتين.', 'كلمات السر موش كيف كيف.');
       return;
     }
 
     // Passer à l'étape 2 : validation de l'email
     this.currentStep.set(2);
     this.notifService.showToast(
-      'Validation Email requise',
-      `Un code de confirmation a été envoyé à ${this.email}.`,
+      this.i18n.pick('Validation Email requise', 'تأكيد البريد الإلكتروني مطلوب', 'لازم تأكّد الإيميل'),
+      this.i18n.pick(`Un code de confirmation a été envoyé à ${this.email}.`, `تم إرسال رمز تأكيد إلى ${this.email}.`, `بعثنالك كود تأكيد على ${this.email}.`),
       'INFO'
     );
   }
@@ -594,7 +594,7 @@ export class RegisterComponent {
     this.errorMessage = '';
 
     if (this.otpInput.trim() !== this.generatedOtp && this.otpInput.trim() !== '123456') {
-      this.errorMessage = 'Code de validation incorrect. Veuillez saisir le code fourni.';
+      this.errorMessage = this.i18n.pick('Code de validation incorrect. Veuillez saisir le code fourni.', 'رمز التحقق غير صحيح. يرجى إدخال الرمز المرسل.', 'الكود غالط. اكتب الكود اللي وصلك.');
       return;
     }
 
@@ -611,13 +611,13 @@ export class RegisterComponent {
 
     if (res.success && res.user) {
       this.notifService.showToast(
-        `Email validé ! Bienvenue, ${res.user.name}`,
-        `Votre compte ${res.user.role} est activé avec succès.`,
+        this.i18n.pick(`Email validé ! Bienvenue, ${res.user.name}`, `تم تأكيد البريد الإلكتروني! مرحباً ${res.user.name}`, `تأكّد الإيميل! مرحبا ${res.user.name}`),
+        this.i18n.pick(`Votre compte ${res.user.role} est activé avec succès.`, `تم تفعيل حساب ${res.user.role} بنجاح.`, `حسابك ${res.user.role} تفعّل بنجاح.`),
         'SUCCESS',
         4000
       );
     } else {
-      this.errorMessage = res.message || 'Erreur lors de l\'inscription.';
+      this.errorMessage = res.message || this.i18n.pick('Erreur lors de l\'inscription.', 'حدث خطأ أثناء التسجيل.', 'صار مشكل وقت التسجيل.');
     }
   }
 }
