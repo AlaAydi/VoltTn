@@ -24,12 +24,12 @@ export interface ChatMessage {
     <div class="assistant-floating-container" [class.open]="isOpen()">
       
       @if (!isOpen()) {
-        <button class="assistant-trigger-btn animate-glow" (click)="toggleChat()" title="Ouvrir l'Assistant IA VoltTN (FR / AR / Darija)">
+        <button class="assistant-trigger-btn animate-glow" (click)="toggleChat()" [title]="i18n.pick('Ouvrir l’Assistant IA VoltTN (FR / AR / Darija)', 'افتح مساعد VoltTN الذكي (الفرنسية / العربية / الدارجة)', 'حلّ المساعد الذكي متاع VoltTN (فرنسي / عربي / تونسي)')">
           <div class="bot-avatar-inner">
             <span class="material-symbols-rounded bot-icon">smart_toy</span>
             <span class="pulse-ring"></span>
           </div>
-          <span class="bot-caption">{{ i18n.currentLang() === 'darija' ? 'عونك الذكي' : (i18n.currentLang() === 'ar' ? 'المساعد الذكي' : 'Assistant IA') }}</span>
+          <span class="bot-caption">{{ i18n.pick('Assistant IA', 'المساعد الذكي', 'عونك الذكي') }}</span>
         </button>
       }
 
@@ -47,17 +47,17 @@ export interface ChatMessage {
                 <strong class="bot-name">VoltBot IA • تونس</strong>
                 <span class="bot-status">
                   <span class="dot-online"></span>
-                  <span>RAG Connecté (STEG & ANME)</span>
+                  <span>{{ i18n.pick('RAG Connecté (STEG & ANME)', 'نظام RAG متصل (STEG وANME)', 'نظام RAG مربوط (STEG وANME)') }}</span>
                 </span>
               </div>
             </div>
 
             <div class="header-tools">
               <!-- Sélecteur rapide de langue de conversation -->
-              <button class="btn-lang-toggle" (click)="i18n.toggleLanguage()" title="Changer de langue">
+              <button class="btn-lang-toggle" (click)="i18n.toggleLanguage()" [title]="i18n.pick('Changer de langue', 'تغيير اللغة', 'بدّل اللغة')">
                 {{ i18n.getLanguageLabel() }}
               </button>
-              <button class="btn-close-chat" (click)="toggleChat()" title="Fermer">
+              <button class="btn-close-chat" (click)="toggleChat()" [title]="i18n.pick('Fermer', 'إغلاق', 'سكّر')">
                 <span class="material-symbols-rounded">close</span>
               </button>
             </div>
@@ -81,7 +81,7 @@ export interface ChatMessage {
                     <div class="rag-sources-panel">
                       <span class="sources-title">
                         <span class="material-symbols-rounded source-icon">verified</span>
-                        <span>Sources Officielles Citées :</span>
+                        <span>{{ i18n.pick('Sources Officielles Citées :', 'المصادر الرسمية المذكورة:', 'المصادر الرسمية المذكورة:') }}</span>
                       </span>
                       @for (s of msg.sources; track s) {
                         <div class="source-tag">📄 {{ s }}</div>
@@ -98,7 +98,7 @@ export interface ChatMessage {
                           class="feedback-btn" 
                           [class.active]="msg.feedback === 'UP'"
                           (click)="rateAnswer(msg, 'UP')"
-                          title="Réponse utile"
+                          [title]="i18n.pick('Réponse utile', 'إجابة مفيدة', 'إجابة مفيدة')"
                         >
                           <span class="material-symbols-rounded">thumb_up</span>
                         </button>
@@ -106,7 +106,7 @@ export interface ChatMessage {
                           class="feedback-btn" 
                           [class.active]="msg.feedback === 'DOWN'"
                           (click)="rateAnswer(msg, 'DOWN')"
-                          title="Réponse incorrecte"
+                          [title]="i18n.pick('Réponse incorrecte', 'إجابة غير صحيحة', 'إجابة غالطة')"
                         >
                           <span class="material-symbols-rounded">thumb_down</span>
                         </button>
@@ -145,7 +145,7 @@ export interface ChatMessage {
               class="voice-btn" 
               [class.listening]="isRecording()" 
               (click)="toggleVoiceInput()"
-              [title]="isRecording() ? 'Enregistrement en cours...' : 'Dicter en Arabe, Darija ou Français'"
+              [title]="isRecording() ? i18n.pick('Enregistrement en cours...', 'جارٍ التسجيل...', 'قاعدين نسجّلوا...') : i18n.pick('Dicter en Arabe, Darija ou Français', 'الإملاء بالعربية أو الدارجة أو الفرنسية', 'املي بالعربي ولا التونسي ولا الفرنسي')"
             >
               <span class="material-symbols-rounded">{{ isRecording() ? 'mic' : 'mic_none' }}</span>
               @if (isRecording()) {
@@ -628,7 +628,11 @@ export class AiAssistantComponent {
     {
       id: 'm-01',
       sender: 'AI',
-      text: 'عسلامة ! مرحبا بك في المساعد الذكي VoltTN. أستطيع إجابتك بالعربية، الدارجة التونسية أو الفرنسية حول فواتير الستاغ، أسعار الكهرباء، الطاقة الشمسية، أو سبب ارتفاع استهلاكك.',
+      text: this.i18n.pick(
+        'Bonjour ! Bienvenue dans l’assistant VoltTN. Je peux répondre en français, en arabe ou en darija à vos questions sur les factures STEG, les tarifs d’électricité, le solaire ou votre consommation.',
+        'مرحباً بك في مساعد VoltTN الذكي. يمكنني الإجابة بالعربية أو الدارجة التونسية أو الفرنسية عن فواتير الستاغ وأسعار الكهرباء والطاقة الشمسية واستهلاكك.',
+        'عسلامة! مرحبا بيك في المساعد الذكي متاع VoltTN. نجاوبك بالتونسي ولا بالعربي ولا بالفرنسي على فواتير الستاغ، أسعار الضو، الطاقة الشمسية ولا استهلاكك.'
+      ),
       timestamp: '10:00',
       sources: ['Guide Tarifaire STEG Basse Tension 2024', 'Décret n°2016-1123 Autoproduction Solaire']
     }
@@ -701,16 +705,32 @@ export class AiAssistantComponent {
     let sources: string[] = [];
 
     if (lower.includes('facture') || lower.includes('فاتورة') || lower.includes('غالية') || lower.includes('ارتفعت')) {
-      reply = `D'après vos données de compteur MTR-TN-882419, votre foyer consomme actuellement ${currentKw} kW. Votre estimation s'élève à 84.750 DT ce mois. La hausse de +14% constatée provient principalement de la vague de chaleur (+4.2°C) ayant généré 3.5h de climatisation supplémentaire par jour. En consignant votre clim à 26°C, vous économiserez immédiatement 38 DT.`;
+      reply = this.i18n.pick(
+        `D'après vos données de compteur MTR-TN-882419, votre foyer consomme actuellement ${currentKw} kW. Votre estimation s'élève à 84.750 DT ce mois. La hausse de +14% constatée provient principalement de la vague de chaleur (+4.2°C) ayant généré 3.5h de climatisation supplémentaire par jour. En réglant votre climatisation à 26°C, vous économiserez immédiatement 38 DT.`,
+        `حسب بيانات عدادك MTR-TN-882419، يستهلك منزلك حالياً ${currentKw} kW. تقدير فاتورتك لهذا الشهر هو 84.750 دينار. الزيادة بنسبة 14% سببها أساساً موجة الحر (+4.2°C) التي زادت استعمال المكيف 3.5 ساعات يومياً. بضبط المكيف على 26°C ستوفر 38 ديناراً.`,
+        `حسب بيانات العداد MTR-TN-882419، داركم تستهلك توّا ${currentKw} kW. فاتورتك المتوقعة للشهر هذا 84.750 دينار. الزيادة بـ14% سببها السخانة (+4.2°C) اللي خلات المكيف يخدم 3.5 سوايع زيادة كل نهار. كان تحط المكيف على 26°C توفّر 38 دينار.`
+      );
       sources = ['Compteur STEG MTR-TN-882419 (Données Réelles)', 'STEG Grille Tarifaire BT Tranche 3'];
     } else if (lower.includes('heures creuses') || lower.includes('خافضة') || lower.includes('رخيص') || lower.includes('creuse')) {
-      reply = `En Tunisie, le tarif heures creuses STEG s'applique entre 22h00 et 06h00 du matin. Le kWh y est facturé seulement 0.181 DT (contre 0.410 DT en heure de pointe 18h-22h). Il est fortement conseillé de lancer votre lave-linge et chauffe-eau la nuit.`;
+      reply = this.i18n.pick(
+        `En Tunisie, le tarif heures creuses STEG s'applique entre 22h00 et 06h00. Le kWh y est facturé 0.181 DT (contre 0.410 DT en heures de pointe de 18h à 22h). Il est conseillé de lancer votre lave-linge et votre chauffe-eau la nuit.`,
+        `في تونس، يُطبّق تعريفة أوقات التخفيض للستاغ بين الساعة 22:00 و06:00. سعر الكيلوواط ساعة 0.181 دينار (مقابل 0.410 دينار في وقت الذروة من 18:00 إلى 22:00). يُنصح بتشغيل الغسالة وسخان الماء ليلاً.`,
+        `في تونس، تعريفة السوايع المخفّضة متاع الستاغ من العشرة متاع الليل للستة متاع الصباح. الكيلوواط ساعة بـ0.181 دينار (موش 0.410 دينار وقت الذروة من الستة للعشرة متاع الليل). شغّل الغسالة وسخان الماء بالليل باش توفّر.`
+      );
       sources = ['Règlement Tarifaire STEG Basse Tension, Article 8', 'Recommandations ANME Sobriété'];
     } else if (lower.includes('solaire') || lower.includes('prosol') || lower.includes('شمسية') || lower.includes('منحة')) {
-      reply = `Le programme Prosol Élec subventionné par l'ANME vous offre une prime directe de 500 DT par kWc installé (plafonnée à 1 500 DT) ainsi qu'un crédit bonifié remboursable sur votre facture STEG sur 5 ans. Votre toiture à Tunis permet d'économiser environ 1 120 DT par an avec un retour sur investissement en 3 ans.`;
+      reply = this.i18n.pick(
+        `Le programme Prosol Élec subventionné par l'ANME vous offre une prime directe de 500 DT par kWc installé (plafonnée à 1 500 DT) ainsi qu'un crédit bonifié remboursable sur votre facture STEG sur 5 ans. Votre toiture à Tunis permet d'économiser environ 1 120 DT par an avec un retour sur investissement en 3 ans.`,
+        `يمنحك برنامج بروسول للكهرباء المدعوم من ANME منحة مباشرة بقيمة 500 دينار لكل kWc مركّب (بحد أقصى 1,500 دينار)، إضافة إلى قرض ميسّر يُسدّد عبر فاتورة الستاغ على مدى 5 سنوات. يمكن لسطح منزلك في تونس توفير نحو 1,120 ديناراً سنوياً واسترداد كلفة الاستثمار خلال 3 سنوات.`,
+        `برنامج بروسول متاع ANME يعطيك منحة 500 دينار على كل kWc تركّبو (حتى 1,500 دينار)، وزادة قرض ميسّر تخلّصو على فاتورة الستاغ في 5 سنين. سطحك في تونس ينجم يوفّرلك قرابة 1,120 دينار في العام وترجّع كلفة التركيب في 3 سنين.`
+      );
       sources = ['Fonds de Transition Énergétique (FTE) - Décret 2017', 'Guide ANME Prosol Élec'];
     } else {
-      reply = `J'ai bien noté votre demande. VoltTN analyse en continu les 24 gouvernorats et la tarification nationale STEG. N'hésitez pas à me poser une question précise sur vos tranches de facture, votre puissance souscrite ou vos démarches solaires.`;
+      reply = this.i18n.pick(
+        `J'ai bien noté votre demande. VoltTN analyse en continu les 24 gouvernorats et la tarification nationale STEG. N'hésitez pas à me poser une question précise sur vos tranches de facture, votre puissance souscrite ou vos démarches solaires.`,
+        `تم تسجيل طلبك. تتابع VoltTN الولايات الـ24 وتعريفة الستاغ الوطنية باستمرار. يمكنك طرح سؤال محدد حول شرائح فاتورتك أو القدرة المتعاقد عليها أو إجراءات الطاقة الشمسية.`,
+        `وصلتني سؤالك. VoltTN تتابع الولايات الـ24 وتعريفة الستاغ ديما. اسألني على شرائح الفاتورة، القدرة اللي مشترك فيها، ولا كيفاش تعمل طاقة شمسية.`
+      );
       sources = ['Base Documentaire VoltTN v2.4'];
     }
 
@@ -732,7 +752,11 @@ export class AiAssistantComponent {
     }
 
     this.isRecording.set(true);
-    this.notifService.showToast('Microphone Actif', 'Parlez maintenant en Français, Arabe ou Darija...', 'INFO');
+    this.notifService.showToast(
+      this.i18n.pick('Microphone Actif', 'الميكروفون نشط', 'الميكرو يخدم'),
+      this.i18n.pick('Parlez maintenant en Français, Arabe ou Darija...', 'تحدث الآن بالفرنسية أو العربية أو الدارجة...', 'احكي توّا بالفرنسي ولا العربي ولا التونسي...'),
+      'INFO'
+    );
 
     // Simulation de transcription vocale
     setTimeout(() => {
@@ -750,8 +774,12 @@ export class AiAssistantComponent {
   rateAnswer(msg: ChatMessage, rating: 'UP' | 'DOWN'): void {
     msg.feedback = rating;
     this.notifService.showToast(
-      rating === 'UP' ? 'Merci pour votre retour !' : 'Retour enregistré',
-      rating === 'UP' ? 'Votre évaluation aide à améliorer les réponses du modèle.' : 'Notre équipe analysera cette réponse.',
+      rating === 'UP'
+        ? this.i18n.pick('Merci pour votre retour !', 'شكراً على ملاحظتك!', 'يعطيك الصحة على رأيك!')
+        : this.i18n.pick('Retour enregistré', 'تم تسجيل ملاحظتك', 'تسجّل رأيك'),
+      rating === 'UP'
+        ? this.i18n.pick('Votre évaluation aide à améliorer les réponses du modèle.', 'يساعد تقييمك على تحسين إجابات النموذج.', 'تقييمك يعاونّا باش نحسّنوا الإجابات.')
+        : this.i18n.pick('Notre équipe analysera cette réponse.', 'سيحلل فريقنا هذه الإجابة.', 'فريقنا باش يراجع الإجابة هاذي.'),
       'SUCCESS'
     );
   }
