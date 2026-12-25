@@ -27,19 +27,20 @@ import { I18nService } from '../../../core/services/i18n.service';
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">account_tree</span>
-              Diagramme de Sankey STEG
+              {{ i18n.pick('Diagramme de Sankey STEG', 'مخطط Sankey للستاغ', 'مخطط Sankey متاع الستاغ') }}
             </span>
-            <span class="glass-badge badge-nature">Flux Énergétique National</span>
-            <span class="glass-badge badge-sky">Équilibre Production ➔ Usages</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Flux Énergétique National', 'تدفق الطاقة الوطني', 'تدفّق الطاقة الوطني') }}</span>
+            <span class="glass-badge badge-sky">{{ i18n.pick('Équilibre Production ➔ Usages', 'توازن الإنتاج والاستهلاك', 'توازن الإنتاج والاستعمال') }}</span>
           </div>
           <h2 class="sankey-title">
-            {{ i18n.currentLang() === 'ar' ? 'مخطط تدفق الطاقة الكهربائية في تونس' : 'Cartographie des Flux Énergétiques Nationaux' }}
+            {{ i18n.pick('Cartographie des Flux Énergétiques Nationaux', 'خريطة تدفق الطاقة الكهربائية في تونس', 'خريطة تدفّق الضو في تونس') }}
           </h2>
           <p class="sankey-sub">
-            {{ i18n.currentLang() === 'ar' 
-              ? 'تتبع مسار الكهرباء من محطات التوليد (الغاز، الشمس، الرياح) عبر شبكة النقل والتوزيع وصولاً إلى الاستهلاك النهائي'
-              : 'Traçabilité temps réel de l\\'électricité : de la production primaire aux postes de dispatching jusqu\\'aux usages résidentiels et industriels.'
-            }}
+            {{ i18n.pick(
+              'Traçabilité temps réel de l\\'électricité : de la production primaire aux postes de dispatching jusqu\\'aux usages résidentiels et industriels.',
+              'تتبع مسار الكهرباء من محطات التوليد (الغاز، الشمس، الرياح) عبر شبكة النقل والتوزيع وصولاً إلى الاستهلاك النهائي.',
+              'تابع مسار الضو من محطات الإنتاج (غاز وشمس ورياح)، عبر شبكة النقل والتوزيع، لين يوصل للاستهلاك.'
+            ) }}
           </p>
         </div>
 
@@ -51,14 +52,14 @@ import { I18nService } from '../../../core/services/i18n.service';
               [class.active]="viewMode() === 'MW'"
               (click)="setViewMode('MW')"
             >
-              <span>Puissance Instantanée (MW)</span>
+              <span>{{ i18n.pick('Puissance Instantanée (MW)', 'القدرة اللحظية (MW)', 'القدرة توّا (MW)') }}</span>
             </button>
             <button 
               class="pill-btn" 
               [class.active]="viewMode() === 'GWH'"
               (click)="setViewMode('GWH')"
             >
-              <span>Volume Annuel (GWh)</span>
+              <span>{{ i18n.pick('Volume Annuel (GWh)', 'الحجم السنوي (GWh)', 'الإنتاج السنوي (GWh)') }}</span>
             </button>
           </div>
         </div>
@@ -102,13 +103,15 @@ import { I18nService } from '../../../core/services/i18n.service';
       <div class="sankey-footer">
         <div class="legend-note">
           <span class="material-symbols-rounded info-icon">info</span>
-          <span>
-            Survolez chaque nœud ou flux pour inspecter le volume transmis et le pourcentage de contribution au réseau national.
-          </span>
+          <span>{{ i18n.pick(
+            'Survolez chaque nœud ou flux pour inspecter le volume transmis et le pourcentage de contribution au réseau national.',
+            'مرر المؤشر فوق كل عقدة أو تدفق للاطلاع على الحجم المنقول ونسبة مساهمته في الشبكة الوطنية.',
+            'عدّي على كل نقطة ولا تدفّق باش تشوف الكمية المنقولة ونسبتها من الشبكة الوطنية.'
+          ) }}</span>
         </div>
         <div class="update-badge">
           <span class="pulse-dot"></span>
-          <span>Données SCADA Dispatching STEG</span>
+          <span>{{ i18n.pick('Données SCADA Dispatching STEG', 'بيانات نظام SCADA لمركز التحكم بالستاغ', 'بيانات SCADA متاع مركز تحكّم الستاغ') }}</span>
         </div>
       </div>
 
@@ -381,53 +384,68 @@ export class EnergySankeyComponent implements OnInit, OnDestroy {
     const isMw = this.viewMode() === 'MW';
     const mult = isMw ? 1 : 3.94; // Conversion pour GWh
 
+    const labels = {
+      gas: this.i18n.pick('Gaz naturel STEG (78%)', 'الغاز الطبيعي للستاغ (78%)', 'غاز الستاغ (78%)'),
+      solar: this.i18n.pick('Solaire PV (12%)', 'الطاقة الشمسية الكهروضوئية (12%)', 'الطاقة الشمسية (12%)'),
+      wind: this.i18n.pick('Éolien Sidi Daoud & Bizerte (7%)', 'طاقة الرياح بسيدي داود وبنزرت (7%)', 'طاقة الرياح بسيدي داود وبنزرت (7%)'),
+      interconnection: this.i18n.pick('Interconnexion internationale (3%)', 'الربط الكهربائي الدولي (3%)', 'الربط الكهربائي الدولي (3%)'),
+      dispatching: this.i18n.pick('Centre de contrôle haute tension 225 kV', 'مركز التحكم في الجهد العالي 225 kV', 'مركز التحكّم في الجهد العالي 225 kV'),
+      regional: this.i18n.pick('Postes sources régionaux 30 kV', 'محطات التحويل الجهوية 30 kV', 'محطات التحويل الجهوية 30 kV'),
+      microgrid: this.i18n.pick('Micro-réseaux & stockage hybride', 'الشبكات الصغيرة والتخزين الهجين', 'شبكات صغيرة وتخزين هجين'),
+      homes: this.i18n.pick('Ménages & résidentiel (41%)', 'المنازل والاستهلاك السكني (41%)', 'المنازل (41%)'),
+      industry: this.i18n.pick('Industries lourdes & cimenteries (27%)', 'الصناعات الثقيلة ومصانع الإسمنت (27%)', 'الصناعات الثقيلة ومصانع الإسمنت (27%)'),
+      services: this.i18n.pick('Tertiaire, hôtellerie & commerces (16%)', 'الخدمات والفنادق والتجارة (16%)', 'الخدمات والفنادق والتجارة (16%)'),
+      agriculture: this.i18n.pick('Agriculture & pompage hydraulique (10%)', 'الفلاحة وضخ المياه (10%)', 'الفلاحة وضخّ المياه (10%)'),
+      losses: this.i18n.pick('Pertes en ligne & effet Joule (6%)', 'فواقد الشبكة وتأثير جول (6%)', 'ضياع الضو في الشبكة (6%)')
+    };
+
     // Nœuds du réseau électrique tunisien
     const data = [
       // 1. Production
-      { name: 'Gaz Naturel STEG (78%)', itemStyle: { color: '#FB8500' }, depth: 0 },
-      { name: 'Solaire PV (12%)', itemStyle: { color: '#FFB703' }, depth: 0 },
-      { name: 'Éolien Sidi Daoud & Bizerte (7%)', itemStyle: { color: '#52B788' }, depth: 0 },
-      { name: 'Interconnexion Internationale (3%)', itemStyle: { color: '#4CC9F0' }, depth: 0 },
+      { name: labels.gas, itemStyle: { color: '#FB8500' }, depth: 0 },
+      { name: labels.solar, itemStyle: { color: '#FFB703' }, depth: 0 },
+      { name: labels.wind, itemStyle: { color: '#52B788' }, depth: 0 },
+      { name: labels.interconnection, itemStyle: { color: '#4CC9F0' }, depth: 0 },
 
       // 2. Dispatching & Transport
-      { name: 'Dispatching Haute Tension 225 kV', itemStyle: { color: '#1D3557' }, depth: 1 },
-      { name: 'Postes Sources Régionaux 30 kV', itemStyle: { color: '#2A9DF4' }, depth: 1 },
-      { name: 'Micro-réseaux & Stockage Hybride', itemStyle: { color: '#9B5DE5' }, depth: 1 },
+      { name: labels.dispatching, itemStyle: { color: '#1D3557' }, depth: 1 },
+      { name: labels.regional, itemStyle: { color: '#2A9DF4' }, depth: 1 },
+      { name: labels.microgrid, itemStyle: { color: '#9B5DE5' }, depth: 1 },
 
       // 3. Consommation finale
-      { name: 'Ménages & Résidentiel (41%)', itemStyle: { color: '#2A9DF4' }, depth: 2 },
-      { name: 'Industries Lourdes & Cimenteries (27%)', itemStyle: { color: '#FB8500' }, depth: 2 },
-      { name: 'Tertiaire, Hôtellerie & Commerces (16%)', itemStyle: { color: '#FFB703' }, depth: 2 },
-      { name: 'Agriculture & Pompage Hydraulique (10%)', itemStyle: { color: '#52B788' }, depth: 2 },
-      { name: 'Pertes en Ligne & Effet Joule (6%)', itemStyle: { color: '#FF6B6B' }, depth: 2 }
+      { name: labels.homes, itemStyle: { color: '#2A9DF4' }, depth: 2 },
+      { name: labels.industry, itemStyle: { color: '#FB8500' }, depth: 2 },
+      { name: labels.services, itemStyle: { color: '#FFB703' }, depth: 2 },
+      { name: labels.agriculture, itemStyle: { color: '#52B788' }, depth: 2 },
+      { name: labels.losses, itemStyle: { color: '#FF6B6B' }, depth: 2 }
     ];
 
     // Flux d'énergie reliant les nœuds
     const links = [
       // De la production vers Dispatching & Postes
-      { source: 'Gaz Naturel STEG (78%)', target: 'Dispatching Haute Tension 225 kV', value: Math.round(2750 * mult) },
-      { source: 'Gaz Naturel STEG (78%)', target: 'Postes Sources Régionaux 30 kV', value: Math.round(490 * mult) },
-      { source: 'Solaire PV (12%)', target: 'Dispatching Haute Tension 225 kV', value: Math.round(340 * mult) },
-      { source: 'Solaire PV (12%)', target: 'Micro-réseaux & Stockage Hybride', value: Math.round(140 * mult) },
-      { source: 'Éolien Sidi Daoud & Bizerte (7%)', target: 'Dispatching Haute Tension 225 kV', value: Math.round(290 * mult) },
-      { source: 'Interconnexion Internationale (3%)', target: 'Dispatching Haute Tension 225 kV', value: Math.round(120 * mult) },
+      { source: labels.gas, target: labels.dispatching, value: Math.round(2750 * mult) },
+      { source: labels.gas, target: labels.regional, value: Math.round(490 * mult) },
+      { source: labels.solar, target: labels.dispatching, value: Math.round(340 * mult) },
+      { source: labels.solar, target: labels.microgrid, value: Math.round(140 * mult) },
+      { source: labels.wind, target: labels.dispatching, value: Math.round(290 * mult) },
+      { source: labels.interconnection, target: labels.dispatching, value: Math.round(120 * mult) },
 
       // Du Dispatching vers Usages & Postes
-      { source: 'Dispatching Haute Tension 225 kV', target: 'Postes Sources Régionaux 30 kV', value: Math.round(850 * mult) },
-      { source: 'Dispatching Haute Tension 225 kV', target: 'Industries Lourdes & Cimenteries (27%)', value: Math.round(920 * mult) },
-      { source: 'Dispatching Haute Tension 225 kV', target: 'Ménages & Résidentiel (41%)', value: Math.round(1260 * mult) },
-      { source: 'Dispatching Haute Tension 225 kV', target: 'Pertes en Ligne & Effet Joule (6%)', value: Math.round(170 * mult) },
+      { source: labels.dispatching, target: labels.regional, value: Math.round(850 * mult) },
+      { source: labels.dispatching, target: labels.industry, value: Math.round(920 * mult) },
+      { source: labels.dispatching, target: labels.homes, value: Math.round(1260 * mult) },
+      { source: labels.dispatching, target: labels.losses, value: Math.round(170 * mult) },
 
       // Des Postes Sources Régionaux vers Usages Locaux
-      { source: 'Postes Sources Régionaux 30 kV', target: 'Ménages & Résidentiel (41%)', value: Math.round(420 * mult) },
-      { source: 'Postes Sources Régionaux 30 kV', target: 'Tertiaire, Hôtellerie & Commerces (16%)', value: Math.round(640 * mult) },
-      { source: 'Postes Sources Régionaux 30 kV', target: 'Agriculture & Pompage Hydraulique (10%)', value: Math.round(380 * mult) },
-      { source: 'Postes Sources Régionaux 30 kV', target: 'Industries Lourdes & Cimenteries (27%)', value: Math.round(200 * mult) },
-      { source: 'Postes Sources Régionaux 30 kV', target: 'Pertes en Ligne & Effet Joule (6%)', value: Math.round(100 * mult) },
+      { source: labels.regional, target: labels.homes, value: Math.round(420 * mult) },
+      { source: labels.regional, target: labels.services, value: Math.round(640 * mult) },
+      { source: labels.regional, target: labels.agriculture, value: Math.round(380 * mult) },
+      { source: labels.regional, target: labels.industry, value: Math.round(200 * mult) },
+      { source: labels.regional, target: labels.losses, value: Math.round(100 * mult) },
 
       // Du Stockage Hybride vers Secteurs Locaux
-      { source: 'Micro-réseaux & Stockage Hybride', target: 'Agriculture & Pompage Hydraulique (10%)', value: Math.round(40 * mult) },
-      { source: 'Micro-réseaux & Stockage Hybride', target: 'Ménages & Résidentiel (41%)', value: Math.round(100 * mult) }
+      { source: labels.microgrid, target: labels.agriculture, value: Math.round(40 * mult) },
+      { source: labels.microgrid, target: labels.homes, value: Math.round(100 * mult) }
     ];
 
     const unit = isMw ? 'MW' : 'GWh';
@@ -449,9 +467,9 @@ export class EnergySankeyComponent implements OnInit, OnDestroy {
         formatter: (params: any) => {
           if (params.dataType === 'edge') {
             return `
-              <div style="font-weight: 800; color: #FB8500; margin-bottom: 4px;">Flux Électrique Transmis</div>
-              <div>De : <strong>${params.data.source}</strong></div>
-              <div>Vers : <strong>${params.data.target}</strong></div>
+              <div style="font-weight: 800; color: #FB8500; margin-bottom: 4px;">${this.i18n.pick('Flux Électrique Transmis', 'تدفق الكهرباء المنقول', 'تدفّق الضو المنقول')}</div>
+              <div>${this.i18n.pick('De :', 'من:', 'من:')} <strong>${params.data.source}</strong></div>
+              <div>${this.i18n.pick('Vers :', 'إلى:', 'لـ:')} <strong>${params.data.target}</strong></div>
               <div style="margin-top: 6px; font-size: 14px; font-weight: 800; color: #1D3557;">
                 ${params.data.value.toLocaleString('fr-FR')} ${unit}
               </div>
@@ -459,7 +477,7 @@ export class EnergySankeyComponent implements OnInit, OnDestroy {
           }
           return `
             <div style="font-weight: 800; color: #1D3557; margin-bottom: 4px;">${params.name}</div>
-            <div>Volume total : <strong>${params.value.toLocaleString('fr-FR')} ${unit}</strong></div>
+            <div>${this.i18n.pick('Volume total :', 'الحجم الإجمالي:', 'الكمية الكل:')} <strong>${params.value.toLocaleString('fr-FR')} ${unit}</strong></div>
           `;
         }
       },
