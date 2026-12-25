@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElectricityService } from '../../../core/services/electricity.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { I18nService } from '../../../core/services/i18n.service';
 import { EnergySankeyComponent } from '../../../shared/components/energy-sankey/energy-sankey.component';
 
 @Component({
@@ -17,27 +18,27 @@ import { EnergySankeyComponent } from '../../../shared/components/energy-sankey/
           <div class="badge-row">
             <span class="glass-badge badge-sun">
               <span class="material-symbols-rounded">analytics</span>
-              Rapports Officiels Dispatching STEG
+              {{ i18n.pick('Rapports Officiels Dispatching STEG', 'تقارير مركز التوزيع الرسمية للشركة التونسية للكهرباء والغاز', 'تقارير مركز التوزيع الرسمية للستاغ') }}
             </span>
-            <span class="glass-badge badge-nature">Données Certifiées</span>
+            <span class="glass-badge badge-nature">{{ i18n.pick('Données Certifiées', 'بيانات معتمدة', 'بيانات مصادق عليها') }}</span>
           </div>
-          <h1 class="header-title">Statistiques Régionales & Exports de Données</h1>
+          <h1 class="header-title">{{ i18n.pick('Statistiques Régionales & Exports de Données', 'الإحصائيات الجهوية وتصدير البيانات', 'إحصائيات الجهات وتصدير البيانات') }}</h1>
           <p class="header-desc">
-            Exportez les séries temporelles de charge, les indicateurs de performance et les bilans par gouvernorat aux formats Excel (CSV), JSON et PDF d'impression.
+            {{ i18n.pick("Exportez les séries temporelles de charge, les indicateurs de performance et les bilans par gouvernorat aux formats Excel (CSV), JSON et PDF d'impression.", 'صدّر السلاسل الزمنية للأحمال ومؤشرات الأداء وتقارير الولايات بصيغ Excel (CSV) وJSON وPDF للطباعة.', 'صدّر بيانات الأحمال ومؤشرات الأداء وتقارير الولايات بصيغ Excel (CSV) وJSON وPDF.') }}
           </p>
         </div>
         <div class="header-actions">
           <button class="btn-primary" (click)="exportCSV()">
             <span class="material-symbols-rounded">table_view</span>
-            <span>Télécharger Excel (CSV)</span>
+            <span>{{ i18n.pick('Télécharger Excel (CSV)', 'تنزيل Excel (CSV)', 'هبّط Excel (CSV)') }}</span>
           </button>
           <button class="btn-secondary" (click)="exportJSON()">
             <span class="material-symbols-rounded">data_object</span>
-            <span>Télécharger JSON</span>
+            <span>{{ i18n.pick('Télécharger JSON', 'تنزيل JSON', 'هبّط JSON') }}</span>
           </button>
           <button class="btn-sky" (click)="printReport()">
             <span class="material-symbols-rounded">print</span>
-            <span>Imprimer / PDF</span>
+            <span>{{ i18n.pick('Imprimer / PDF', 'طباعة / PDF', 'اطبع / PDF') }}</span>
           </button>
         </div>
       </div>
@@ -48,22 +49,22 @@ import { EnergySankeyComponent } from '../../../shared/components/energy-sankey/
       <!-- Synthèse par région -->
       <div class="table-card glass-card">
         <div class="table-title-row">
-          <h2 class="card-title">Bilan Énergétique des 24 Gouvernorats</h2>
-          <span class="total-badge">Total Réseau : {{ eleService.totalCurrentLoadMw() | number }} MW / {{ eleService.totalCapacityMw() | number }} MW</span>
+          <h2 class="card-title">{{ i18n.pick('Bilan Énergétique des 24 Gouvernorats', 'حصيلة الطاقة للولايات الـ24', 'حصيلة الطاقة للـ24 ولاية') }}</h2>
+          <span class="total-badge">{{ i18n.pick('Total Réseau :', 'إجمالي الشبكة:', 'مجموع الشبكة:') }} {{ eleService.totalCurrentLoadMw() | number }} MW / {{ eleService.totalCapacityMw() | number }} MW</span>
         </div>
 
         <div class="table-responsive">
           <table class="volttn-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Gouvernorat</th>
-                <th>Capacité Max</th>
-                <th>Charge Actuelle</th>
-                <th>Charge Pic</th>
-                <th>Rayonnement Solaire</th>
-                <th>Température</th>
-                <th>Statut</th>
+                <th>{{ i18n.pick('Code', 'الرمز', 'الرمز') }}</th>
+                <th>{{ i18n.pick('Gouvernorat', 'الولاية', 'الولاية') }}</th>
+                <th>{{ i18n.pick('Capacité Max', 'السعة القصوى', 'السعة القصوى') }}</th>
+                <th>{{ i18n.pick('Charge Actuelle', 'الحمل الحالي', 'الحمل الحالي') }}</th>
+                <th>{{ i18n.pick('Charge Pic', 'حمل الذروة', 'حمل الذروة') }}</th>
+                <th>{{ i18n.pick('Rayonnement Solaire', 'الإشعاع الشمسي', 'الإشعاع الشمسي') }}</th>
+                <th>{{ i18n.pick('Température', 'درجة الحرارة', 'الحرارة') }}</th>
+                <th>{{ i18n.pick('Statut', 'الحالة', 'الحالة') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -177,6 +178,7 @@ import { EnergySankeyComponent } from '../../../shared/components/energy-sankey/
   `]
 })
 export class StatsComponent {
+  i18n = inject(I18nService);
   eleService = inject(ElectricityService);
   notifService = inject(NotificationService);
 
@@ -196,7 +198,7 @@ export class StatsComponent {
     link.click();
     document.body.removeChild(link);
 
-    this.notifService.showToast('Export Réussi', 'Le fichier CSV a été téléchargé.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Export Réussi', 'تم التصدير بنجاح', 'التصدير نجح'), this.i18n.pick('Le fichier CSV a été téléchargé.', 'تم تنزيل ملف CSV.', 'تهبط ملف CSV.'), 'SUCCESS');
   }
 
   exportJSON(): void {
@@ -210,7 +212,7 @@ export class StatsComponent {
     link.click();
     document.body.removeChild(link);
 
-    this.notifService.showToast('Export JSON Réussi', 'Fichier structuré téléchargé.', 'SUCCESS');
+    this.notifService.showToast(this.i18n.pick('Export JSON Réussi', 'تم تصدير JSON بنجاح', 'تصدير JSON نجح'), this.i18n.pick('Fichier structuré téléchargé.', 'تم تنزيل الملف المنظم.', 'تهبط الملف المنظم.'), 'SUCCESS');
   }
 
   printReport(): void {
