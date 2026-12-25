@@ -11,11 +11,13 @@ import {
   OnChanges, 
   SimpleChanges,
   ChangeDetectionStrategy,
-  signal
+  signal,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as THREE from 'three';
 import { Governorate } from '@models/governorate.model';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-tunisia-map-3d',
@@ -27,10 +29,10 @@ import { Governorate } from '@models/governorate.model';
       <canvas #canvas3d class="webgl-canvas"></canvas>
 
       <div class="map-controls">
-        <button class="btn-ctrl" (click)="resetCamera()" title="Réinitialiser la vue">
+        <button class="btn-ctrl" (click)="resetCamera()" [title]="i18n.pick('Réinitialiser la vue', 'إعادة ضبط العرض', 'رجّع العرض كيف ما كان')">
           <span class="material-symbols-rounded">center_focus_strong</span>
         </button>
-        <button class="btn-ctrl" (click)="toggleAutoRotate()" [class.active]="isAutoRotating" title="Rotation automatique">
+        <button class="btn-ctrl" (click)="toggleAutoRotate()" [class.active]="isAutoRotating" [title]="i18n.pick('Rotation automatique', 'الدوران التلقائي', 'دوران آلي')">
           <span class="material-symbols-rounded">sync</span>
         </button>
       </div>
@@ -38,15 +40,15 @@ import { Governorate } from '@models/governorate.model';
       <div class="map-legend">
         <div class="legend-item">
           <span class="legend-bullet bg-normal"></span>
-          <span>Normal (&lt; 75%)</span>
+          <span>{{ i18n.pick('Normal (< 75%)', 'عادي (< 75%)', 'عادي (< 75%)') }}</span>
         </div>
         <div class="legend-item">
           <span class="legend-bullet bg-elevee"></span>
-          <span>Élevée (75-90%)</span>
+          <span>{{ i18n.pick('Élevée (75-90%)', 'مرتفعة (75-90%)', 'مرتفعة (75-90%)') }}</span>
         </div>
         <div class="legend-item">
           <span class="legend-bullet bg-surcharge"></span>
-          <span>Surcharge (&gt; 90%)</span>
+          <span>{{ i18n.pick('Surcharge (> 90%)', 'حمولة زائدة (> 90%)', 'حمولة زايدة (> 90%)') }}</span>
         </div>
       </div>
 
@@ -62,26 +64,26 @@ import { Governorate } from '@models/governorate.model';
               <div class="tooltip-ar">{{ hoveredGov()?.nameAr }}</div>
             </div>
             <span class="badge" [ngClass]="'badge-' + hoveredGov()?.status?.toLowerCase()">
-              {{ hoveredGov()?.status }}
+              {{ statusLabel(hoveredGov()?.status) }}
             </span>
           </div>
           <div class="tooltip-body">
             <div class="tooltip-row">
-              <span class="label">Charge actuelle :</span>
+              <span class="label">{{ i18n.pick('Charge actuelle :', 'الحمل الحالي:', 'الحمل توّا:') }}</span>
               <span class="val">{{ hoveredGov()?.currentLoadMw }} MW</span>
             </div>
             <div class="tooltip-row">
-              <span class="label">Capacité max :</span>
+              <span class="label">{{ i18n.pick('Capacité max :', 'القدرة القصوى:', 'أقصى قدرة:') }}</span>
               <span class="val">{{ hoveredGov()?.capacityMw }} MW</span>
             </div>
             <div class="tooltip-row">
-              <span class="label">Taux d'utilisation :</span>
+              <span class="label">{{ i18n.pick('Taux d\'utilisation :', 'نسبة الاستخدام:', 'نسبة الاستعمال:') }}</span>
               <span class="val highlight">
                 {{ getLoadPercent(hoveredGov()!) }}%
               </span>
             </div>
             <div class="tooltip-row">
-              <span class="label">Température :</span>
+              <span class="label">{{ i18n.pick('Température :', 'درجة الحرارة:', 'الحرارة:') }}</span>
               <span class="val">{{ hoveredGov()?.temperatureC }} °C</span>
             </div>
           </div>
@@ -247,6 +249,7 @@ import { Governorate } from '@models/governorate.model';
   `]
 })
 export class TunisiaMap3dComponent implements OnInit, OnDestroy, OnChanges {
+  i18n = inject(I18nService);
   @Input() governorates: Governorate[] = [];
   @Output() governorateSelected = new EventEmitter<Governorate>();
 
@@ -290,6 +293,13 @@ export class TunisiaMap3dComponent implements OnInit, OnDestroy, OnChanges {
 
   getLoadPercent(gov: Governorate): number {
     return Math.round((gov.currentLoadMw / gov.capacityMw) * 100);
+  }
+
+  statusLabel(status?: string): string {
+    if (status === 'NORMAL') return this.i18n.pick('Normal', 'عادي', 'عادي');
+    if (status === 'ELEVEE') return this.i18n.pick('Élevée', 'مرتفعة', 'مرتفعة');
+    if (status === 'SURCHARGE') return this.i18n.pick('Surcharge', 'حمولة زائدة', 'حمولة زايدة');
+    return status || '';
   }
 
   resetCamera(): void {
